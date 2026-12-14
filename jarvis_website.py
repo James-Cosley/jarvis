@@ -68,7 +68,8 @@ try:
     import sounddevice as sd
 except ImportError:
     sd = None
-sd.default.device = (9, 3) 
+if sd is not None:
+    sd.default.device = (9, 3) 
 try:
     import speech_recognition as sr
 except ImportError:
