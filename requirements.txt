@@ -13,5 +13,4 @@ scipy
 soundfile
 uvicorn
 wikipedia
-winsdk
 yt-dlp
