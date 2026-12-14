@@ -113,7 +113,9 @@ import shutil
 try:
     import customtkinter as ctk
 except ImportError:
-    ctk = None
+    class _DummyCTkModule:
+        CTk = object
+    ctk = _DummyCTkModule()
 import random
 import importlib
 import sys
@@ -158,8 +160,10 @@ def _in_memory_flac(self, convert_rate=None, convert_width=None):
     sf.write(flac_buf, data, fs, format="FLAC", subtype="PCM_16")
     return flac_buf.getvalue()
 
-sr.AudioData.get_flac_data = _in_memory_flac
-speech_recognition.audio.AudioData.get_flac_data = _in_memory_flac
+if sr is not None:
+    sr.AudioData.get_flac_data = _in_memory_flac
+if speech_recognition is not None:
+    speech_recognition.audio.AudioData.get_flac_data = _in_memory_flac
 
 
 
