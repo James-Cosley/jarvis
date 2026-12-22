@@ -10002,7 +10002,8 @@ async def jarvis_ios_launcher_page():
       { title: "Vault", href: "/vault", grad: "linear-gradient(135deg, #f59e0b, #b45309)" },
       { title: "Workbench", href: "/workbench", grad: "linear-gradient(135deg, #14b8a6, #0f766e)" },
       { title: "Page Forge", href: "/builder", grad: "linear-gradient(135deg, #ec4899, #be185d)" },
-      { title: "Self-Upgrade", href: "/upgrade", grad: "linear-gradient(135deg, #eab308, #ca8a04)" }
+      { title: "Self-Upgrade", href: "/upgrade", grad: "linear-gradient(135deg, #eab308, #ca8a04)" },
+      { title: "Game Builder", href: "/game-builder", grad: "linear-gradient(135deg, #00e5ff, #0284c7)" }
     ];
 
     let orderedGridApps = [];
@@ -14061,7 +14062,7 @@ class JarvisHUD(ctk.CTk):
         header.pack(fill="x", padx=16, pady=(16, 8))
         title_label = ctk.CTkLabel(header, text="Jarvis", text_color="#38BDF8")
         title_label.pack(side="left", padx=16, pady=12)
-        self.status_label = ctk.CTkLabel(header, text="● INITIALIZING", text_color="#94A3B8")
+        self.status_label = ctk.CTkLabel(header, text="â— INITIALIZING", text_color="#94A3B8")
         self.status_label.pack(side="right", padx=16, pady=(16,8))
         self.telemetry_label = ctk.CTkLabel(header, text="CPU: 0% | RAM: 0% | BAT: --", text_color="#64748B")
         self.telemetry_label.pack(side="right", padx=16, pady=(16,8))
@@ -14077,20 +14078,20 @@ class JarvisHUD(ctk.CTk):
         music_card.pack(fill="x", padx=16, pady=4)
         self.now_playing_label = ctk.CTkLabel(
             music_card,
-            text="🎵 Nothing playing",
+            text="ðŸŽµ Nothing playing",
             text_color="#64748B"
         )
         self.now_playing_label.pack(pady=8)
 
         quick_bar = ctk.CTkFrame(self.overlay, fg_color="transparent")
         quick_bar.pack(fill="x", padx=16, pady=(2, 6))
-        actions = [("📅 Schedule", "what's today's schedule"),
-                   ("⛅ Weather", "what's the weather"),
-                   ("🍞 Sourdough", "sourdough recipe"),
-                   ("🎨 Theme", "change background"),
-                   ("🔇 Mute", "mute"),
-                   ("💻 Reload", "RELOAD_HUD"),
-                   ("↩ Undo", "undo upgrade")
+        actions = [("ðŸ“… Schedule", "what's today's schedule"),
+                   ("â›… Weather", "what's the weather"),
+                   ("ðŸž Sourdough", "sourdough recipe"),
+                   ("ðŸŽ¨ Theme", "change background"),
+                   ("ðŸ”‡ Mute", "mute"),
+                   ("ðŸ’» Reload", "RELOAD_HUD"),
+                   ("â†© Undo", "undo upgrade")
                    ]
         for label, cmd in actions:
             ctk.CTkButton(quick_bar,
@@ -14101,7 +14102,7 @@ class JarvisHUD(ctk.CTk):
                         command=lambda c=cmd: self.run_quick_action(c),
                           ).pack(side="left", expand=True, fill="x", padx=3)
         ctk.CTkButton(quick_bar,
-            text="✋ Never Mind",
+            text="âœ‹ Never Mind",
             height=30,
             fg_color="#3b1219",
             text_color="#F87171",
@@ -14194,7 +14195,7 @@ class JarvisHUD(ctk.CTk):
         sd.stop()
         self.jarvis.chat_history = self.jarvis.chat_history[:-2]
         self.append_chat("jarvis", "Understood, cancelling")
-        self.set_status("● LISTENING", "#22C55E")
+        self.set_status("â— LISTENING", "#22C55E")
 
     def send_typed(self, event=None):
         text = self.entry.get().strip()
@@ -14204,7 +14205,7 @@ class JarvisHUD(ctk.CTk):
         self.append_chat("You", text)
 
         def _task():
-            self.set_status("● THINKING", "#A855F7")
+            self.set_status("â— THINKING", "#A855F7")
             reply = self.jarvis.think(text)
             self.jarvis.speak(reply)
         threading.Thread(target=_task, daemon=True).start()
@@ -14215,7 +14216,7 @@ class JarvisHUD(ctk.CTk):
             return
         self.append_chat("You", command_text)
         def _task():
-            self.set_status("● THINKING", "#A855F7")
+            self.set_status("â— THINKING", "#A855F7")
             reply = self.jarvis.think(command_text)
             self.jarvis.speak(reply)
         threading.Thread(target=_task, daemon=True).start()
@@ -14223,7 +14224,7 @@ class JarvisHUD(ctk.CTk):
 
     def voice_loop(self):
         awake = True
-        self.set_status("● LISTENING", "#22C55E")
+        self.set_status("â— LISTENING", "#22C55E")
         try:
             self.jarvis.speak("Online and ready.")
         except Exception as e:
@@ -14231,9 +14232,9 @@ class JarvisHUD(ctk.CTk):
         while True:
             self.jarvis.cancel_speech = False
             if awake:
-                self.set_status("● LISTENING", "#22C55E")
+                self.set_status("â— LISTENING", "#22C55E")
             else:
-                self.set_status("● STANDING BY", "#F59E0B")
+                self.set_status("â— STANDING BY", "#F59E0B")
 
             heard = self.jarvis.listen(awake)
             if not heard:
@@ -14264,14 +14265,14 @@ class JarvisHUD(ctk.CTk):
             if cmd.startswith("play "):
                 song = cmd.replace("play ", "", 1).strip()
                 self.jarvis.speak(f"Searching for {song}.")
-                self.update_now_playing(f"🎵 Loading: {song}...", active=True)
+                self.update_now_playing(f"ðŸŽµ Loading: {song}...", active=True)
                 def _start_track(q=song):
                     try:
                         title = self.jarvis.play_music(q)
-                        self.update_now_playing(f"🎵 Now Playing: {title} ({self.jarvis.music_volume}%)", active=True)
+                        self.update_now_playing(f"ðŸŽµ Now Playing: {title} ({self.jarvis.music_volume}%)", active=True)
                         self.jarvis.speak(f"Now playing {title}.")
                     except Exception:
-                        self.update_now_playing("🎵 Nothing playing", active=False)
+                        self.update_now_playing("ðŸŽµ Nothing playing", active=False)
                         self.jarvis.speak("I couldn't load that track.")
                 threading.Thread(target=_start_track, daemon=True).start()
                 continue
@@ -14303,11 +14304,11 @@ class JarvisHUD(ctk.CTk):
 
             if "stop music" in cmd or "stop playing" in cmd:
                 self.jarvis.stop_music()
-                self.update_now_playing("🎵 Nothing playing", active=False)
+                self.update_now_playing("ðŸŽµ Nothing playing", active=False)
                 self.jarvis.speak("Music stopped.")
                 continue
 
-            self.set_status("● THINKING", "#080808")
+            self.set_status("â— THINKING", "#080808")
             reply = self.jarvis.think(heard)
             self.jarvis.speak(reply)
 
@@ -14335,7 +14336,7 @@ class JarvisHUD(ctk.CTk):
         if self.jarvis.active_timer and self.jarvis.active_timer.is_alive() and self.jarvis.timer_end:
              remaining = max(int(self.jarvis.timer_end - time.time()),0)
              mins, secs = divmod(remaining, 60)
-             self.timer_label.configure(text=f"⏱ {mins:02d}:{secs:02d}", text_color="#38BDF8")
+             self.timer_label.configure(text=f"â± {mins:02d}:{secs:02d}", text_color="#38BDF8")
         else:
             self.timer_label.configure(text=f"No active timer", text_color="#64748B")
         
@@ -14890,5 +14891,198 @@ async function vcSaveGeminiKey(){
         return Response(content=html, status_code=response.status_code, headers=headers, media_type="text/html")
     return response
 
+
+# ==============================================================================
+# J.A.R.V.I.S. GAME BUILDER APP (GitHub + Render Auto-Deploy)
+# ==============================================================================
+from fastapi.responses import HTMLResponse, JSONResponse
+import base64
+import re
+import time
+import requests
+
+_GB_GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "AQ.Ab8RN6I7XFjAC-p3pamMLxJXRaAOraqGEcT3LVIF5ng7iDVV6A")
+_GB_GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN", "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")
+_GB_GITHUB_USERNAME = os.environ.get("GITHUB_USERNAME", "James-Cosley")
+_GB_RENDER_API_KEY = os.environ.get("RENDER_API_KEY", "rnd_QRgLvaA5UeUt2Z7qk9QyI9SesRqF")
+_GB_RENDER_OWNER_ID = os.environ.get("RENDER_OWNER_ID", "tea-dcarov97lnhs73ck0ji0")
+_GB_MODELS = ["gemini-3.8-flash", "gemini-4-hydrogen"]
+
+def _gb_extract_html(text: str) -> str:
+    fence = "`" * 3
+    match = re.search(rf"{fence}html\s*(.*?)\s*{fence}", text, re.DOTALL | re.IGNORECASE)
+    return match.group(1).strip() if match else text.strip()
+
+
+def _gb_call_gemini(prompt: str, retries: int = 3, delay: int = 3) -> str:
+    from google import genai
+    client = genai.Client(api_key=_GB_GEMINI_API_KEY)
+    for model_name in _GB_MODELS:
+        for attempt in range(retries):
+            try:
+                chunks = []
+                for chunk in client.models.generate_content_stream(model=model_name, contents=prompt):
+                    if chunk.text:
+                        chunks.append(chunk.text)
+                return "".join(chunks)
+            except Exception as e:
+                print(f"[GameBuilder] {model_name} attempt {attempt+1} failed: {e}")
+                time.sleep(delay)
+    raise RuntimeError("All Gemini models failed after retries.")
+
+
+def _gb_get_github_file(repo_name: str, path: str = "index.html"):
+    headers = {"Authorization": f"Bearer {_GB_GITHUB_TOKEN}", "Accept": "application/vnd.github+json"}
+    url = f"https://api.github.com/repos/{_GB_GITHUB_USERNAME}/{repo_name}/contents/{path}"
+    resp = requests.get(url, headers=headers, timeout=30)
+    resp.raise_for_status()
+    data = resp.json()
+    return base64.b64decode(data["content"]).decode("utf-8"), data["sha"]
+
+
+def _gb_create_github_repo(repo_name: str) -> str:
+    headers = {"Authorization": f"Bearer {_GB_GITHUB_TOKEN}", "Accept": "application/vnd.github+json"}
+    resp = requests.post(
+        "https://api.github.com/user/repos",
+        headers=headers,
+        json={"name": repo_name, "private": False, "auto_init": True},
+        timeout=30,
+    )
+    if resp.status_code == 422 and "already exists" in resp.text.lower():
+        return f"https://github.com/{_GB_GITHUB_USERNAME}/{repo_name}"
+    resp.raise_for_status()
+    return resp.json()["html_url"]
+
+
+def _gb_push_index_html(repo_name: str, html_content: str, sha: str = None, message: str = "Deploy generated game"):
+    headers = {"Authorization": f"Bearer {_GB_GITHUB_TOKEN}", "Accept": "application/vnd.github+json"}
+    url = f"https://api.github.com/repos/{_GB_GITHUB_USERNAME}/{repo_name}/contents/index.html"
+    if sha is None:
+        existing = requests.get(url, headers=headers, timeout=30)
+        if existing.status_code == 200:
+            sha = existing.json().get("sha")
+    payload = {"message": message, "content": base64.b64encode(html_content.encode("utf-8")).decode("utf-8")}
+    if sha:
+        payload["sha"] = sha
+    resp = requests.put(url, headers=headers, json=payload, timeout=30)
+    resp.raise_for_status()
+
+
+def _gb_deploy_to_render(repo_name: str, repo_url: str) -> str:
+    headers = {
+        "Authorization": f"Bearer {_GB_RENDER_API_KEY}",
+        "Accept": "application/json",
+        "Content-Type": "application/json",
+    }
+    payload = {
+        "type": "static_site",
+        "name": repo_name,
+        "ownerId": _GB_RENDER_OWNER_ID,
+        "repo": repo_url,
+        "autoDeploy": "yes",
+        "serviceDetails": {"publishPath": "."},
+    }
+    resp = requests.post("https://api.render.com/v1/services", headers=headers, json=payload, timeout=30)
+    if resp.status_code == 400 and "already exists" in resp.text.lower():
+        return f"https://{repo_name}.onrender.com (redeployed)"
+    resp.raise_for_status()
+    service = resp.json().get("service", resp.json())
+    return service.get("serviceDetails", {}).get("url", f"https://{repo_name}.onrender.com")
+
+
+@app.get("/game-builder", response_class=HTMLResponse)
+async def game_builder_page():
+    return """<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>J.A.R.V.I.S. Game Builder</title>
+  <style>
+    body { background: #050a0f; color: #e6f7ff; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; padding: 20px; max-width: 640px; margin: auto; }
+    h1 { color: #00e5ff; font-size: 22px; margin-bottom: 16px; }
+    label { display: block; font-size: 13px; color: #8fd9e8; margin-top: 12px; margin-bottom: 4px; }
+    input, select, textarea { width: 100%; box-sizing: border-box; background: #0a141c; border: 1px solid #133647; color: #e6f7ff; padding: 10px; border-radius: 10px; font-size: 14px; }
+    textarea { min-height: 110px; resize: vertical; }
+    button { margin-top: 18px; width: 100%; padding: 12px; border: none; border-radius: 12px; background: linear-gradient(135deg, #00e5ff, #0284c7); color: #000; font-weight: 800; font-size: 15px; cursor: pointer; }
+    button:disabled { opacity: 0.5; cursor: wait; }
+    #log { margin-top: 16px; padding: 12px; border-radius: 10px; background: #0a141c; border: 1px solid #133647; font-size: 13px; white-space: pre-wrap; color: #9be7ff; min-height: 44px; }
+  </style>
+</head>
+<body>
+  <h1>J.A.R.V.I.S. Game Builder</h1>
+  <label for="mode">Action</label>
+  <select id="mode">
+    <option value="n">New Game (GitHub + Render)</option>
+    <option value="u">Upgrade Existing Game</option>
+  </select>
+  <label for="siteName">Website / Repo Name (lowercase, hyphens only)</label>
+  <input id="siteName" placeholder="my-awesome-game" />
+  <label for="prompt">Game Description / Upgrade Request</label>
+  <textarea id="prompt" placeholder="Describe the game or upgrade..."></textarea>
+  <button id="goBtn" onclick="runBuilder()">Build &amp; Deploy</button>
+  <div id="log">Ready.</div>
+  <script>
+    async function runBuilder() {
+      const btn = document.getElementById('goBtn');
+      const log = document.getElementById('log');
+      const mode = document.getElementById('mode').value;
+      const site_name = document.getElementById('siteName').value.trim();
+      const prompt = document.getElementById('prompt').value.trim();
+      if (!site_name || !prompt) { log.textContent = 'Please fill in both fields.'; return; }
+      btn.disabled = true;
+      log.textContent = mode === 'u' ? 'Fetching & upgrading game...' : 'Generating, uploading & deploying...';
+      try {
+        const res = await fetch('/api/game-builder/run', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ mode, site_name, prompt })
+        });
+        const data = await res.json();
+        log.textContent = res.ok ? ('Done! ' + data.message) : ('Error: ' + (data.error || res.statusText));
+      } catch (e) {
+        log.textContent = 'Request failed: ' + e;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>"""
+
+
+@app.post("/api/game-builder/run")
+async def api_game_builder_run(payload: dict):
+    mode = (payload.get("mode") or "n").strip().lower()
+    site_name = (payload.get("site_name") or "").strip().lower()
+    user_prompt = (payload.get("prompt") or "").strip()
+    if not site_name or not user_prompt:
+        return JSONResponse({"error": "site_name and prompt are required."}, status_code=400)
+
+    try:
+        if mode == "u":
+            current_html, current_sha = _gb_get_github_file(site_name)
+            upgrade_prompt = f"""You are upgrading an existing browser game in a single index.html file.
+<current_html>
+{current_html}
+</current_html>
+Upgrade requested by user: {user_prompt}
+Rules: Keep all existing working features unless asked to change them. Output ONLY the complete updated HTML code."""
+            updated_html = _gb_extract_html(_gb_call_gemini(upgrade_prompt))
+            _gb_push_index_html(site_name, updated_html, sha=current_sha, message=f"Upgrade: {user_prompt[:50]}")
+            return JSONResponse({"message": f"Upgraded '{site_name}'. Render will auto-redeploy shortly."})
+        else:
+            build_prompt = f"""Create a fun, playable browser game in a single compact index.html file.
+Game request: {user_prompt}
+Rules: Clean, concise, fast to load. Crisp visuals, smooth controls, and a restart button. Output ONLY the complete HTML code."""
+            html = _gb_extract_html(_gb_call_gemini(build_prompt))
+            repo_url = _gb_create_github_repo(site_name)
+            _gb_push_index_html(site_name, html)
+            live_url = _gb_deploy_to_render(site_name, repo_url)
+            return JSONResponse({"message": f"Deployed '{site_name}'! Live URL: {live_url}"})
+    except Exception as e:
+        return JSONResponse({"error": str(e)}, status_code=500)
+
 if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=int(os.environ.get("PORT", 8090)))
+
