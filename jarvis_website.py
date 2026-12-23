@@ -1509,8 +1509,8 @@ WEBSITE_HTML = """<!DOCTYPE html>
       addMessage("Jarvis", "No journal notes saved yet. Click 'Add Journal Note' or say 'Note: ...' to start.", "bot-msg");
       return;
     }
-    const recent = notes.slice(0, 8).map((n, i) => `${i + 1}. [${n.timestamp}] ${n.text}`).join("\n");
-    addMessage("Jarvis", "Recent Journal Notes:\n" + recent, "bot-msg");
+    const recent = notes.slice(0, 8).map((n, i) => `${i + 1}. [${n.timestamp}] ${n.text}`).join("\\n");
+    addMessage("Jarvis", "Recent Journal Notes:\\n" + recent, "bot-msg");
   }
 
   refreshTunnelHud();
