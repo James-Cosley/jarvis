@@ -792,7 +792,7 @@ class jarvis:
             try:
                 api_key = (os.environ.get("GEMINI_API_KEY") or "").strip()
                 if not api_key:
-                    return "GEMINI ERROR: GEMINI_API_KEY is empty in the server environment."
+                    return "My apologies, Sir. My API credentials are not currently configured on the server."
                 if not getattr(self, "ai", None):
                     self.ai = genai.Client(api_key=api_key)
                 available_models = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-2.0-flash-lite"]
@@ -832,10 +832,10 @@ class jarvis:
                         last_err = f"{model_name}: {model_err}"
                         print(f"GEMINI MODEL ERROR ({model_name}): {model_err}", flush=True)
                         continue
-                return f"Sorry Sir, my AI servers are temporarily busy. ({last_err})"
+                return "My apologies, Sir. My cloud intelligence links appear to be momentarily congested."
             except Exception as e:
                 print(f"GEMINI FALLBACK ERROR: {e}", flush=True)
-                return f"GEMINI ERROR: {e}"
+                return "My apologies, Sir. I ran into a brief neural-link interruption."
 
             
     def speak(self, text):
@@ -1029,6 +1029,8 @@ WEBSITE_HTML = """<!DOCTYPE html>
       <h2>Quick Tools</h2>
       <button class="btn-outline" onclick="quickJournalNote()">&#128221; Add Journal Note</button>
       <button class="btn-outline" onclick="viewJournalNotes()">&#128214; View Journal Log</button>
+      <button class="btn-outline" onclick="searchJournalNotes()">&#128269; Search Journal</button>
+      <button class="btn-outline" onclick="exportJournalNotes()">&#128190; Export Journal (.txt)</button>
       <button class="btn-outline" onclick="triggerMorningRoutine('worship')">&#9728; Morning Routine (Worship)</button>
       <button class="btn-outline" onclick="triggerMorningRoutine('mix')">&#9728; Morning Routine (Mix)</button>
       <button class="btn-outline" onclick="editMorningRoutine()">&#9881; Edit Morning Routine</button>
@@ -1530,6 +1532,42 @@ WEBSITE_HTML = """<!DOCTYPE html>
     }
     const recent = notes.slice(0, 8).map((n, i) => `${i + 1}. [${n.timestamp}] ${n.text}`).join("\\n");
     addMessage("Jarvis", "Recent Journal Notes:\\n" + recent, "bot-msg");
+  }
+
+  async function searchJournalNotes() {
+    const q = prompt("Search journal notes for keyword:");
+    if (!q || !q.trim()) return;
+    const r = await fetch("/api/notes");
+    const d = await r.json();
+    const notes = (d.notes || []).filter(n =>
+      (n.text || "").toLowerCase().includes(q.trim().toLowerCase()) ||
+      (n.timestamp || "").toLowerCase().includes(q.trim().toLowerCase())
+    );
+    if (!notes.length) {
+      addMessage("Jarvis", `No journal notes matched "${q.trim()}".`, "bot-msg");
+      return;
+    }
+    const matches = notes.slice(0, 10).map((n, i) => `${i + 1}. [${n.timestamp}] ${n.text}`).join("\\n");
+    addMessage("Jarvis", `Journal matches for "${q.trim()}":\\n` + matches, "bot-msg");
+  }
+
+  async function exportJournalNotes() {
+    const r = await fetch("/api/notes");
+    const d = await r.json();
+    const notes = d.notes || [];
+    if (!notes.length) {
+      addMessage("Jarvis", "No journal notes to export yet, Sir.", "bot-msg");
+      return;
+    }
+    const textOut = notes.map(n => `[${n.timestamp}] ${n.text}`).join("\n");
+    const blob = new Blob([textOut], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "jarvis_journal_export.txt";
+    a.click();
+    URL.revokeObjectURL(url);
+    addMessage("Jarvis", `Exported ${notes.length} journal notes to jarvis_journal_export.txt.`, "bot-msg");
   }
 
   refreshTunnelHud();
@@ -12997,6 +13035,46 @@ async def jarvis_music_control(request: Request):
         return {"ok": True, **_JARVIS_MUSIC_STATE}
     return JSONResponse({"ok": False, "error": f"Unknown action: {action}"}, status_code=400)
 
+@app.get("/speak")
+async def jarvis_speak(text: str = ""):
+    from fastapi.responses import StreamingResponse
+    import io
+    try:
+        import edge_tts
+        clean_text = (text or "").strip()[:500]
+        if not clean_text:
+            return JSONResponse({"ok": False, "error": "Empty text"}, status_code=400)
+        communicate = edge_tts.Communicate(clean_text, "en-GB-RyanNeural")
+        audio_bytes = bytearray()
+        async for chunk in communicate.stream():
+            if chunk["type"] == "audio":
+                audio_bytes.extend(chunk["data"])
+        return StreamingResponse(io.BytesIO(audio_bytes), media_type="audio/mpeg")
+    except Exception as e:
+        print(f"TTS ERROR: {e}", flush=True)
+        return JSONResponse({"ok": False, "error": str(e)}, status_code=500)
+
+@app.get("/music/proxy")
+async def jarvis_music_proxy():
+    from fastapi.responses import StreamingResponse
+    import urllib.request
+    stream_url = _JARVIS_MUSIC_STATE.get("stream_url", "")
+    if not stream_url:
+        return JSONResponse({"ok": False, "error": "No active stream"}, status_code=404)
+    try:
+        req = urllib.request.Request(stream_url, headers={"User-Agent": "Mozilla/5.0"})
+        upstream = urllib.request.urlopen(req, timeout=15)
+        def iter_chunks():
+            while True:
+                chunk = upstream.read(65536)
+                if not chunk:
+                    break
+                yield chunk
+        return StreamingResponse(iter_chunks(), media_type="audio/mp4")
+    except Exception as e:
+        print(f"MUSIC PROXY ERROR: {e}", flush=True)
+        return JSONResponse({"ok": False, "error": str(e)}, status_code=502)
+
 @app.get("/music")
 async def jarvis_music_hub_page():
     from fastapi.responses import HTMLResponse
@@ -15077,7 +15155,7 @@ import re
 import time
 import requests
 
-_GB_GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "AQ.Ab8RN6I7XFjAC-p3pamMLxJXRaAOraqGEcT3LVIF5ng7iDVV6A")
+_GB_GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
 _GB_GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN", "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")
 _GB_GITHUB_USERNAME = os.environ.get("GITHUB_USERNAME", "James-Cosley")
 _GB_RENDER_API_KEY = os.environ.get("RENDER_API_KEY", "rnd_QRgLvaA5UeUt2Z7qk9QyI9SesRqF")
