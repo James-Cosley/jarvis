@@ -1033,6 +1033,11 @@ WEBSITE_HTML = """<!DOCTYPE html>
       <button class="btn-outline" onclick="exportJournalNotes()">&#128190; Export Journal (.txt)</button>
       <button class="btn-outline" onclick="deleteJournalNote()">&#128465; Delete Note</button>
       <button class="btn-outline" id="jarvis-voice-toggle" onclick="toggleJarvisVoice()">&#128264; Voice: OFF</button>
+      <a class="btn-outline" href="/watch" style="text-decoration:none;">&#8986; Watch Mode</a>
+      <button class="btn-outline" id="jarvis-hud-timer" onclick="toggleHudTimer()">&#9201; Timer: 00:00</button>
+      <span id="jarvis-status-pill" style="display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;font-size:0.75rem;font-weight:700;background:rgba(34,197,94,0.14);border:1px solid rgba(34,197,94,0.45);color:#86efac;">
+        <span style="width:7px;height:7px;border-radius:50%;background:#22c55e;"></span> ONLINE
+      </span>
       <button class="btn-outline" onclick="triggerMorningRoutine('worship')">&#9728; Morning Routine (Worship)</button>
       <button class="btn-outline" onclick="triggerMorningRoutine('mix')">&#9728; Morning Routine (Mix)</button>
       <button class="btn-outline" onclick="editMorningRoutine()">&#9881; Edit Morning Routine</button>
@@ -1575,6 +1580,21 @@ WEBSITE_HTML = """<!DOCTYPE html>
 
   let jarvisVoiceEnabled = false;
   let jarvisVoiceAudio = new Audio();
+  let _hudTimerSec = 0, _hudTimerId = null;
+  function toggleHudTimer() {
+    const btn = document.getElementById("jarvis-hud-timer");
+    if (_hudTimerId) {
+      clearInterval(_hudTimerId);
+      _hudTimerId = null;
+      if (btn) btn.innerHTML = "&#9201; Timer: " + String(Math.floor(_hudTimerSec / 60)).padStart(2, "0") + ":" + String(_hudTimerSec % 60).padStart(2, "0") + " (paused)";
+    } else {
+      _hudTimerId = setInterval(() => {
+        _hudTimerSec++;
+        if (btn) btn.innerHTML = "&#9201; Timer: " + String(Math.floor(_hudTimerSec / 60)).padStart(2, "0") + ":" + String(_hudTimerSec % 60).padStart(2, "0");
+      }, 1000);
+    }
+  }
+
   function toggleJarvisVoice() {
     jarvisVoiceEnabled = !jarvisVoiceEnabled;
     const btn = document.getElementById("jarvis-voice-toggle");
@@ -13124,6 +13144,180 @@ async def jarvis_music_proxy():
     except Exception as e:
         print(f"MUSIC PROXY ERROR: {e}", flush=True)
         return JSONResponse({"ok": False, "error": str(e)}, status_code=502)
+
+@app.get("/watch")
+async def jarvis_watch_page():
+    from fastapi.responses import HTMLResponse
+    html = """<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>JARVIS Watch</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      background: #000000;
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "Segoe UI", sans-serif;
+      padding: 10px 8px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 260px;
+      margin: 0 auto;
+    }
+    .hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 2px 4px 4px;
+    }
+    .brand { font-size: 0.78rem; font-weight: 800; letter-spacing: 1.5px; color: #00f3ff; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 6px #22c55e; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .card {
+      background: #0f172a;
+      border: 1px solid rgba(0, 243, 255, 0.28);
+      border-radius: 16px;
+      padding: 12px 6px;
+      text-align: center;
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 62px;
+    }
+    .card:active { transform: scale(0.95); background: #1e293b; }
+    .card.red { border-color: rgba(250, 45, 72, 0.5); }
+    .card.cyan { border-color: rgba(0, 243, 255, 0.55); }
+    .card.wide { grid-column: span 2; min-height: 46px; }
+    .icon { font-size: 1.15rem; line-height: 1; }
+    #w-status {
+      font-size: 0.72rem;
+      color: #94a3b8;
+      text-align: center;
+      padding: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #w-timer-val { font-size: 1.1rem; font-weight: 800; color: #00f3ff; font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body>
+  <div class="hdr">
+    <span class="brand">J.A.R.V.I.S.</span>
+    <span class="dot" id="w-dot"></span>
+  </div>
+
+  <div id="w-status">Ready, Sir.</div>
+
+  <div class="grid">
+    <button class="card cyan" onclick="wAsk()">
+      <span class="icon">&#127908;</span>
+      <span>Ask</span>
+    </button>
+    <button class="card red" onclick="wMusicToggle()">
+      <span class="icon">&#127925;</span>
+      <span id="w-music-lbl">Music</span>
+    </button>
+    <button class="card" onclick="wTimerToggle()">
+      <span class="icon">&#9201;</span>
+      <span id="w-timer-val">00:00</span>
+    </button>
+    <button class="card" onclick="wNote()">
+      <span class="icon">&#128221;</span>
+      <span>Note</span>
+    </button>
+    <a class="card wide" href="/music">Open Music Deck</a>
+    <a class="card wide" href="/">Full Dashboard</a>
+  </div>
+
+  <audio id="w-audio" preload="none"></audio>
+
+  <script>
+    const statusEl = document.getElementById("w-status");
+    const musicLbl = document.getElementById("w-music-lbl");
+    const audio = document.getElementById("w-audio");
+    const timerEl = document.getElementById("w-timer-val");
+    let timerSec = 0, timerId = null, musicPlaying = false;
+
+    async function wSync() {
+      try {
+        const r = await fetch("/music/state");
+        const st = await r.json();
+        musicPlaying = !!st.playing;
+        musicLbl.textContent = musicPlaying ? "Pause" : "Music";
+        if (st.now_playing) statusEl.textContent = st.now_playing;
+      } catch (_) {}
+    }
+
+    async function wMusicToggle() {
+      const action = musicPlaying ? "pause" : "resume";
+      const r = await fetch("/music/control", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action })
+      });
+      const st = await r.json();
+      musicPlaying = !!st.playing;
+      musicLbl.textContent = musicPlaying ? "Pause" : "Music";
+      statusEl.textContent = musicPlaying ? (st.now_playing || "Playing") : "Paused";
+    }
+
+    async function wAsk() {
+      const q = prompt("Ask JARVIS:");
+      if (!q || !q.trim()) return;
+      statusEl.textContent = "Thinking...";
+      audio.src = "/speak?text=" + encodeURIComponent("Checking on " + q.trim());
+      audio.play().catch(() => {});
+      window.location.href = "/?q=" + encodeURIComponent(q.trim());
+    }
+
+    async function wNote() {
+      const text = prompt("Quick note:");
+      if (!text || !text.trim()) return;
+      await fetch("/api/notes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "add", text: text.trim() })
+      });
+      statusEl.textContent = "Note saved!";
+    }
+
+    function wTimerToggle() {
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+        statusEl.textContent = "Timer paused";
+      } else {
+        statusEl.textContent = "Timer running";
+        timerId = setInterval(() => {
+          timerSec++;
+          const m = String(Math.floor(timerSec / 60)).padStart(2, "0");
+          const s = String(timerSec % 60).padStart(2, "0");
+          timerEl.textContent = m + ":" + s;
+        }, 1000);
+      }
+    }
+
+    wSync();
+    setInterval(wSync, 4000);
+  </script>
+</body>
+</html>"""
+    return HTMLResponse(html)
 
 @app.get("/music")
 async def jarvis_music_hub_page():
