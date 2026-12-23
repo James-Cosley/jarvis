@@ -1033,7 +1033,7 @@ WEBSITE_HTML = """<!DOCTYPE html>
       <button class="btn-outline" onclick="exportJournalNotes()">&#128190; Export Journal (.txt)</button>
       <button class="btn-outline" onclick="deleteJournalNote()">&#128465; Delete Note</button>
       <button class="btn-outline" id="jarvis-voice-toggle" onclick="toggleJarvisVoice()">&#128264; Voice: OFF</button>
-      <a class="btn-outline" href="/watch" style="text-decoration:none;display:inline-flex;align-items:center;position:relative;z-index:2;margin:2px;">&#8986; Watch Mode</a>
+      <a class="btn-outline" href="/watch" style="text-decoration:none;display:inline-flex;align-items:center;position:relative;z-index:2;margin:2px;">&#8986; Watch Mode</a> <a class="btn-outline" href="/console" style="text-decoration:none;display:inline-flex;align-items:center;">&#127760; Web Console</a>
       <button class="btn-outline" id="jarvis-hud-timer" onclick="toggleHudTimer()">&#9201; Timer: 00:00</button>
       <span id="jarvis-status-pill" style="display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;font-size:0.75rem;font-weight:700;background:rgba(34,197,94,0.14);border:1px solid rgba(34,197,94,0.45);color:#86efac;">
         <span style="width:7px;height:7px;border-radius:50%;background:#22c55e;"></span> ONLINE
@@ -13201,6 +13201,176 @@ async def jarvis_music_proxy():
     except Exception as e:
         print(f"MUSIC PROXY ERROR: {e}", flush=True)
         return JSONResponse({"ok": False, "error": str(e)}, status_code=502)
+
+@app.get("/console")
+async def jarvis_web_console():
+    from fastapi.responses import HTMLResponse
+    html = """<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>JARVIS Web Console</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 18% 12%, #1c2538 0%, #0b101b 48%, #000000 100%);
+      color: #f5f5f7;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", sans-serif;
+      padding: 20px 14px 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .wrap { width: 100%; max-width: 560px; display: flex; flex-direction: column; gap: 16px; }
+    .hdr { display: flex; justify-content: space-between; align-items: center; }
+    .title { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.3px; }
+    .back {
+      text-decoration: none;
+      color: #fff;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.16);
+    }
+    .search-card {
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 24px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .row { display: flex; gap: 8px; }
+    input[type="text"] {
+      flex: 1;
+      background: rgba(118,118,128,0.28);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 16px;
+      padding: 11px 14px;
+      color: #fff;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    input::placeholder { color: rgba(235,235,245,0.6); }
+    button {
+      background: #0a84ff;
+      color: #fff;
+      border: none;
+      border-radius: 16px;
+      padding: 11px 16px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    button:active { transform: scale(0.95); }
+    .engines { display: flex; flex-wrap: wrap; gap: 6px; }
+    .eng {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.14);
+      color: #f5f5f7;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .eng.active { background: #0a84ff; border-color: rgba(255,255,255,0.25); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .app-tile {
+      background: rgba(255,255,255,0.09);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 20px;
+      padding: 14px 8px;
+      text-align: center;
+      text-decoration: none;
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .app-tile:active { transform: scale(0.95); background: rgba(255,255,255,0.18); }
+    .app-icon { font-size: 1.35rem; }
+    .hint { font-size: 0.75rem; color: rgba(235,235,245,0.6); text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hdr">
+      <div class="title">&#127760; Web Console</div>
+      <a class="back" href="/">&#127968; Dashboard</a>
+    </div>
+
+    <div class="search-card">
+      <form class="row" onsubmit="launchSearch(event)">
+        <input type="text" id="q" placeholder="Enter any website (e.g. github.com) or search..." autocomplete="off" />
+        <button type="submit">Go</button>
+      </form>
+      <div class="engines">
+        <button type="button" class="eng active" data-eng="google" onclick="setEngine(this)">Google</button>
+        <button type="button" class="eng" data-eng="ddg" onclick="setEngine(this)">DuckDuckGo</button>
+        <button type="button" class="eng" data-eng="yt" onclick="setEngine(this)">YouTube</button>
+        <button type="button" class="eng" data-eng="wiki" onclick="setEngine(this)">Wikipedia</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <a class="app-tile" href="https://www.google.com" target="_blank" rel="noopener"><span class="app-icon">&#128269;</span>Google</a>
+      <a class="app-tile" href="https://www.youtube.com" target="_blank" rel="noopener"><span class="app-icon">&#9654;&#65039;</span>YouTube</a>
+      <a class="app-tile" href="https://github.com/James-Cosley" target="_blank" rel="noopener"><span class="app-icon">&#128187;</span>GitHub</a>
+      <a class="app-tile" href="https://en.wikipedia.org" target="_blank" rel="noopener"><span class="app-icon">&#128218;</span>Wikipedia</a>
+      <a class="app-tile" href="/music"><span class="app-icon">&#127925;</span>Music Deck</a>
+      <a class="app-tile" href="/watch"><span class="app-icon">&#8986;</span>Watch Mode</a>
+    </div>
+
+    <div class="hint">URLs and searches open in a new tab so every website works without browser blocking.</div>
+  </div>
+
+  <script>
+    let engine = "google";
+    function setEngine(btn) {
+      document.querySelectorAll(".eng").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      engine = btn.dataset.eng;
+    }
+    function launchSearch(e) {
+      e.preventDefault();
+      const val = document.getElementById("q").value.trim();
+      if (!val) return;
+      const isUrl = /^https?:\/\//i.test(val) || /^[a-z0-9-]+(\.[a-z0-9-]+)+(\/.*)?$/i.test(val);
+      let target = "";
+      if (isUrl) {
+        target = /^https?:\/\//i.test(val) ? val : "https://" + val;
+      } else if (engine === "ddg") {
+        target = "https://duckduckgo.com/?q=" + encodeURIComponent(val);
+      } else if (engine === "yt") {
+        target = "https://www.youtube.com/results?search_query=" + encodeURIComponent(val);
+      } else if (engine === "wiki") {
+        target = "https://en.wikipedia.org/wiki/Special:Search?search=" + encodeURIComponent(val);
+      } else {
+        target = "https://www.google.com/search?q=" + encodeURIComponent(val);
+      }
+      window.open(target, "_blank", "noopener");
+    }
+  </script>
+</body>
+</html>"""
+    return HTMLResponse(html)
 
 @app.get("/watch")
 async def jarvis_watch_page():
