@@ -1104,7 +1104,7 @@ WEBSITE_HTML = """<!DOCTYPE html>
     const cleanCmd = text.trim().replace(/[.!?]+$/, "");
 
     // Voice shortcut: Vision & Screen Scan
-    if (/^(?:please\\s+)?(?:look\s+at\s+(?:this|my\s+screen)|scan\s+(?:my\s+)?(?:screen|desktop|monitor)|what(?:'s|\\s+is)\\s+on\\s+my\\s+screen)$/i.test(cleanCmd)) {
+    if (/^(?:please\\s+)?(?:look\\s+at\\s+(?:this|my\\s+screen)|scan\\s+(?:my\\s+)?(?:screen|desktop|monitor)|what(?:'s|\\s+is)\\s+on\\s+my\\s+screen)$/i.test(cleanCmd)) {
       addMessage("You", text, "user-msg");
       jarvisVisionScan("screen");
       return;
@@ -12952,6 +12952,50 @@ async def studio_page():
 async def api_yt_resolve(q: str = ""):
     vid = _resolve_embeddable_yt_id(q.strip()) if q.strip() else ""
     return {"ok": bool(vid), "video_id": vid}
+
+_JARVIS_MUSIC_STATE = {"now_playing": "", "stream_url": "", "playing": False, "volume": 80}
+
+@app.get("/music/state")
+async def jarvis_music_state():
+    return _JARVIS_MUSIC_STATE
+
+@app.post("/music/control")
+async def jarvis_music_control(request: Request):
+    data = await request.json()
+    action = (data.get("action") or "").lower()
+    if action == "play":
+        query = (data.get("query") or "").strip()
+        if not query:
+            return JSONResponse({"ok": False, "error": "No song query provided."}, status_code=400)
+        try:
+            ydl_opts = {
+                "format": "bestaudio[ext=m4a]/bestaudio/best",
+                "quiet": True,
+                "noplaylist": True,
+                "default_search": "ytsearch1",
+            }
+            with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+                info = ydl.extract_info(query, download=False)
+                entry = info["entries"][0] if "entries" in info else info
+                _JARVIS_MUSIC_STATE["stream_url"] = entry["url"]
+                _JARVIS_MUSIC_STATE["now_playing"] = entry.get("title", query)
+                _JARVIS_MUSIC_STATE["playing"] = True
+            return {"ok": True, **_JARVIS_MUSIC_STATE}
+        except Exception as e:
+            return JSONResponse({"ok": False, "error": str(e)}, status_code=500)
+    elif action == "pause":
+        _JARVIS_MUSIC_STATE["playing"] = False
+        return {"ok": True, **_JARVIS_MUSIC_STATE}
+    elif action == "resume":
+        _JARVIS_MUSIC_STATE["playing"] = True
+        return {"ok": True, **_JARVIS_MUSIC_STATE}
+    elif action == "stop":
+        _JARVIS_MUSIC_STATE.update({"now_playing": "", "stream_url": "", "playing": False})
+        return {"ok": True, **_JARVIS_MUSIC_STATE}
+    elif action == "volume":
+        _JARVIS_MUSIC_STATE["volume"] = max(0, min(100, int(data.get("level", 80))))
+        return {"ok": True, **_JARVIS_MUSIC_STATE}
+    return JSONResponse({"ok": False, "error": f"Unknown action: {action}"}, status_code=400)
 
 @app.get("/music")
 async def jarvis_music_hub_page():
