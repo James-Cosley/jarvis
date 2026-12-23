@@ -1031,6 +1031,8 @@ WEBSITE_HTML = """<!DOCTYPE html>
       <button class="btn-outline" onclick="viewJournalNotes()">&#128214; View Journal Log</button>
       <button class="btn-outline" onclick="searchJournalNotes()">&#128269; Search Journal</button>
       <button class="btn-outline" onclick="exportJournalNotes()">&#128190; Export Journal (.txt)</button>
+      <button class="btn-outline" onclick="deleteJournalNote()">&#128465; Delete Note</button>
+      <button class="btn-outline" id="jarvis-voice-toggle" onclick="toggleJarvisVoice()">&#128264; Voice: OFF</button>
       <button class="btn-outline" onclick="triggerMorningRoutine('worship')">&#9728; Morning Routine (Worship)</button>
       <button class="btn-outline" onclick="triggerMorningRoutine('mix')">&#9728; Morning Routine (Mix)</button>
       <button class="btn-outline" onclick="editMorningRoutine()">&#9881; Edit Morning Routine</button>
@@ -1064,6 +1066,7 @@ WEBSITE_HTML = """<!DOCTYPE html>
   let timerName = "";
 
   function addMessage(sender, text, cls) {
+    if (typeof jarvisSpeak === 'function' && sender === 'Jarvis') { jarvisSpeak(text); }
     const box = document.getElementById("chatBox");
     const div = document.createElement("div");
     div.className = cls;
@@ -1568,6 +1571,53 @@ WEBSITE_HTML = """<!DOCTYPE html>
     a.click();
     URL.revokeObjectURL(url);
     addMessage("Jarvis", `Exported ${notes.length} journal notes to jarvis_journal_export.txt.`, "bot-msg");
+  }
+
+  let jarvisVoiceEnabled = false;
+  let jarvisVoiceAudio = new Audio();
+  function toggleJarvisVoice() {
+    jarvisVoiceEnabled = !jarvisVoiceEnabled;
+    const btn = document.getElementById("jarvis-voice-toggle");
+    if (btn) btn.innerHTML = jarvisVoiceEnabled ? "&#128266; Voice: ON" : "&#128264; Voice: OFF";
+    if (!jarvisVoiceEnabled) {
+      jarvisVoiceAudio.pause();
+    } else {
+      jarvisSpeak("Voice systems online, Sir.");
+    }
+  }
+
+  function jarvisSpeak(text) {
+    if (!jarvisVoiceEnabled || !text) return;
+    const clean = String(text).replace(/[*#`]/g, "").slice(0, 450);
+    jarvisVoiceAudio.pause();
+    jarvisVoiceAudio.src = "/speak?text=" + encodeURIComponent(clean);
+    jarvisVoiceAudio.play().catch(() => {});
+  }
+
+  async function deleteJournalNote() {
+    const r = await fetch("/api/notes");
+    const d = await r.json();
+    const notes = d.notes || [];
+    if (!notes.length) {
+      addMessage("Jarvis", "No journal notes to delete, Sir.", "bot-msg");
+      return;
+    }
+    const list = notes.slice(0, 10).map((n, i) => `${i + 1}. [${n.timestamp}] ${n.text}`).join("\n");
+    const pick = prompt("Enter the note number to delete:\n\n" + list);
+    const idx = parseInt(pick, 10) - 1;
+    if (isNaN(idx) || idx < 0 || idx >= notes.length) return;
+    const target = notes[idx];
+    const delRes = await fetch("/api/notes", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "delete", index: idx, id: target.id, timestamp: target.timestamp })
+    });
+    const delData = await delRes.json().catch(() => ({}));
+    if (delData.ok) {
+      addMessage("Jarvis", `Deleted note: ${target.text}`, "bot-msg");
+    } else {
+      addMessage("Jarvis", "Could not delete that note on the server yet (check /api/notes delete handler).", "bot-msg");
+    }
   }
 
   refreshTunnelHud();
@@ -13839,6 +13889,15 @@ async def jarvis_music_hub_page():
   let lastUrl = "";
 
   audio.volume = 0.8;
+  let proxyRetried = false;
+  audio.addEventListener("error", () => {
+    if (!proxyRetried && audio.src && !audio.src.includes("/music/proxy")) {
+      proxyRetried = true;
+      titleEl.textContent = (titleEl.textContent || "Track") + " (retrying via proxy...)";
+      audio.src = "/music/proxy?t=" + Date.now();
+      audio.play().catch(() => { playBtn.textContent = "Play"; });
+    }
+  });
 
   async function syncState() {
     try {
