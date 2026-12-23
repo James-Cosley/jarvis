@@ -1,0 +1,44 @@
+{
+  "last_updated": "2026-12-13 23:51:04 UTC",
+  "races": [
+    {
+      "meet_name": "Metro Invitational",
+      "date": "2026-12-12",
+      "status": "upcoming",
+      "location": "Central Stadium",
+      "athletes": [
+        "Alex Rivera",
+        "Jordan Lee",
+        "Sam Taylor"
+      ]
+    },
+    {
+      "meet_name": "Winter Track Classic",
+      "date": "2026-12-19",
+      "status": "upcoming",
+      "location": "Northside Track",
+      "athletes": [
+        "Alex Rivera",
+        "Casey Morgan"
+      ]
+    },
+    {
+      "meet_name": "Autumn Qualifier",
+      "date": "2026-11-28",
+      "status": "completed",
+      "location": "Valley High",
+      "results": [
+        {
+          "athlete": "Alex Rivera",
+          "event": "1600m",
+          "time": "4:28.14"
+        },
+        {
+          "athlete": "Jordan Lee",
+          "event": "1600m",
+          "time": "4:31.02"
+        }
+      ]
+    }
+  ]
+}

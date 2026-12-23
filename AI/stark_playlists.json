@@ -1,0 +1,150 @@
+[
+  {
+    "id": "pl_worship",
+    "name": "Worship",
+    "tracks": [
+      {
+        "title": "Oceans (Where Feet May Fail) ? Instrumental Ambient",
+        "artist": "Worship Acoustic Pad",
+        "mode": "drone",
+        "root": 110.0,
+        "tempo": 66
+      },
+      {
+        "title": "Way Maker ? Warm Piano & Synth",
+        "artist": "Worship Studio",
+        "mode": "drone",
+        "root": 130.81,
+        "tempo": 68
+      },
+      {
+        "title": "What A Beautiful Name ? Atmospheric Pad",
+        "artist": "Worship Ambient",
+        "mode": "drone",
+        "root": 98.0,
+        "tempo": 64
+      },
+      {
+        "title": "Goodness of God ? Peaceful Acoustic Flow",
+        "artist": "Worship Sessions",
+        "mode": "synth",
+        "root": 116.54,
+        "tempo": 72
+      }
+    ]
+  },
+  {
+    "id": "pl_workshop",
+    "name": "Stark Workshop Favorites",
+    "tracks": [
+      {
+        "title": "Malibu Workshop Synthwave",
+        "artist": "J.A.R.V.I.S. Harmonic Core",
+        "mode": "synth",
+        "root": 110,
+        "tempo": 118
+      },
+      {
+        "title": "Mark VII Mach-3 Flight",
+        "artist": "Avionics Telemetry",
+        "mode": "pulse",
+        "root": 130.81,
+        "tempo": 132
+      }
+    ]
+  },
+  {
+    "id": "pl_focus",
+    "name": "Deep Focus & Rain",
+    "tracks": [
+      {
+        "title": "Arc Reactor 432Hz Deep Focus",
+        "artist": "Stark Labs",
+        "mode": "drone",
+        "root": 108,
+        "tempo": 72
+      },
+      {
+        "title": "Pacific Cliffside Rain",
+        "artist": "Atmospheric Generator",
+        "mode": "rain",
+        "root": 98,
+        "tempo": 60
+      }
+    ]
+  },
+  {
+    "id": "pl_stark_workshop",
+    "name": "Stark Workshop Classics",
+    "tracks": [
+      {
+        "title": "Malibu Cliffside Overdrive",
+        "artist": "Tony Stark Workshop Mix",
+        "mode": "pulse",
+        "root": 146.83,
+        "tempo": 134
+      },
+      {
+        "title": "Mark II Test Flight",
+        "artist": "Avionics Telemetry",
+        "mode": "synth",
+        "root": 130.81,
+        "tempo": 126
+      },
+      {
+        "title": "Repulsor Calibration",
+        "artist": "J.A.R.V.I.S. Harmonic Core",
+        "mode": "synth",
+        "root": 110.0,
+        "tempo": 118
+      }
+    ]
+  },
+  {
+    "id": "pl_cyber_coding",
+    "name": "Night Coding & Synthwave",
+    "tracks": [
+      {
+        "title": "Cyberpunk Hologram Grid",
+        "artist": "Stark Mainframe",
+        "mode": "synth",
+        "root": 92.5,
+        "tempo": 124
+      },
+      {
+        "title": "Neon Mainframe Pulse",
+        "artist": "J.A.R.V.I.S. Sub-Routine",
+        "mode": "pulse",
+        "root": 98.0,
+        "tempo": 120
+      }
+    ]
+  },
+  {
+    "id": "pl_deep_focus",
+    "name": "Arc Reactor Deep Focus",
+    "tracks": [
+      {
+        "title": "Arc Reactor 432Hz Resonance",
+        "artist": "Stark Labs",
+        "mode": "drone",
+        "root": 108.0,
+        "tempo": 72
+      },
+      {
+        "title": "Pacific Cliffside Rain",
+        "artist": "Atmospheric Generator",
+        "mode": "rain",
+        "root": 98.0,
+        "tempo": 60
+      },
+      {
+        "title": "Orbital Satellite Drift",
+        "artist": "Deep Space Array",
+        "mode": "drone",
+        "root": 82.41,
+        "tempo": 68
+      }
+    ]
+  }
+]

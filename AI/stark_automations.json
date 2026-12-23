@@ -1,0 +1,71 @@
+[
+  {
+    "id": "proto_house_party",
+    "name": "House Party Protocol",
+    "trigger": "house party protocol",
+    "steps": [
+      {
+        "type": "theme",
+        "value": "gold"
+      },
+      {
+        "type": "sfx",
+        "value": "repulsor"
+      },
+      {
+        "type": "speak",
+        "value": "Initiating House Party Protocol. All Mark armors deployed, Sir."
+      },
+      {
+        "type": "navigate",
+        "value": "/tactical"
+      }
+    ]
+  },
+  {
+    "id": "proto_deep_focus",
+    "name": "Deep Focus Lockdown",
+    "trigger": "deep focus lockdown",
+    "steps": [
+      {
+        "type": "theme",
+        "value": "cyan"
+      },
+      {
+        "type": "sfx",
+        "value": "boot"
+      },
+      {
+        "type": "speak",
+        "value": "Engaging deep focus parameters and initializing reactor timer."
+      },
+      {
+        "type": "navigate",
+        "value": "/focus"
+      }
+    ]
+  },
+  {
+    "id": "proto_stealth_recon",
+    "name": "Stealth Recon Mode",
+    "trigger": "stealth recon",
+    "steps": [
+      {
+        "type": "theme",
+        "value": "crimson"
+      },
+      {
+        "type": "sfx",
+        "value": "lock"
+      },
+      {
+        "type": "speak",
+        "value": "Stealth Crimson telemetry active. Scanning atmospheric conditions."
+      },
+      {
+        "type": "navigate",
+        "value": "/weather"
+      }
+    ]
+  }
+]

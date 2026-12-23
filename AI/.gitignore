@@ -1,0 +1,16 @@
+﻿# Secrets & Personal Data
+credentials.json
+.env
+jarvis_memory.json
+upgrade_auth.json
+
+# Python & Virtual Environment
+.venv/
+__pycache__/
+*.py[cod]
+
+# Backup & Runtime Files
+*.bak
+*.safe_before_*
+last_hud_capture.png
+generated_app.py

@@ -1,0 +1,54 @@
+{
+  "threads": {
+    "general": [
+      {
+        "sender": "Commander",
+        "text": "Comms online",
+        "time": "4:20 PM"
+      },
+      {
+        "sender": "James Cosley",
+        "text": "Hi",
+        "time": "4:21 PM"
+      }
+    ],
+    "dm:James Cosley|Ryan": [
+      {
+        "sender": "James Cosley",
+        "text": "Hi",
+        "time": "4:20 PM"
+      },
+      {
+        "sender": "James Cosley",
+        "text": "texts should work now",
+        "time": "4:22 PM"
+      },
+      {
+        "sender": "Ryan",
+        "text": "yay it works!",
+        "time": "9:28 PM"
+      }
+    ],
+    "dm:Commander|James Cosley": [
+      {
+        "sender": "James Cosley",
+        "text": "Hello",
+        "time": "4:20 PM"
+      },
+      {
+        "sender": "James Cosley",
+        "text": "Who is this",
+        "time": "4:21 PM"
+      }
+    ]
+  },
+  "users": [
+    "James Cosley",
+    "Ryan",
+    "Commander",
+    "Jam"
+  ],
+  "groups": {
+    "general": "General"
+  }
+}

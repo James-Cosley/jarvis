@@ -1,0 +1,16 @@
+﻿ddgs
+edge-tts
+fastapi
+google-genai
+gspread
+numpy
+pillow
+psutil
+pydantic
+python-dotenv
+python-multipart
+requests
+scipy
+uvicorn
+wikipedia
+yt-dlp

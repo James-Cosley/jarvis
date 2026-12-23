@@ -1,4 +1,4 @@
-try:
+﻿try:
     import winsound
 except ImportError:
     class _DummyWinsound:
@@ -13061,7 +13061,64 @@ async def api_yt_resolve(q: str = ""):
     vid = _resolve_embeddable_yt_id(q.strip()) if q.strip() else ""
     return {"ok": bool(vid), "video_id": vid}
 
-_JARVIS_MUSIC_STATE = {"now_playing": "", "stream_url": "", "playing": False, "volume": 80}
+_JARVIS_MUSIC_STATE = {
+    "now_playing": "",
+    "artist": "",
+    "thumbnail": "",
+    "duration": 0,
+    "stream_url": "",
+    "playing": False,
+    "volume": 80,
+    "queue": [],
+    "shuffle": False,
+    "repeat": "off",
+}
+print(
+    f"[JARVIS BOOT] version={_JARVIS_DEPLOY_VERSION} "
+    f"gemini_key={'SET' if os.environ.get('GEMINI_API_KEY') else 'MISSING'} "
+    f"yt_dlp={'OK' if 'yt_dlp' in globals() else 'MISSING'}",
+    flush=True,
+)
+
+import time as _jarvis_time
+_JARVIS_BOOT_TIME = _jarvis_time.time()
+_JARVIS_DEPLOY_VERSION = os.environ.get("RENDER_GIT_COMMIT", "local")[:7]
+
+@app.get("/health")
+async def jarvis_health():
+    return {
+        "ok": True,
+        "version": _JARVIS_DEPLOY_VERSION,
+        "uptime_sec": int(_jarvis_time.time() - _JARVIS_BOOT_TIME),
+        "gemini_configured": bool(os.environ.get("GEMINI_API_KEY", "")),
+    }
+
+@app.get("/music/search")
+async def jarvis_music_search(q: str = ""):
+    q = (q or "").strip()
+    if not q:
+        return {"ok": True, "results": []}
+    try:
+        ydl_opts = {
+            "quiet": True,
+            "extract_flat": True,
+            "noplaylist": True,
+            "default_search": "ytsearch5",
+        }
+        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+            info = ydl.extract_info(q, download=False)
+            entries = info.get("entries") or []
+            results = []
+            for e in entries[:5]:
+                results.append({
+                    "title": e.get("title", "Unknown"),
+                    "uploader": e.get("uploader", ""),
+                    "duration": e.get("duration") or 0,
+                    "url": e.get("url") or e.get("webpage_url") or "",
+                })
+        return {"ok": True, "results": results}
+    except Exception as e:
+        return JSONResponse({"ok": False, "error": str(e)}, status_code=500)
 
 @app.get("/music/state")
 async def jarvis_music_state():

@@ -1,0 +1,9 @@
+from pathlib import Path
+import pygame
+
+# Inside your AlienShooter.__init__ method:
+base_path = Path(__file__).parent  # Gets the exact folder where AlienShooter.py is located
+
+self.laser_sound = pygame.mixer.Sound(base_path / 'sounds' / 'laser.wav')
+self.explosion_sound = pygame.mixer.Sound(base_path / 'sounds' / 'explosion.wav')
+

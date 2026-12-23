@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: visioncore-saas
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn visioncore_website:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: CLOUD_MODE
+        value: "1"
+      - key: GEMINI_API_KEY
+        sync: false

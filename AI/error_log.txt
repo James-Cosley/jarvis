@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "Jarvis.py", line 298, in <module>
+  File "Jarvis.py", line 77, in listen
+  File "speech_recognition\recognizers\google.py", line 254, in recognize_legacy
+  File "speech_recognition\recognizers\google.py", line 56, in build
+  File "speech_recognition\recognizers\google.py", line 88, in build_data
+  File "speech_recognition\audio.py", line 467, in get_flac_data
+  File "subprocess.py", line 1005, in __init__
+  File "subprocess.py", line 1422, in _get_handles
+  File "subprocess.py", line 1431, in _make_inheritable
+OSError: [WinError 50] The request is not supported
