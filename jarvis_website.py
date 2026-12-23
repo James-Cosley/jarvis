@@ -1033,7 +1033,7 @@ WEBSITE_HTML = """<!DOCTYPE html>
       <button class="btn-outline" onclick="exportJournalNotes()">&#128190; Export Journal (.txt)</button>
       <button class="btn-outline" onclick="deleteJournalNote()">&#128465; Delete Note</button>
       <button class="btn-outline" id="jarvis-voice-toggle" onclick="toggleJarvisVoice()">&#128264; Voice: OFF</button>
-      <a class="btn-outline" href="/watch" style="text-decoration:none;">&#8986; Watch Mode</a>
+      <a class="btn-outline" href="/watch" style="text-decoration:none;display:inline-flex;align-items:center;position:relative;z-index:2;margin:2px;">&#8986; Watch Mode</a>
       <button class="btn-outline" id="jarvis-hud-timer" onclick="toggleHudTimer()">&#9201; Timer: 00:00</button>
       <span id="jarvis-status-pill" style="display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;font-size:0.75rem;font-weight:700;background:rgba(34,197,94,0.14);border:1px solid rgba(34,197,94,0.45);color:#86efac;">
         <span style="width:7px;height:7px;border-radius:50%;background:#22c55e;"></span> ONLINE
@@ -13210,95 +13210,163 @@ async def jarvis_watch_page():
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>JARVIS Watch</title>
+  <title>JARVIS iOS</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
-      background: #000000;
-      color: #f8fafc;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "Segoe UI", sans-serif;
-      padding: 10px 8px 28px;
+      min-height: 100vh;
+      background: radial-gradient(circle at 20% 10%, #1e293b 0%, #090d16 55%, #000000 100%);
+      color: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", sans-serif;
+      padding: 14px 12px 24px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      max-width: 260px;
-      margin: 0 auto;
-    }
-    .hdr {
-      display: flex;
-      justify-content: space-between;
       align-items: center;
-      padding: 2px 4px 4px;
     }
-    .brand { font-size: 0.78rem; font-weight: 800; letter-spacing: 1.5px; color: #00f3ff; }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 6px #22c55e; }
+    .phone-frame {
+      width: 100%;
+      max-width: 340px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .dynamic-island {
+      width: 96px;
+      height: 24px;
+      background: #000;
+      border-radius: 999px;
+      margin: 0 auto 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.6);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .island-dot { width: 7px; height: 7px; border-radius: 50%; background: #30d158; box-shadow: 0 0 8px #30d158; }
+    .island-txt { font-size: 0.62rem; font-weight: 700; letter-spacing: 0.8px; color: #e2e8f0; }
+    .clock-wrap { text-align: center; padding: 4px 0 2px; }
+    .clock { font-size: 2.6rem; font-weight: 700; letter-spacing: -1px; line-height: 1; }
+    .date { font-size: 0.82rem; color: rgba(255,255,255,0.65); margin-top: 4px; font-weight: 500; }
+    .status-pill {
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.78rem;
+      color: rgba(255,255,255,0.9);
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
     .grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      gap: 10px;
     }
-    .card {
-      background: #0f172a;
-      border: 1px solid rgba(0, 243, 255, 0.28);
-      border-radius: 16px;
-      padding: 12px 6px;
-      text-align: center;
+    .tile {
+      background: rgba(255,255,255,0.11);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 22px;
+      padding: 16px 12px;
       color: #fff;
-      font-size: 0.8rem;
-      font-weight: 700;
       text-decoration: none;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 4px;
-      min-height: 62px;
+      gap: 6px;
+      min-height: 86px;
+      transition: transform 0.12s ease, background 0.15s ease;
     }
-    .card:active { transform: scale(0.95); background: #1e293b; }
-    .card.red { border-color: rgba(250, 45, 72, 0.5); }
-    .card.cyan { border-color: rgba(0, 243, 255, 0.55); }
-    .card.wide { grid-column: span 2; min-height: 46px; }
-    .icon { font-size: 1.15rem; line-height: 1; }
-    #w-status {
-      font-size: 0.72rem;
-      color: #94a3b8;
+    .tile:active { transform: scale(0.94); background: rgba(255,255,255,0.2); }
+    .tile .icon-bg {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+    }
+    .bg-blue { background: #0a84ff; }
+    .bg-pink { background: #ff375f; }
+    .bg-orange { background: #ff9f0a; }
+    .bg-green { background: #30d158; }
+    .lbl { font-size: 0.84rem; font-weight: 600; }
+    .sub { font-size: 0.7rem; color: rgba(255,255,255,0.65); font-variant-numeric: tabular-nums; }
+    .dock {
+      display: flex;
+      gap: 10px;
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 24px;
+      padding: 10px;
+      margin-top: 4px;
+    }
+    .dock a {
+      flex: 1;
       text-align: center;
-      padding: 4px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      text-decoration: none;
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 10px 6px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.1);
     }
-    #w-timer-val { font-size: 1.1rem; font-weight: 800; color: #00f3ff; font-variant-numeric: tabular-nums; }
+    .dock a:active { background: rgba(255,255,255,0.22); }
   </style>
 </head>
 <body>
-  <div class="hdr">
-    <span class="brand">J.A.R.V.I.S.</span>
-    <span class="dot" id="w-dot"></span>
-  </div>
+  <div class="phone-frame">
+    <div class="dynamic-island">
+      <span class="island-dot"></span>
+      <span class="island-txt">JARVIS</span>
+    </div>
 
-  <div id="w-status">Ready, Sir.</div>
+    <div class="clock-wrap">
+      <div class="clock" id="w-clock">--:--</div>
+      <div class="date" id="w-date">Loading...</div>
+    </div>
 
-  <div class="grid">
-    <button class="card cyan" onclick="wAsk()">
-      <span class="icon">&#127908;</span>
-      <span>Ask</span>
-    </button>
-    <button class="card red" onclick="wMusicToggle()">
-      <span class="icon">&#127925;</span>
-      <span id="w-music-lbl">Music</span>
-    </button>
-    <button class="card" onclick="wTimerToggle()">
-      <span class="icon">&#9201;</span>
-      <span id="w-timer-val">00:00</span>
-    </button>
-    <button class="card" onclick="wNote()">
-      <span class="icon">&#128221;</span>
-      <span>Note</span>
-    </button>
-    <a class="card wide" href="/music">Open Music Deck</a>
-    <a class="card wide" href="/">Full Dashboard</a>
+    <div class="status-pill" id="w-status">Ready, Sir.</div>
+
+    <div class="grid">
+      <button class="tile" onclick="wAsk()">
+        <div class="icon-bg bg-blue">&#127908;</div>
+        <span class="lbl">Ask Jarvis</span>
+        <span class="sub">Voice / Chat</span>
+      </button>
+      <button class="tile" onclick="wMusicToggle()">
+        <div class="icon-bg bg-pink">&#127925;</div>
+        <span class="lbl" id="w-music-lbl">Music</span>
+        <span class="sub" id="w-music-sub">Tap to play</span>
+      </button>
+      <button class="tile" onclick="wTimerToggle()">
+        <div class="icon-bg bg-orange">&#9201;</div>
+        <span class="lbl">Timer</span>
+        <span class="sub" id="w-timer-val">00:00</span>
+      </button>
+      <button class="tile" onclick="wNote()">
+        <div class="icon-bg bg-green">&#128221;</div>
+        <span class="lbl">Quick Note</span>
+        <span class="sub">Save entry</span>
+      </button>
+    </div>
+
+    <div class="dock">
+      <a href="/music">&#127925; Music Deck</a>
+      <a href="/">&#127968; Dashboard</a>
+    </div>
   </div>
 
   <audio id="w-audio" preload="none"></audio>
@@ -13306,9 +13374,18 @@ async def jarvis_watch_page():
   <script>
     const statusEl = document.getElementById("w-status");
     const musicLbl = document.getElementById("w-music-lbl");
-    const audio = document.getElementById("w-audio");
+    const musicSub = document.getElementById("w-music-sub");
     const timerEl = document.getElementById("w-timer-val");
+    const audio = document.getElementById("w-audio");
     let timerSec = 0, timerId = null, musicPlaying = false;
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById("w-clock").textContent = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
+      document.getElementById("w-date").textContent = now.toLocaleDateString([], { weekday: "long", month: "short", day: "numeric" });
+    }
+    updateClock();
+    setInterval(updateClock, 10000);
 
     async function wSync() {
       try {
@@ -13316,6 +13393,7 @@ async def jarvis_watch_page():
         const st = await r.json();
         musicPlaying = !!st.playing;
         musicLbl.textContent = musicPlaying ? "Pause" : "Music";
+        musicSub.textContent = musicPlaying ? "Playing" : "Paused";
         if (st.now_playing) statusEl.textContent = st.now_playing;
       } catch (_) {}
     }
@@ -13330,6 +13408,7 @@ async def jarvis_watch_page():
       const st = await r.json();
       musicPlaying = !!st.playing;
       musicLbl.textContent = musicPlaying ? "Pause" : "Music";
+      musicSub.textContent = musicPlaying ? "Playing" : "Paused";
       statusEl.textContent = musicPlaying ? (st.now_playing || "Playing") : "Paused";
     }
 
