@@ -13218,22 +13218,22 @@ async def jarvis_web_console():
       background: radial-gradient(circle at 18% 12%, #1c2538 0%, #0b101b 48%, #000000 100%);
       color: #f5f5f7;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", sans-serif;
-      padding: 16px 12px 24px;
+      padding: 14px 12px 24px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
-    .wrap { width: 100%; max-width: 960px; display: flex; flex-direction: column; gap: 12px; }
+    .wrap { width: 100%; max-width: 980px; display: flex; flex-direction: column; gap: 10px; }
     .hdr { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .title { font-size: 1.2rem; font-weight: 700; letter-spacing: -0.3px; }
+    .title { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.3px; }
     .hdr-actions { display: flex; gap: 8px; }
     .pill {
       text-decoration: none;
       color: #fff;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 600;
-      padding: 7px 13px;
+      padding: 6px 12px;
       border-radius: 999px;
       background: rgba(255,255,255,0.12);
       border: 1px solid rgba(255,255,255,0.16);
@@ -13245,8 +13245,8 @@ async def jarvis_web_console():
       backdrop-filter: blur(22px);
       -webkit-backdrop-filter: blur(22px);
       border: 1px solid rgba(255,255,255,0.16);
-      border-radius: 22px;
-      padding: 12px;
+      border-radius: 20px;
+      padding: 10px 12px;
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -13257,9 +13257,9 @@ async def jarvis_web_console():
       background: rgba(118,118,128,0.28);
       border: 1px solid rgba(255,255,255,0.14);
       border-radius: 14px;
-      padding: 10px 14px;
+      padding: 9px 13px;
       color: #fff;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       outline: none;
     }
     input::placeholder { color: rgba(235,235,245,0.6); }
@@ -13268,9 +13268,9 @@ async def jarvis_web_console():
       color: #fff;
       border: none;
       border-radius: 14px;
-      padding: 10px 16px;
+      padding: 9px 15px;
       font-weight: 600;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       cursor: pointer;
     }
     button.go:active { transform: scale(0.95); }
@@ -13280,31 +13280,103 @@ async def jarvis_web_console():
       border: 1px solid rgba(255,255,255,0.14);
       color: #f5f5f7;
       border-radius: 999px;
-      padding: 5px 11px;
-      font-size: 0.76rem;
+      padding: 4px 10px;
+      font-size: 0.75rem;
       font-weight: 600;
       cursor: pointer;
     }
     .eng.active { background: #0a84ff; border-color: rgba(255,255,255,0.25); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+      gap: 8px;
+    }
+    .app-tile {
+      background: rgba(255,255,255,0.09);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 14px;
+      padding: 8px 6px;
+      text-align: center;
+      color: #fff;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .app-tile:active { transform: scale(0.95); background: rgba(255,255,255,0.18); }
     .viewer-card {
-      background: rgba(18, 22, 30, 0.85);
+      background: rgba(18, 22, 30, 0.88);
       border: 1px solid rgba(255,255,255,0.16);
-      border-radius: 22px;
+      border-radius: 20px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
       height: 62vh;
       min-height: 360px;
     }
+    .tab-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      background: rgba(0, 0, 0, 0.35);
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      overflow-x: auto;
+    }
+    .tab-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 10px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: rgba(235,235,245,0.75);
+      background: rgba(255,255,255,0.06);
+      border: 1px solid transparent;
+      cursor: pointer;
+      white-space: nowrap;
+      max-width: 170px;
+    }
+    .tab-item.active {
+      color: #fff;
+      background: rgba(255,255,255,0.16);
+      border-color: rgba(255,255,255,0.22);
+    }
+    .tab-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 120px;
+    }
+    .tab-close {
+      background: none;
+      border: none;
+      color: rgba(235,235,245,0.65);
+      font-size: 0.85rem;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0 2px;
+    }
+    .tab-close:hover { color: #ff453a; }
+    .tab-add {
+      background: rgba(10, 132, 255, 0.25);
+      border: 1px solid rgba(10, 132, 255, 0.5);
+      color: #fff;
+      border-radius: 10px;
+      padding: 4px 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
     .viewer-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      padding: 8px 12px;
-      background: rgba(255,255,255,0.06);
-      border-bottom: 1px solid rgba(255,255,255,0.1);
-      font-size: 0.76rem;
+      padding: 6px 12px;
+      background: rgba(255,255,255,0.05);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      font-size: 0.74rem;
       color: rgba(235,235,245,0.75);
     }
     #viewer-url {
@@ -13313,31 +13385,24 @@ async def jarvis_web_console():
       white-space: nowrap;
       flex: 1;
     }
-    iframe {
-      width: 100%;
+    .frames-wrap {
+      position: relative;
       flex: 1;
+      width: 100%;
+    }
+    .frames-wrap iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
       border: none;
       background: #0d1117;
+      display: none;
     }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
-      gap: 8px;
+    .frames-wrap iframe.active {
+      display: block;
     }
-    .app-tile {
-      background: rgba(255,255,255,0.09);
-      border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 16px;
-      padding: 10px 8px;
-      text-align: center;
-      color: #fff;
-      font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
-      text-decoration: none;
-    }
-    .app-tile:active { transform: scale(0.95); background: rgba(255,255,255,0.18); }
-    .hint { font-size: 0.73rem; color: rgba(235,235,245,0.58); text-align: center; }
+    .hint { font-size: 0.72rem; color: rgba(235,235,245,0.58); text-align: center; }
   </style>
 </head>
 <body>
@@ -13354,7 +13419,8 @@ async def jarvis_web_console():
     <div class="search-card">
       <form class="row" onsubmit="launchSearch(event)">
         <input type="text" id="q" placeholder="Enter URL (e.g. wikipedia.org) or search..." autocomplete="off" />
-        <button type="submit" class="go">Open</button>
+        <button type="submit" class="go">Go</button>
+        <button type="button" class="pill" onclick="openInNewTab()" title="Open search in a new console tab">+ Tab</button>
       </form>
       <div class="engines">
         <button type="button" class="eng active" data-eng="wiki" onclick="setEngine(this)">Wikipedia</button>
@@ -13365,19 +13431,20 @@ async def jarvis_web_console():
     </div>
 
     <div class="grid">
-      <button type="button" class="app-tile" onclick="loadInConsole('https://en.wikipedia.org')">&#128218; Wikipedia</button>
-      <button type="button" class="app-tile" onclick="loadInConsole('https://duckduckgo.com')">&#129414; DuckDuckGo</button>
-      <button type="button" class="app-tile" onclick="loadInConsole('https://www.google.com')">&#128269; Google</button>
-      <button type="button" class="app-tile" onclick="loadInConsole('https://www.youtube.com')">&#9654;&#65039; YouTube</button>
-      <button type="button" class="app-tile" onclick="loadInConsole('https://github.com/James-Cosley')">&#128187; GitHub</button>
+      <button type="button" class="app-tile" onclick="createTab('https://en.wikipedia.org', 'Wikipedia')">&#128218; Wikipedia</button>
+      <button type="button" class="app-tile" onclick="createTab('https://duckduckgo.com', 'DuckDuckGo')">&#129414; DuckDuckGo</button>
+      <button type="button" class="app-tile" onclick="createTab('https://www.google.com', 'Google')">&#128269; Google</button>
+      <button type="button" class="app-tile" onclick="createTab('https://www.youtube.com', 'YouTube')">&#9654;&#65039; YouTube</button>
+      <button type="button" class="app-tile" onclick="createTab('https://github.com/James-Cosley', 'GitHub')">&#128187; GitHub</button>
     </div>
 
     <div class="viewer-card">
+      <div class="tab-bar" id="tab-bar"></div>
       <div class="viewer-bar">
         <span id="viewer-url">https://en.wikipedia.org</span>
         <button type="button" class="pill" onclick="openExternal()">&#8599; Open in New Tab</button>
       </div>
-      <iframe id="console-frame" src="https://en.wikipedia.org" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+      <div class="frames-wrap" id="frames-wrap"></div>
     </div>
 
     <div class="hint">If a site shows a blank box or "refused to connect," tap <strong>Open in New Tab</strong>—some sites block being embedded inside other apps.</div>
@@ -13385,9 +13452,14 @@ async def jarvis_web_console():
 
   <script>
     let engine = "wiki";
-    let currentUrl = "https://en.wikipedia.org";
-    const frame = document.getElementById("console-frame");
+    let tabs = [];
+    let activeTabId = null;
+    let tabCounter = 1;
+
+    const tabBar = document.getElementById("tab-bar");
+    const framesWrap = document.getElementById("frames-wrap");
     const urlLabel = document.getElementById("viewer-url");
+    const inputEl = document.getElementById("q");
 
     function setEngine(btn) {
       document.querySelectorAll(".eng").forEach(b => b.classList.remove("active"));
@@ -13395,35 +13467,124 @@ async def jarvis_web_console():
       engine = btn.dataset.eng;
     }
 
-    function loadInConsole(url) {
-      currentUrl = url;
-      urlLabel.textContent = url;
-      frame.src = url;
+    function shortLabel(url) {
+      try {
+        return new URL(url).hostname.replace(/^www\./, "");
+      } catch (_) {
+        return "Tab";
+      }
     }
 
-    function openExternal() {
-      if (currentUrl) window.open(currentUrl, "_blank", "noopener");
+    function buildTargetUrl(raw) {
+      const val = (raw || "").trim();
+      if (!val) return "";
+      const isUrl = /^https?:\/\//i.test(val) || /^[a-z0-9-]+(\.[a-z0-9-]+)+(\/.*)?$/i.test(val);
+      if (isUrl) return /^https?:\/\//i.test(val) ? val : "https://" + val;
+      if (engine === "wiki") return "https://en.wikipedia.org/wiki/Special:Search?search=" + encodeURIComponent(val);
+      if (engine === "ddg") return "https://duckduckgo.com/?q=" + encodeURIComponent(val);
+      if (engine === "yt") return "https://www.youtube.com/results?search_query=" + encodeURIComponent(val);
+      return "https://www.google.com/search?q=" + encodeURIComponent(val);
+    }
+
+    function renderTabs() {
+      tabBar.innerHTML = "";
+      tabs.forEach(t => {
+        const el = document.createElement("div");
+        el.className = "tab-item" + (t.id === activeTabId ? " active" : "");
+        el.onclick = () => switchTab(t.id);
+
+        const lbl = document.createElement("span");
+        lbl.className = "tab-label";
+        lbl.textContent = t.title;
+
+        const close = document.createElement("button");
+        close.type = "button";
+        close.className = "tab-close";
+        close.innerHTML = "&times;";
+        close.onclick = (e) => {
+          e.stopPropagation();
+          closeTab(t.id);
+        };
+
+        el.appendChild(lbl);
+        el.appendChild(close);
+        tabBar.appendChild(el);
+      });
+
+      const addBtn = document.createElement("button");
+      addBtn.type = "button";
+      addBtn.className = "tab-add";
+      addBtn.textContent = "+";
+      addBtn.title = "New Tab";
+      addBtn.onclick = () => createTab("https://en.wikipedia.org", "Wikipedia");
+      tabBar.appendChild(addBtn);
+    }
+
+    function createTab(url, title) {
+      const id = "tab-" + (tabCounter++);
+      const frame = document.createElement("iframe");
+      frame.id = "frame-" + id;
+      frame.src = url;
+      frame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-popups");
+      framesWrap.appendChild(frame);
+
+      tabs.push({ id, url, title: title || shortLabel(url), frame });
+      switchTab(id);
+    }
+
+    function switchTab(id) {
+      activeTabId = id;
+      tabs.forEach(t => {
+        const isCurrent = t.id === id;
+        t.frame.classList.toggle("active", isCurrent);
+        if (isCurrent) {
+          urlLabel.textContent = t.url;
+        }
+      });
+      renderTabs();
+    }
+
+    function closeTab(id) {
+      if (tabs.length <= 1) return;
+      const idx = tabs.findIndex(t => t.id === id);
+      if (idx === -1) return;
+      tabs[idx].frame.remove();
+      tabs.splice(idx, 1);
+      if (activeTabId === id) {
+        const nextTab = tabs[Math.max(0, idx - 1)];
+        switchTab(nextTab.id);
+      } else {
+        renderTabs();
+      }
     }
 
     function launchSearch(e) {
       e.preventDefault();
-      const val = document.getElementById("q").value.trim();
-      if (!val) return;
-      const isUrl = /^https?:\/\//i.test(val) || /^[a-z0-9-]+(\.[a-z0-9-]+)+(\/.*)?$/i.test(val);
-      let target = "";
-      if (isUrl) {
-        target = /^https?:\/\//i.test(val) ? val : "https://" + val;
-      } else if (engine === "wiki") {
-        target = "https://en.wikipedia.org/wiki/Special:Search?search=" + encodeURIComponent(val);
-      } else if (engine === "ddg") {
-        target = "https://duckduckgo.com/?q=" + encodeURIComponent(val);
-      } else if (engine === "yt") {
-        target = "https://www.youtube.com/results?search_query=" + encodeURIComponent(val);
-      } else {
-        target = "https://www.google.com/search?q=" + encodeURIComponent(val);
+      const target = buildTargetUrl(inputEl.value);
+      if (!target) return;
+      const current = tabs.find(t => t.id === activeTabId);
+      if (!current) {
+        createTab(target);
+        return;
       }
-      loadInConsole(target);
+      current.url = target;
+      current.title = shortLabel(target);
+      current.frame.src = target;
+      urlLabel.textContent = target;
+      renderTabs();
     }
+
+    function openInNewTab() {
+      const target = buildTargetUrl(inputEl.value) || "https://en.wikipedia.org";
+      createTab(target);
+    }
+
+    function openExternal() {
+      const current = tabs.find(t => t.id === activeTabId);
+      if (current && current.url) window.open(current.url, "_blank", "noopener");
+    }
+
+    createTab("https://en.wikipedia.org", "Wikipedia");
   </script>
 </body>
 </html>"""
