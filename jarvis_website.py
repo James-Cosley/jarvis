@@ -3210,7 +3210,7 @@ document.addEventListener("click", function(e) {
   }, 180);
 })();
 </script>
-</body>
+
 
 </html>
 """
@@ -3232,7 +3232,7 @@ async def _inject_legal_modals(request: Request, call_next):
         body_bytes += chunk
 
     html = body_bytes.decode("utf-8", errors="replace")
-    if "id=\"vc-legal-footer\"" in html or "</body>" not in html.lower():
+    if "id=\"vc-legal-footer\"" in html or "" not in html.lower():
         from fastapi.responses import Response
         headers = dict(response.headers)
         headers.pop("content-length", None)
@@ -3315,9 +3315,9 @@ async def _inject_legal_modals(request: Request, call_next):
     <button class="vc-legal-close" onclick="document.getElementById('vc-privacy-modal').classList.remove('open')">Close</button>
   </div>
 </div>
-</body>"""
+"""
 
-    html = re.sub(r"</body>", legal_snippet, html, count=1, flags=re.IGNORECASE)
+    html = re.sub(r"", legal_snippet, html, count=1, flags=re.IGNORECASE)
     from fastapi.responses import Response
     headers = dict(response.headers)
     headers.pop("content-length", None)
@@ -3415,7 +3415,7 @@ async def _buyer_access_and_cloud_guard(request: Request, call_next):
       else { err.textContent = data.error || "Invalid access code."; }
     });
   </script>
-</body>
+
 </html>"""
     return HTMLResponse(gate_html, status_code=401)
 
@@ -6606,7 +6606,7 @@ JARVIS_COMMS_HTML = """<!DOCTYPE html>
     setInterval(pollCallSignals, 1000);
 
   </script>
-</body>
+
 </html>"""
 
 @app.get("/tts/jarvis")
@@ -6783,7 +6783,7 @@ async def studio_generate(payload: dict):
         code = re.sub(r"^```(?:html)?\s*", "", code, flags=re.IGNORECASE)
         code = re.sub(r"\s*```$", "", code).strip()
         if "<html" not in code.lower():
-            code = f"<!DOCTYPE html><html><body>{code}</body></html>"
+            code = f"<!DOCTYPE html><html><body>{code}</html>"
         return {"ok": True, "html": code, "mode": mode}
     except Exception as exc:
         return {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
@@ -7173,7 +7173,7 @@ async def tactical_page():
     setInterval(pollTelemetry, 3000);
     loadMissions();
   </script>
-</body>
+
 </html>"""
     return HTMLResponse(html)
 
@@ -7392,7 +7392,7 @@ async def holo_page():
     updateWorldClocks();
     setInterval(updateWorldClocks, 15000);
   </script>
-</body>
+
 </html>"""
     return HTMLResponse(html)
 
@@ -8277,7 +8277,7 @@ async def download_full_Jarvis_suite():
             "a{color:#00f3ff;}li{margin:8px 0;}</style><style id='jarvis-ios-theme'>:root{--ios-bg:radial-gradient(circle at 18% 12%,#1c2538 0%,#0b101b 48%,#000 100%);--ios-glass:rgba(255,255,255,.09);--ios-glass-strong:rgba(255,255,255,.14);--ios-border:rgba(255,255,255,.16);--ios-blue:#0a84ff;--ios-green:#30d158;--ios-pink:#ff375f;--ios-text:#f5f5f7;--ios-muted:rgba(235,235,245,.65)}html,body{background:var(--ios-bg) fixed!important;color:var(--ios-text)!important;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text','Segoe UI',sans-serif!important;-webkit-font-smoothing:antialiased}.card,.panel,.hud-card,.box,.container,.chat-container,.messages,#chat-box,main{backdrop-filter:blur(22px) saturate(150%);-webkit-backdrop-filter:blur(22px) saturate(150%);border-radius:24px!important}.card,.panel,.hud-card,.box{background:var(--ios-glass)!important;border:1px solid var(--ios-border)!important;box-shadow:0 10px 30px rgba(0,0,0,.35)!important}.toolbar,.actions,.btn-row,.quick-actions{display:flex!important;flex-wrap:wrap!important;gap:8px!important;align-items:center!important}button,.btn,.btn-outline,a.btn-outline{background:var(--ios-glass-strong)!important;border:1px solid var(--ios-border)!important;color:var(--ios-text)!important;border-radius:999px!important;padding:8px 14px!important;font-weight:600!important;font-size:.85rem!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);transition:transform .12s ease,background .15s ease!important;display:inline-flex!important;align-items:center!important;gap:6px!important}button:active,.btn:active,.btn-outline:active,a.btn-outline:active{transform:scale(.95)!important;background:rgba(255,255,255,.24)!important}button[type='submit'],#send-btn,.btn-primary{background:var(--ios-blue)!important;border-color:rgba(255,255,255,.2)!important;color:#fff!important}input[type='text'],input[type='search'],textarea,select{background:rgba(118,118,128,.24)!important;border:1px solid rgba(255,255,255,.14)!important;color:#fff!important;border-radius:18px!important;padding:10px 14px!important;outline:none!important}input::placeholder,textarea::placeholder{color:var(--ios-muted)!important}.user-msg{background:var(--ios-blue)!important;color:#fff!important;border-radius:20px 20px 6px 20px!important;border:none!important}.bot-msg{background:rgba(58,58,60,.78)!important;color:var(--ios-text)!important;border-radius:20px 20px 20px 6px!important;border:1px solid rgba(255,255,255,.08)!important}#jarvis-player-bar{background:rgba(20,20,24,.78)!important;backdrop-filter:blur(26px) saturate(180%)!important;-webkit-backdrop-filter:blur(26px) saturate(180%)!important;border-top:1px solid rgba(255,255,255,.16)!important;border-radius:22px 22px 0 0!important}</style></head><body>"
             "<h1>jarvis Downloaded Pages & App Suite</h1>"
             "<p>Run <code>python Jarvis_website.py</code> to launch the full 13-page FastAPI server on port 8090, or open any standalone page below:</p>"
-            f"<ul>{''.join(index_links) or '<li>No custom pages created yet.</li>'}</ul></body></html>"
+            f"<ul>{''.join(index_links) or '<li>No custom pages created yet.</li>'}</ul></html>"
         )
         zf.writestr("JARVIS_OS/index.html", launcher_html)
 
@@ -8487,7 +8487,7 @@ async def jarvis_automations_page():
     renderDraftSteps();
     loadAutomations();
   </script>
-</body>
+
 </html>"""
     return HTMLResponse(html)
 
@@ -8687,7 +8687,7 @@ async def jarvis_hoops_random_page():
     }
     draw();
   </script>
-</body>
+
 </html>"""
     return HTMLResponse(html)
 
@@ -8780,7 +8780,7 @@ async def arc_focus_timer_page():
       document.getElementById("toggle-btn").textContent = "Start Reactor";
     }
   </script>
-</body>
+
 </html>"""
     return HTMLResponse(html)
 
@@ -8859,7 +8859,7 @@ async def holo_sketchpad_page():
     });
     drawGrid();
   </script>
-</body>
+
 </html>"""
     return HTMLResponse(html)
 
@@ -8930,7 +8930,7 @@ async def jarvis_periodic_page():
     }
     render();
   </script>
-</body>
+
 </html>"""
     return HTMLResponse(html)
 
@@ -9264,7 +9264,7 @@ async def settings_app_page():
     syncVoiceUI();
     renderShortcutsAndApps();
   </script>
-</body>
+
 </html>"""
     return HTMLResponse(html)
 
@@ -9683,7 +9683,7 @@ async def media_deck_page():
       render();
     }
   </script>
-</body>
+
 </html>"""
     return HTMLResponse(html)
 
@@ -10356,7 +10356,7 @@ async def jarvis_ios_launcher_page():
     setInterval(updateDynamicIsland, 15000);
     initHomeScreen();
   </script>
-</body>
+
 </html>"""
     return HTMLResponse(html)
 
@@ -10781,7 +10781,7 @@ async def jarvis_ios_app_store_page():
     refreshForgeBanner();
     setInterval(refreshForgeBanner, 20000);
   </script>
-</body>
+
 </html>"""
     return HTMLResponse(html)
 
@@ -11183,7 +11183,7 @@ async def upgrade_page():
       document.getElementById("lock-pass-input").focus();
     }
   </script>
-</body>
+
 </html>"""
     return HTMLResponse(html)
 
@@ -11475,7 +11475,7 @@ async def weather_page():
 
     loadWeather(_get_active_location()["name"]);
   </script>
-</body>
+
 </html>"""
     return HTMLResponse(html)
 
@@ -11706,7 +11706,7 @@ for n in range(1, 6):
 <style id='jarvis-ios-theme'>:root{--ios-bg:radial-gradient(circle at 18% 12%,#1c2538 0%,#0b101b 48%,#000 100%);--ios-glass:rgba(255,255,255,.09);--ios-glass-strong:rgba(255,255,255,.14);--ios-border:rgba(255,255,255,.16);--ios-blue:#0a84ff;--ios-green:#30d158;--ios-pink:#ff375f;--ios-text:#f5f5f7;--ios-muted:rgba(235,235,245,.65)}html,body{background:var(--ios-bg) fixed!important;color:var(--ios-text)!important;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text','Segoe UI',sans-serif!important;-webkit-font-smoothing:antialiased}.card,.panel,.hud-card,.box,.container,.chat-container,.messages,#chat-box,main{backdrop-filter:blur(22px) saturate(150%);-webkit-backdrop-filter:blur(22px) saturate(150%);border-radius:24px!important}.card,.panel,.hud-card,.box{background:var(--ios-glass)!important;border:1px solid var(--ios-border)!important;box-shadow:0 10px 30px rgba(0,0,0,.35)!important}.toolbar,.actions,.btn-row,.quick-actions{display:flex!important;flex-wrap:wrap!important;gap:8px!important;align-items:center!important}button,.btn,.btn-outline,a.btn-outline{background:var(--ios-glass-strong)!important;border:1px solid var(--ios-border)!important;color:var(--ios-text)!important;border-radius:999px!important;padding:8px 14px!important;font-weight:600!important;font-size:.85rem!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);transition:transform .12s ease,background .15s ease!important;display:inline-flex!important;align-items:center!important;gap:6px!important}button:active,.btn:active,.btn-outline:active,a.btn-outline:active{transform:scale(.95)!important;background:rgba(255,255,255,.24)!important}button[type='submit'],#send-btn,.btn-primary{background:var(--ios-blue)!important;border-color:rgba(255,255,255,.2)!important;color:#fff!important}input[type='text'],input[type='search'],textarea,select{background:rgba(118,118,128,.24)!important;border:1px solid rgba(255,255,255,.14)!important;color:#fff!important;border-radius:18px!important;padding:10px 14px!important;outline:none!important}input::placeholder,textarea::placeholder{color:var(--ios-muted)!important}.user-msg{background:var(--ios-blue)!important;color:#fff!important;border-radius:20px 20px 6px 20px!important;border:none!important}.bot-msg{background:rgba(58,58,60,.78)!important;color:var(--ios-text)!important;border-radius:20px 20px 20px 6px!important;border:1px solid rgba(255,255,255,.08)!important}#jarvis-player-bar{background:rgba(20,20,24,.78)!important;backdrop-filter:blur(26px) saturate(180%)!important;-webkit-backdrop-filter:blur(26px) saturate(180%)!important;border-top:1px solid rgba(255,255,255,.16)!important;border-radius:22px 22px 0 0!important}</style></head>
 <body>
   <div class="pulse" onclick="this.textContent = Math.floor(Math.random()*100) + '%'">CORE</div>
-</body>
+
 </html>`
     };
 
@@ -11840,7 +11840,7 @@ for n in range(1, 6):
 
     switchLang("python");
   </script>
-</body>
+
 </html>"""
     return HTMLResponse(html)
 
@@ -12061,7 +12061,7 @@ async def vault_page():
 
     fetchNotes();
   </script>
-</body>
+
 </html>"""
     return HTMLResponse(html)
 
@@ -12533,7 +12533,7 @@ async def academy_page():
 
     renderPresets();
   </script>
-</body>
+
 </html>"""
     return HTMLResponse(html)
 
@@ -13052,7 +13052,7 @@ async def studio_page():
     setMode("app");
     loadSavedCreations();
   </script>
-</body>
+
 </html>"""
     return HTMLResponse(html)
 
@@ -13286,23 +13286,32 @@ async def jarvis_web_console():
       cursor: pointer;
     }
     .eng.active { background: #0a84ff; border-color: rgba(255,255,255,0.25); }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
-      gap: 8px;
-    }
-    .app-tile {
-      background: rgba(255,255,255,0.09);
-      border: 1px solid rgba(255,255,255,0.14);
+    .bookmarks-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
       border-radius: 14px;
-      padding: 8px 6px;
-      text-align: center;
+      padding: 7px 10px;
+    }
+    .bm-title { font-size: 0.72rem; font-weight: 700; color: rgba(235,235,245,0.65); margin-right: 4px; }
+    .bm-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(255,255,255,0.11);
+      border: 1px solid rgba(255,255,255,0.14);
       color: #fff;
-      font-size: 0.76rem;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.74rem;
       font-weight: 600;
       cursor: pointer;
     }
-    .app-tile:active { transform: scale(0.95); background: rgba(255,255,255,0.18); }
+    .bm-del { background: none; border: none; color: rgba(255,255,255,0.6); cursor: pointer; font-size: 0.8rem; }
+    .bm-del:hover { color: #ff453a; }
     .viewer-card {
       background: rgba(18, 22, 30, 0.88);
       border: 1px solid rgba(255,255,255,0.16);
@@ -13342,20 +13351,8 @@ async def jarvis_web_console():
       background: rgba(255,255,255,0.16);
       border-color: rgba(255,255,255,0.22);
     }
-    .tab-label {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 120px;
-    }
-    .tab-close {
-      background: none;
-      border: none;
-      color: rgba(235,235,245,0.65);
-      font-size: 0.85rem;
-      line-height: 1;
-      cursor: pointer;
-      padding: 0 2px;
-    }
+    .tab-label { overflow: hidden; text-overflow: ellipsis; max-width: 120px; }
+    .tab-close { background: none; border: none; color: rgba(235,235,245,0.65); font-size: 0.85rem; cursor: pointer; padding: 0 2px; }
     .tab-close:hover { color: #ff453a; }
     .tab-add {
       background: rgba(10, 132, 255, 0.25);
@@ -13379,29 +13376,10 @@ async def jarvis_web_console():
       font-size: 0.74rem;
       color: rgba(235,235,245,0.75);
     }
-    #viewer-url {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      flex: 1;
-    }
-    .frames-wrap {
-      position: relative;
-      flex: 1;
-      width: 100%;
-    }
-    .frames-wrap iframe {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      border: none;
-      background: #0d1117;
-      display: none;
-    }
-    .frames-wrap iframe.active {
-      display: block;
-    }
+    #viewer-url { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+    .frames-wrap { position: relative; flex: 1; width: 100%; }
+    .frames-wrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: none; background: #0d1117; display: none; }
+    .frames-wrap iframe.active { display: block; }
     .hint { font-size: 0.72rem; color: rgba(235,235,245,0.58); text-align: center; }
   </style>
 </head>
@@ -13430,24 +13408,19 @@ async def jarvis_web_console():
       </div>
     </div>
 
-    <div class="grid">
-      <button type="button" class="app-tile" onclick="createTab('https://en.wikipedia.org', 'Wikipedia')">&#128218; Wikipedia</button>
-      <button type="button" class="app-tile" onclick="createTab('https://duckduckgo.com', 'DuckDuckGo')">&#129414; DuckDuckGo</button>
-      <button type="button" class="app-tile" onclick="createTab('https://www.google.com', 'Google')">&#128269; Google</button>
-      <button type="button" class="app-tile" onclick="createTab('https://www.youtube.com', 'YouTube')">&#9654;&#65039; YouTube</button>
-      <button type="button" class="app-tile" onclick="createTab('https://github.com/James-Cosley', 'GitHub')">&#128187; GitHub</button>
-    </div>
+    <div class="bookmarks-bar" id="bookmarks-bar"></div>
 
     <div class="viewer-card">
       <div class="tab-bar" id="tab-bar"></div>
       <div class="viewer-bar">
         <span id="viewer-url">https://en.wikipedia.org</span>
-        <button type="button" class="pill" onclick="openExternal()">&#8599; Open in New Tab</button>
+        <button type="button" class="pill" onclick="pinCurrentBookmark()">&#9733; Pin</button>
+        <button type="button" class="pill" onclick="openExternal()">&#8599; New Tab</button>
       </div>
       <div class="frames-wrap" id="frames-wrap"></div>
     </div>
 
-    <div class="hint">If a site shows a blank box or "refused to connect," tap <strong>Open in New Tab</strong>—some sites block being embedded inside other apps.</div>
+    <div class="hint">Pinned bookmarks are saved in your browser so they stay ready every time you open <strong>/console</strong>.</div>
   </div>
 
   <script>
@@ -13456,10 +13429,66 @@ async def jarvis_web_console():
     let activeTabId = null;
     let tabCounter = 1;
 
+    const defaultBookmarks = [
+      { title: "Wikipedia", url: "https://en.wikipedia.org" },
+      { title: "DuckDuckGo", url: "https://duckduckgo.com" },
+      { title: "Google", url: "https://www.google.com" },
+      { title: "YouTube", url: "https://www.youtube.com" },
+      { title: "GitHub", url: "https://github.com/James-Cosley" }
+    ];
+
     const tabBar = document.getElementById("tab-bar");
     const framesWrap = document.getElementById("frames-wrap");
     const urlLabel = document.getElementById("viewer-url");
     const inputEl = document.getElementById("q");
+    const bmBar = document.getElementById("bookmarks-bar");
+
+    function getBookmarks() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("jarvis_console_bookmarks") || "null");
+        return Array.isArray(saved) && saved.length ? saved : defaultBookmarks.slice();
+      } catch (_) {
+        return defaultBookmarks.slice();
+      }
+    }
+
+    function saveBookmarks(list) {
+      localStorage.setItem("jarvis_console_bookmarks", JSON.stringify(list));
+      renderBookmarks();
+    }
+
+    function renderBookmarks() {
+      const list = getBookmarks();
+      bmBar.innerHTML = '<span class="bm-title">&#128204; Pinned:</span>';
+      list.forEach((bm, idx) => {
+        const chip = document.createElement("span");
+        chip.className = "bm-chip";
+        const link = document.createElement("span");
+        link.textContent = bm.title;
+        link.onclick = () => createTab(bm.url, bm.title);
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "bm-del";
+        del.innerHTML = "&times;";
+        del.onclick = (e) => {
+          e.stopPropagation();
+          list.splice(idx, 1);
+          saveBookmarks(list);
+        };
+        chip.appendChild(link);
+        chip.appendChild(del);
+        bmBar.appendChild(chip);
+      });
+    }
+
+    function pinCurrentBookmark() {
+      const current = tabs.find(t => t.id === activeTabId);
+      if (!current) return;
+      const list = getBookmarks();
+      if (list.some(b => b.url === current.url)) return;
+      list.push({ title: current.title || shortLabel(current.url), url: current.url });
+      saveBookmarks(list);
+    }
 
     function setEngine(btn) {
       document.querySelectorAll(".eng").forEach(b => b.classList.remove("active"));
@@ -13468,11 +13497,7 @@ async def jarvis_web_console():
     }
 
     function shortLabel(url) {
-      try {
-        return new URL(url).hostname.replace(/^www\./, "");
-      } catch (_) {
-        return "Tab";
-      }
+      try { return new URL(url).hostname.replace(/^www\./, ""); } catch (_) { return "Tab"; }
     }
 
     function buildTargetUrl(raw) {
@@ -13492,30 +13517,22 @@ async def jarvis_web_console():
         const el = document.createElement("div");
         el.className = "tab-item" + (t.id === activeTabId ? " active" : "");
         el.onclick = () => switchTab(t.id);
-
         const lbl = document.createElement("span");
         lbl.className = "tab-label";
         lbl.textContent = t.title;
-
         const close = document.createElement("button");
         close.type = "button";
         close.className = "tab-close";
         close.innerHTML = "&times;";
-        close.onclick = (e) => {
-          e.stopPropagation();
-          closeTab(t.id);
-        };
-
+        close.onclick = (e) => { e.stopPropagation(); closeTab(t.id); };
         el.appendChild(lbl);
         el.appendChild(close);
         tabBar.appendChild(el);
       });
-
       const addBtn = document.createElement("button");
       addBtn.type = "button";
       addBtn.className = "tab-add";
       addBtn.textContent = "+";
-      addBtn.title = "New Tab";
       addBtn.onclick = () => createTab("https://en.wikipedia.org", "Wikipedia");
       tabBar.appendChild(addBtn);
     }
@@ -13527,7 +13544,6 @@ async def jarvis_web_console():
       frame.src = url;
       frame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-popups");
       framesWrap.appendChild(frame);
-
       tabs.push({ id, url, title: title || shortLabel(url), frame });
       switchTab(id);
     }
@@ -13537,9 +13553,7 @@ async def jarvis_web_console():
       tabs.forEach(t => {
         const isCurrent = t.id === id;
         t.frame.classList.toggle("active", isCurrent);
-        if (isCurrent) {
-          urlLabel.textContent = t.url;
-        }
+        if (isCurrent) urlLabel.textContent = t.url;
       });
       renderTabs();
     }
@@ -13550,12 +13564,8 @@ async def jarvis_web_console():
       if (idx === -1) return;
       tabs[idx].frame.remove();
       tabs.splice(idx, 1);
-      if (activeTabId === id) {
-        const nextTab = tabs[Math.max(0, idx - 1)];
-        switchTab(nextTab.id);
-      } else {
-        renderTabs();
-      }
+      if (activeTabId === id) switchTab(tabs[Math.max(0, idx - 1)].id);
+      else renderTabs();
     }
 
     function launchSearch(e) {
@@ -13563,10 +13573,7 @@ async def jarvis_web_console():
       const target = buildTargetUrl(inputEl.value);
       if (!target) return;
       const current = tabs.find(t => t.id === activeTabId);
-      if (!current) {
-        createTab(target);
-        return;
-      }
+      if (!current) { createTab(target); return; }
       current.url = target;
       current.title = shortLabel(target);
       current.frame.src = target;
@@ -13575,8 +13582,7 @@ async def jarvis_web_console():
     }
 
     function openInNewTab() {
-      const target = buildTargetUrl(inputEl.value) || "https://en.wikipedia.org";
-      createTab(target);
+      createTab(buildTargetUrl(inputEl.value) || "https://en.wikipedia.org");
     }
 
     function openExternal() {
@@ -13584,9 +13590,10 @@ async def jarvis_web_console():
       if (current && current.url) window.open(current.url, "_blank", "noopener");
     }
 
+    renderBookmarks();
     createTab("https://en.wikipedia.org", "Wikipedia");
   </script>
-</body>
+<script id='jarvis-music-enhancer'>(function(){if(!location.pathname.startsWith('/music'))return;const init=()=>{if(document.getElementById('jm-extras'))return;const box=document.createElement('div');box.id='jm-extras';box.style.cssText='max-width:720px;margin:14px auto 96px;padding:14px;border-radius:22px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(20px);color:#f5f5f7;font-family:-apple-system,BlinkMacSystemFont,sans-serif;display:flex;flex-direction:column;gap:10px;';box.innerHTML='<div style="display:flex;align-items:center;gap:8px;font-size:.78rem;"><span id="jm-cur">00:00</span><input id="jm-scrub" type="range" min="0" max="100" value="0" style="flex:1;accent-color:#0a84ff;"/><span id="jm-dur">00:00</span></div><div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;"><button id="jm-fav-btn" type="button">&#10084;&#65039; Favorite</button><select id="jm-sleep" style="padding:6px 10px;border-radius:999px;"><option value="0">Sleep Timer: Off</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">60 min</option></select><span id="jm-sleep-lbl" style="font-size:.74rem;opacity:.7;"></span></div><div style="font-size:.8rem;"><strong>Favorites:</strong> <span id="jm-favs-list" style="opacity:.8;">None yet</span></div>';document.body.appendChild(box);const audio=document.querySelector('audio');const fmt=s=>{s=Math.floor(s||0);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');};const renderFavs=()=>{const favs=JSON.parse(localStorage.getItem('jarvis_favs')||'[]');document.getElementById('jm-favs-list').textContent=favs.length?favs.slice(0,8).join(' • '):'None yet';};renderFavs();document.getElementById('jm-fav-btn').onclick=async()=>{try{const r=await fetch('/music/state');const st=await r.json();const t=st.now_playing;if(!t)return;const favs=JSON.parse(localStorage.getItem('jarvis_favs')||'[]');if(!favs.includes(t)){favs.unshift(t);localStorage.setItem('jarvis_favs',JSON.stringify(favs.slice(0,50)));renderFavs();}}catch(_){}};let sleepId=null;document.getElementById('jm-sleep').onchange=e=>{clearTimeout(sleepId);const m=parseInt(e.target.value,10);const lbl=document.getElementById('jm-sleep-lbl');if(!m){lbl.textContent='';return;}lbl.textContent='Stops in '+m+'m';sleepId=setTimeout(()=>{if(audio)audio.pause();fetch('/music/control',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'pause'})}).catch(()=>{});lbl.textContent='Sleep timer done';},m*60000);};if(audio){const scrub=document.getElementById('jm-scrub');audio.addEventListener('timeupdate',()=>{if(!audio.duration)return;scrub.value=String((audio.currentTime/audio.duration)*100);document.getElementById('jm-cur').textContent=fmt(audio.currentTime);document.getElementById('jm-dur').textContent=fmt(audio.duration);});scrub.addEventListener('input',()=>{if(audio.duration)audio.currentTime=(parseFloat(scrub.value)/100)*audio.duration;});}if('mediaSession' in navigator){navigator.mediaSession.setActionHandler('play',()=>{if(audio)audio.play();});navigator.mediaSession.setActionHandler('pause',()=>{if(audio)audio.pause();});navigator.mediaSession.setActionHandler('nexttrack',()=>{fetch('/music/control',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'next'})}).catch(()=>{});});}};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();})();</script></body>
 </html>"""
     return HTMLResponse(html)
 
@@ -13616,7 +13623,7 @@ async def jarvis_watch_page():
       max-width: 340px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
     .dynamic-island {
       width: 96px;
@@ -13633,9 +13640,9 @@ async def jarvis_watch_page():
     }
     .island-dot { width: 7px; height: 7px; border-radius: 50%; background: #30d158; box-shadow: 0 0 8px #30d158; }
     .island-txt { font-size: 0.62rem; font-weight: 700; letter-spacing: 0.8px; color: #e2e8f0; }
-    .clock-wrap { text-align: center; padding: 4px 0 2px; }
-    .clock { font-size: 2.6rem; font-weight: 700; letter-spacing: -1px; line-height: 1; }
-    .date { font-size: 0.82rem; color: rgba(255,255,255,0.65); margin-top: 4px; font-weight: 500; }
+    .clock-wrap { text-align: center; padding: 2px 0; }
+    .clock { font-size: 2.5rem; font-weight: 700; letter-spacing: -1px; line-height: 1; }
+    .date { font-size: 0.8rem; color: rgba(255,255,255,0.65); margin-top: 4px; font-weight: 500; }
     .status-pill {
       background: rgba(255,255,255,0.1);
       backdrop-filter: blur(18px);
@@ -13644,7 +13651,7 @@ async def jarvis_watch_page():
       border-radius: 999px;
       padding: 7px 14px;
       font-size: 0.78rem;
-      color: rgba(255,255,255,0.9);
+      color: rgba(255,255,255,0.92);
       text-align: center;
       white-space: nowrap;
       overflow: hidden;
@@ -13661,7 +13668,7 @@ async def jarvis_watch_page():
       -webkit-backdrop-filter: blur(20px);
       border: 1px solid rgba(255,255,255,0.15);
       border-radius: 22px;
-      padding: 16px 12px;
+      padding: 14px 10px;
       color: #fff;
       text-decoration: none;
       cursor: pointer;
@@ -13669,51 +13676,76 @@ async def jarvis_watch_page():
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      min-height: 86px;
+      gap: 5px;
+      min-height: 82px;
       transition: transform 0.12s ease, background 0.15s ease;
     }
     .tile:active { transform: scale(0.94); background: rgba(255,255,255,0.2); }
     .tile .icon-bg {
-      width: 38px;
-      height: 38px;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.15rem;
+      font-size: 1.1rem;
     }
     .bg-blue { background: #0a84ff; }
     .bg-pink { background: #ff375f; }
     .bg-orange { background: #ff9f0a; }
     .bg-green { background: #30d158; }
-    .lbl { font-size: 0.84rem; font-weight: 600; }
-    .sub { font-size: 0.7rem; color: rgba(255,255,255,0.65); font-variant-numeric: tabular-nums; }
+    .bg-purple { background: #bf5af2; }
+    .bg-red { background: #ff453a; }
+    .lbl { font-size: 0.82rem; font-weight: 600; }
+    .sub { font-size: 0.68rem; color: rgba(255,255,255,0.65); font-variant-numeric: tabular-nums; }
+    .vol-bar {
+      display: flex;
+      gap: 8px;
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 18px;
+      padding: 8px;
+      align-items: center;
+    }
+    .vol-btn {
+      flex: 1;
+      background: rgba(255,255,255,0.12);
+      border: none;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 8px 0;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    .vol-btn:active { background: rgba(255,255,255,0.24); }
+    .vol-lbl { font-size: 0.72rem; font-weight: 600; color: rgba(255,255,255,0.75); min-width: 44px; text-align: center; }
     .dock {
       display: flex;
-      gap: 10px;
+      gap: 8px;
       background: rgba(255,255,255,0.1);
       backdrop-filter: blur(22px);
       -webkit-backdrop-filter: blur(22px);
       border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 24px;
-      padding: 10px;
-      margin-top: 4px;
+      border-radius: 22px;
+      padding: 8px;
+      margin-top: 2px;
     }
     .dock a {
       flex: 1;
       text-align: center;
       text-decoration: none;
       color: #fff;
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       font-weight: 600;
-      padding: 10px 6px;
-      border-radius: 16px;
+      padding: 9px 4px;
+      border-radius: 14px;
       background: rgba(255,255,255,0.1);
     }
     .dock a:active { background: rgba(255,255,255,0.22); }
   </style>
-<style id='jarvis-ios-theme'>:root{--ios-bg:radial-gradient(circle at 18% 12%,#1c2538 0%,#0b101b 48%,#000 100%);--ios-glass:rgba(255,255,255,.09);--ios-glass-strong:rgba(255,255,255,.14);--ios-border:rgba(255,255,255,.16);--ios-blue:#0a84ff;--ios-green:#30d158;--ios-pink:#ff375f;--ios-text:#f5f5f7;--ios-muted:rgba(235,235,245,.65)}html,body{background:var(--ios-bg) fixed!important;color:var(--ios-text)!important;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text','Segoe UI',sans-serif!important;-webkit-font-smoothing:antialiased}.card,.panel,.hud-card,.box,.container,.chat-container,.messages,#chat-box,main{backdrop-filter:blur(22px) saturate(150%);-webkit-backdrop-filter:blur(22px) saturate(150%);border-radius:24px!important}.card,.panel,.hud-card,.box{background:var(--ios-glass)!important;border:1px solid var(--ios-border)!important;box-shadow:0 10px 30px rgba(0,0,0,.35)!important}.toolbar,.actions,.btn-row,.quick-actions{display:flex!important;flex-wrap:wrap!important;gap:8px!important;align-items:center!important}button,.btn,.btn-outline,a.btn-outline{background:var(--ios-glass-strong)!important;border:1px solid var(--ios-border)!important;color:var(--ios-text)!important;border-radius:999px!important;padding:8px 14px!important;font-weight:600!important;font-size:.85rem!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);transition:transform .12s ease,background .15s ease!important;display:inline-flex!important;align-items:center!important;gap:6px!important}button:active,.btn:active,.btn-outline:active,a.btn-outline:active{transform:scale(.95)!important;background:rgba(255,255,255,.24)!important}button[type='submit'],#send-btn,.btn-primary{background:var(--ios-blue)!important;border-color:rgba(255,255,255,.2)!important;color:#fff!important}input[type='text'],input[type='search'],textarea,select{background:rgba(118,118,128,.24)!important;border:1px solid rgba(255,255,255,.14)!important;color:#fff!important;border-radius:18px!important;padding:10px 14px!important;outline:none!important}input::placeholder,textarea::placeholder{color:var(--ios-muted)!important}.user-msg{background:var(--ios-blue)!important;color:#fff!important;border-radius:20px 20px 6px 20px!important;border:none!important}.bot-msg{background:rgba(58,58,60,.78)!important;color:var(--ios-text)!important;border-radius:20px 20px 20px 6px!important;border:1px solid rgba(255,255,255,.08)!important}#jarvis-player-bar{background:rgba(20,20,24,.78)!important;backdrop-filter:blur(26px) saturate(180%)!important;-webkit-backdrop-filter:blur(26px) saturate(180%)!important;border-top:1px solid rgba(255,255,255,.16)!important;border-radius:22px 22px 0 0!important}</style></head>
+</head>
 <body>
   <div class="phone-frame">
     <div class="dynamic-island">
@@ -13739,6 +13771,16 @@ async def jarvis_watch_page():
         <span class="lbl" id="w-music-lbl">Music</span>
         <span class="sub" id="w-music-sub">Tap to play</span>
       </button>
+      <button class="tile" onclick="wSkip()">
+        <div class="icon-bg bg-purple">&#9197;</div>
+        <span class="lbl">Skip Track</span>
+        <span class="sub">Next song</span>
+      </button>
+      <button class="tile" onclick="wFav()">
+        <div class="icon-bg bg-red">&#10084;&#65039;</div>
+        <span class="lbl">Favorite</span>
+        <span class="sub" id="w-fav-sub">Save current</span>
+      </button>
       <button class="tile" onclick="wTimerToggle()">
         <div class="icon-bg bg-orange">&#9201;</div>
         <span class="lbl">Timer</span>
@@ -13751,9 +13793,16 @@ async def jarvis_watch_page():
       </button>
     </div>
 
+    <div class="vol-bar">
+      <button class="vol-btn" onclick="wVol(-10)">Vol &minus;</button>
+      <span class="vol-lbl" id="w-vol-lbl">80%</span>
+      <button class="vol-btn" onclick="wVol(10)">Vol +</button>
+    </div>
+
     <div class="dock">
-      <a href="/music">&#127925; Music Deck</a>
-      <a href="/">&#127968; Dashboard</a>
+      <a href="/music">&#127925; Music</a>
+      <a href="/console">&#127760; Console</a>
+      <a href="/">&#127968; Home</a>
     </div>
   </div>
 
@@ -13764,8 +13813,10 @@ async def jarvis_watch_page():
     const musicLbl = document.getElementById("w-music-lbl");
     const musicSub = document.getElementById("w-music-sub");
     const timerEl = document.getElementById("w-timer-val");
+    const volLbl = document.getElementById("w-vol-lbl");
+    const favSub = document.getElementById("w-fav-sub");
     const audio = document.getElementById("w-audio");
-    let timerSec = 0, timerId = null, musicPlaying = false;
+    let timerSec = 0, timerId = null, musicPlaying = false, currentVol = 80, currentTrack = "";
 
     function updateClock() {
       const now = new Date();
@@ -13780,9 +13831,10 @@ async def jarvis_watch_page():
         const r = await fetch("/music/state");
         const st = await r.json();
         musicPlaying = !!st.playing;
+        currentTrack = st.now_playing || "";
         musicLbl.textContent = musicPlaying ? "Pause" : "Music";
         musicSub.textContent = musicPlaying ? "Playing" : "Paused";
-        if (st.now_playing) statusEl.textContent = st.now_playing;
+        if (currentTrack) statusEl.textContent = currentTrack;
       } catch (_) {}
     }
 
@@ -13798,6 +13850,47 @@ async def jarvis_watch_page():
       musicLbl.textContent = musicPlaying ? "Pause" : "Music";
       musicSub.textContent = musicPlaying ? "Playing" : "Paused";
       statusEl.textContent = musicPlaying ? (st.now_playing || "Playing") : "Paused";
+    }
+
+    async function wSkip() {
+      try {
+        await fetch("/music/control", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "next" })
+        });
+        statusEl.textContent = "Skipped to next track";
+        setTimeout(wSync, 600);
+      } catch (_) {
+        statusEl.textContent = "Skip failed";
+      }
+    }
+
+    function wVol(delta) {
+      currentVol = Math.max(0, Math.min(100, currentVol + delta));
+      volLbl.textContent = currentVol + "%";
+      audio.volume = currentVol / 100;
+      localStorage.setItem("jarvis_vol", String(currentVol));
+      statusEl.textContent = "Volume: " + currentVol + "%";
+      fetch("/music/control", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "volume", value: currentVol })
+      }).catch(() => {});
+    }
+
+    function wFav() {
+      if (!currentTrack) { statusEl.textContent = "No track playing"; return; }
+      const favs = JSON.parse(localStorage.getItem("jarvis_favs") || "[]");
+      if (!favs.includes(currentTrack)) {
+        favs.unshift(currentTrack);
+        localStorage.setItem("jarvis_favs", JSON.stringify(favs.slice(0, 50)));
+        favSub.textContent = "Saved!";
+        statusEl.textContent = "Favorited: " + currentTrack;
+      } else {
+        statusEl.textContent = "Already in Favorites";
+      }
+      setTimeout(() => { favSub.textContent = "Save current"; }, 2000);
     }
 
     async function wAsk() {
@@ -13836,10 +13929,13 @@ async def jarvis_watch_page():
       }
     }
 
+    const savedVol = parseInt(localStorage.getItem("jarvis_vol") || "80", 10);
+    if (!isNaN(savedVol)) { currentVol = savedVol; volLbl.textContent = currentVol + "%"; }
+
     wSync();
     setInterval(wSync, 4000);
   </script>
-</body>
+<script id='jarvis-music-enhancer'>(function(){if(!location.pathname.startsWith('/music'))return;const init=()=>{if(document.getElementById('jm-extras'))return;const box=document.createElement('div');box.id='jm-extras';box.style.cssText='max-width:720px;margin:14px auto 96px;padding:14px;border-radius:22px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(20px);color:#f5f5f7;font-family:-apple-system,BlinkMacSystemFont,sans-serif;display:flex;flex-direction:column;gap:10px;';box.innerHTML='<div style="display:flex;align-items:center;gap:8px;font-size:.78rem;"><span id="jm-cur">00:00</span><input id="jm-scrub" type="range" min="0" max="100" value="0" style="flex:1;accent-color:#0a84ff;"/><span id="jm-dur">00:00</span></div><div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;"><button id="jm-fav-btn" type="button">&#10084;&#65039; Favorite</button><select id="jm-sleep" style="padding:6px 10px;border-radius:999px;"><option value="0">Sleep Timer: Off</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">60 min</option></select><span id="jm-sleep-lbl" style="font-size:.74rem;opacity:.7;"></span></div><div style="font-size:.8rem;"><strong>Favorites:</strong> <span id="jm-favs-list" style="opacity:.8;">None yet</span></div>';document.body.appendChild(box);const audio=document.querySelector('audio');const fmt=s=>{s=Math.floor(s||0);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');};const renderFavs=()=>{const favs=JSON.parse(localStorage.getItem('jarvis_favs')||'[]');document.getElementById('jm-favs-list').textContent=favs.length?favs.slice(0,8).join(' • '):'None yet';};renderFavs();document.getElementById('jm-fav-btn').onclick=async()=>{try{const r=await fetch('/music/state');const st=await r.json();const t=st.now_playing;if(!t)return;const favs=JSON.parse(localStorage.getItem('jarvis_favs')||'[]');if(!favs.includes(t)){favs.unshift(t);localStorage.setItem('jarvis_favs',JSON.stringify(favs.slice(0,50)));renderFavs();}}catch(_){}};let sleepId=null;document.getElementById('jm-sleep').onchange=e=>{clearTimeout(sleepId);const m=parseInt(e.target.value,10);const lbl=document.getElementById('jm-sleep-lbl');if(!m){lbl.textContent='';return;}lbl.textContent='Stops in '+m+'m';sleepId=setTimeout(()=>{if(audio)audio.pause();fetch('/music/control',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'pause'})}).catch(()=>{});lbl.textContent='Sleep timer done';},m*60000);};if(audio){const scrub=document.getElementById('jm-scrub');audio.addEventListener('timeupdate',()=>{if(!audio.duration)return;scrub.value=String((audio.currentTime/audio.duration)*100);document.getElementById('jm-cur').textContent=fmt(audio.currentTime);document.getElementById('jm-dur').textContent=fmt(audio.duration);});scrub.addEventListener('input',()=>{if(audio.duration)audio.currentTime=(parseFloat(scrub.value)/100)*audio.duration;});}if('mediaSession' in navigator){navigator.mediaSession.setActionHandler('play',()=>{if(audio)audio.play();});navigator.mediaSession.setActionHandler('pause',()=>{if(audio)audio.pause();});navigator.mediaSession.setActionHandler('nexttrack',()=>{fetch('/music/control',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'next'})}).catch(()=>{});});}};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();})();</script></body>
 </html>"""
     return HTMLResponse(html)
 
@@ -14698,7 +14794,7 @@ async def jarvis_music_hub_page():
   setInterval(syncState, 2500);
 })();
 </script>
-</body>
+
 </html>"""
     return HTMLResponse(html)
 
@@ -15684,7 +15780,7 @@ async def app_forge_page():
 
     loadSaved();
   </script>
-</body>
+
 </html>"""
     return HTMLResponse(html)
 
@@ -15914,8 +16010,8 @@ async function vcSaveGeminiKey(){
 """
 
         inject_block = (settings_card if is_settings else floating_pill) + modal_and_script
-        if "</body>" in html:
-            html = html.replace("</body>", inject_block + "\n</body>", 1)
+        if "" in html:
+            html = html.replace("", inject_block + "\n", 1)
         headers = dict(response.headers)
         headers.pop("content-length", None)
         from fastapi.responses import Response
@@ -16078,7 +16174,7 @@ async def game_builder_page():
       }
     }
   </script>
-</body>
+
 </html>"""
 
 
