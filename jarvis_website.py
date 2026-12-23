@@ -13218,136 +13218,193 @@ async def jarvis_web_console():
       background: radial-gradient(circle at 18% 12%, #1c2538 0%, #0b101b 48%, #000000 100%);
       color: #f5f5f7;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", sans-serif;
-      padding: 20px 14px 40px;
+      padding: 16px 12px 24px;
       display: flex;
       flex-direction: column;
       align-items: center;
+      gap: 12px;
     }
-    .wrap { width: 100%; max-width: 560px; display: flex; flex-direction: column; gap: 16px; }
-    .hdr { display: flex; justify-content: space-between; align-items: center; }
-    .title { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.3px; }
-    .back {
+    .wrap { width: 100%; max-width: 960px; display: flex; flex-direction: column; gap: 12px; }
+    .hdr { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .title { font-size: 1.2rem; font-weight: 700; letter-spacing: -0.3px; }
+    .hdr-actions { display: flex; gap: 8px; }
+    .pill {
       text-decoration: none;
       color: #fff;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 600;
-      padding: 7px 14px;
+      padding: 7px 13px;
       border-radius: 999px;
       background: rgba(255,255,255,0.12);
       border: 1px solid rgba(255,255,255,0.16);
+      cursor: pointer;
     }
+    .pill:active { transform: scale(0.95); }
     .search-card {
       background: rgba(255,255,255,0.1);
       backdrop-filter: blur(22px);
       -webkit-backdrop-filter: blur(22px);
       border: 1px solid rgba(255,255,255,0.16);
-      border-radius: 24px;
-      padding: 14px;
+      border-radius: 22px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
     }
     .row { display: flex; gap: 8px; }
     input[type="text"] {
       flex: 1;
       background: rgba(118,118,128,0.28);
       border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 16px;
-      padding: 11px 14px;
+      border-radius: 14px;
+      padding: 10px 14px;
       color: #fff;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       outline: none;
     }
     input::placeholder { color: rgba(235,235,245,0.6); }
-    button {
+    button.go {
       background: #0a84ff;
       color: #fff;
       border: none;
-      border-radius: 16px;
-      padding: 11px 16px;
+      border-radius: 14px;
+      padding: 10px 16px;
       font-weight: 600;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       cursor: pointer;
     }
-    button:active { transform: scale(0.95); }
-    .engines { display: flex; flex-wrap: wrap; gap: 6px; }
+    button.go:active { transform: scale(0.95); }
+    .engines { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     .eng {
       background: rgba(255,255,255,0.12);
       border: 1px solid rgba(255,255,255,0.14);
       color: #f5f5f7;
       border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 0.78rem;
+      padding: 5px 11px;
+      font-size: 0.76rem;
       font-weight: 600;
       cursor: pointer;
     }
     .eng.active { background: #0a84ff; border-color: rgba(255,255,255,0.25); }
+    .viewer-card {
+      background: rgba(18, 22, 30, 0.85);
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 22px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      height: 62vh;
+      min-height: 360px;
+    }
+    .viewer-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: rgba(255,255,255,0.06);
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      font-size: 0.76rem;
+      color: rgba(235,235,245,0.75);
+    }
+    #viewer-url {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+    iframe {
+      width: 100%;
+      flex: 1;
+      border: none;
+      background: #0d1117;
+    }
     .grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 8px;
     }
     .app-tile {
       background: rgba(255,255,255,0.09);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
       border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 20px;
-      padding: 14px 8px;
+      border-radius: 16px;
+      padding: 10px 8px;
       text-align: center;
-      text-decoration: none;
       color: #fff;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 600;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
+      cursor: pointer;
+      text-decoration: none;
     }
     .app-tile:active { transform: scale(0.95); background: rgba(255,255,255,0.18); }
-    .app-icon { font-size: 1.35rem; }
-    .hint { font-size: 0.75rem; color: rgba(235,235,245,0.6); text-align: center; }
+    .hint { font-size: 0.73rem; color: rgba(235,235,245,0.58); text-align: center; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="hdr">
       <div class="title">&#127760; Web Console</div>
-      <a class="back" href="/">&#127968; Dashboard</a>
+      <div class="hdr-actions">
+        <a class="pill" href="/music">&#127925; Music</a>
+        <a class="pill" href="/watch">&#8986; Watch</a>
+        <a class="pill" href="/">&#127968; Dashboard</a>
+      </div>
     </div>
 
     <div class="search-card">
       <form class="row" onsubmit="launchSearch(event)">
-        <input type="text" id="q" placeholder="Enter any website (e.g. github.com) or search..." autocomplete="off" />
-        <button type="submit">Go</button>
+        <input type="text" id="q" placeholder="Enter URL (e.g. wikipedia.org) or search..." autocomplete="off" />
+        <button type="submit" class="go">Open</button>
       </form>
       <div class="engines">
-        <button type="button" class="eng active" data-eng="google" onclick="setEngine(this)">Google</button>
+        <button type="button" class="eng active" data-eng="wiki" onclick="setEngine(this)">Wikipedia</button>
         <button type="button" class="eng" data-eng="ddg" onclick="setEngine(this)">DuckDuckGo</button>
+        <button type="button" class="eng" data-eng="google" onclick="setEngine(this)">Google</button>
         <button type="button" class="eng" data-eng="yt" onclick="setEngine(this)">YouTube</button>
-        <button type="button" class="eng" data-eng="wiki" onclick="setEngine(this)">Wikipedia</button>
       </div>
     </div>
 
     <div class="grid">
-      <a class="app-tile" href="https://www.google.com" target="_blank" rel="noopener"><span class="app-icon">&#128269;</span>Google</a>
-      <a class="app-tile" href="https://www.youtube.com" target="_blank" rel="noopener"><span class="app-icon">&#9654;&#65039;</span>YouTube</a>
-      <a class="app-tile" href="https://github.com/James-Cosley" target="_blank" rel="noopener"><span class="app-icon">&#128187;</span>GitHub</a>
-      <a class="app-tile" href="https://en.wikipedia.org" target="_blank" rel="noopener"><span class="app-icon">&#128218;</span>Wikipedia</a>
-      <a class="app-tile" href="/music"><span class="app-icon">&#127925;</span>Music Deck</a>
-      <a class="app-tile" href="/watch"><span class="app-icon">&#8986;</span>Watch Mode</a>
+      <button type="button" class="app-tile" onclick="loadInConsole('https://en.wikipedia.org')">&#128218; Wikipedia</button>
+      <button type="button" class="app-tile" onclick="loadInConsole('https://duckduckgo.com')">&#129414; DuckDuckGo</button>
+      <button type="button" class="app-tile" onclick="loadInConsole('https://www.google.com')">&#128269; Google</button>
+      <button type="button" class="app-tile" onclick="loadInConsole('https://www.youtube.com')">&#9654;&#65039; YouTube</button>
+      <button type="button" class="app-tile" onclick="loadInConsole('https://github.com/James-Cosley')">&#128187; GitHub</button>
     </div>
 
-    <div class="hint">URLs and searches open in a new tab so every website works without browser blocking.</div>
+    <div class="viewer-card">
+      <div class="viewer-bar">
+        <span id="viewer-url">https://en.wikipedia.org</span>
+        <button type="button" class="pill" onclick="openExternal()">&#8599; Open in New Tab</button>
+      </div>
+      <iframe id="console-frame" src="https://en.wikipedia.org" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+    </div>
+
+    <div class="hint">If a site shows a blank box or "refused to connect," tap <strong>Open in New Tab</strong>—some sites block being embedded inside other apps.</div>
   </div>
 
   <script>
-    let engine = "google";
+    let engine = "wiki";
+    let currentUrl = "https://en.wikipedia.org";
+    const frame = document.getElementById("console-frame");
+    const urlLabel = document.getElementById("viewer-url");
+
     function setEngine(btn) {
       document.querySelectorAll(".eng").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       engine = btn.dataset.eng;
     }
+
+    function loadInConsole(url) {
+      currentUrl = url;
+      urlLabel.textContent = url;
+      frame.src = url;
+    }
+
+    function openExternal() {
+      if (currentUrl) window.open(currentUrl, "_blank", "noopener");
+    }
+
     function launchSearch(e) {
       e.preventDefault();
       const val = document.getElementById("q").value.trim();
@@ -13356,16 +13413,16 @@ async def jarvis_web_console():
       let target = "";
       if (isUrl) {
         target = /^https?:\/\//i.test(val) ? val : "https://" + val;
+      } else if (engine === "wiki") {
+        target = "https://en.wikipedia.org/wiki/Special:Search?search=" + encodeURIComponent(val);
       } else if (engine === "ddg") {
         target = "https://duckduckgo.com/?q=" + encodeURIComponent(val);
       } else if (engine === "yt") {
         target = "https://www.youtube.com/results?search_query=" + encodeURIComponent(val);
-      } else if (engine === "wiki") {
-        target = "https://en.wikipedia.org/wiki/Special:Search?search=" + encodeURIComponent(val);
       } else {
         target = "https://www.google.com/search?q=" + encodeURIComponent(val);
       }
-      window.open(target, "_blank", "noopener");
+      loadInConsole(target);
     }
   </script>
 </body>
