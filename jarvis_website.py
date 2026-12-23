@@ -13730,6 +13730,119 @@ async def jarvis_music_hub_page():
 
     refreshPlaylists();
   </script>
+<!-- JARVIS Browser Audio Player Bar -->
+<div id="jarvis-player-bar" style="position:fixed;bottom:0;left:0;right:0;z-index:9999;background:rgba(9,18,36,0.94);backdrop-filter:blur(14px);border-top:1px solid rgba(0,243,255,0.28);padding:10px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">
+  <div style="display:flex;align-items:center;gap:10px;min-width:180px;flex:1;">
+    <span style="width:10px;height:10px;border-radius:50%;background:#00f3ff;box-shadow:0 0 8px #00f3ff;display:inline-block;" id="jp-dot"></span>
+    <div style="overflow:hidden;">
+      <div style="font-size:0.68rem;letter-spacing:1.2px;color:#00f3ff;font-weight:700;text-transform:uppercase;">Now Playing</div>
+      <div id="jp-title" style="font-size:0.9rem;color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px;">Nothing queued</div>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;flex:1;justify-content:center;">
+    <input id="jp-query" type="text" placeholder="Search song to play..." style="background:rgba(2,6,16,0.9);border:1px solid rgba(255,255,255,0.2);color:#fff;padding:7px 12px;border-radius:10px;font-size:0.85rem;width:190px;outline:none;" />
+    <button id="jp-play-btn" style="background:#fa2d48;color:#fff;border:none;padding:7px 14px;border-radius:10px;font-weight:700;font-size:0.85rem;cursor:pointer;">Play</button>
+    <button id="jp-stop-btn" style="background:rgba(255,255,255,0.12);color:#fff;border:1px solid rgba(255,255,255,0.2);padding:7px 12px;border-radius:10px;font-size:0.85rem;cursor:pointer;">Stop</button>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;">
+    <span style="font-size:0.75rem;color:#94a3b8;">Vol</span>
+    <input id="jp-vol" type="range" min="0" max="100" value="80" style="width:90px;accent-color:#00f3ff;cursor:pointer;" />
+  </div>
+  <audio id="jp-audio" preload="none"></audio>
+</div>
+<script>
+(function() {
+  const audio = document.getElementById("jp-audio");
+  const titleEl = document.getElementById("jp-title");
+  const queryEl = document.getElementById("jp-query");
+  const playBtn = document.getElementById("jp-play-btn");
+  const stopBtn = document.getElementById("jp-stop-btn");
+  const volEl = document.getElementById("jp-vol");
+  let lastUrl = "";
+
+  audio.volume = 0.8;
+
+  async function syncState() {
+    try {
+      const res = await fetch("/music/state");
+      if (!res.ok) return;
+      const st = await res.json();
+      if (st.now_playing) titleEl.textContent = st.now_playing;
+      if (st.stream_url && st.stream_url !== lastUrl) {
+        lastUrl = st.stream_url;
+        audio.src = st.stream_url;
+        if (st.playing) {
+          audio.play().catch(() => { playBtn.textContent = "Play"; });
+          playBtn.textContent = "Pause";
+        }
+      }
+      if (!st.playing && !audio.paused) {
+        audio.pause();
+        playBtn.textContent = "Play";
+      }
+    } catch (_) {}
+  }
+
+  async function playQuery() {
+    const q = queryEl.value.trim();
+    if (!q) {
+      if (audio.src) {
+        if (audio.paused) {
+          await audio.play().catch(() => {});
+          playBtn.textContent = "Pause";
+          fetch("/music/control", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({action:"resume"}) });
+        } else {
+          audio.pause();
+          playBtn.textContent = "Play";
+          fetch("/music/control", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({action:"pause"}) });
+        }
+      }
+      return;
+    }
+    titleEl.textContent = "Loading " + q + "...";
+    playBtn.textContent = "...";
+    try {
+      const res = await fetch("/music/control", {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({ action: "play", query: q })
+      });
+      const data = await res.json();
+      if (data.ok && data.stream_url) {
+        lastUrl = data.stream_url;
+        titleEl.textContent = data.now_playing || q;
+        audio.src = data.stream_url;
+        await audio.play().catch(() => {});
+        playBtn.textContent = "Pause";
+        queryEl.value = "";
+      } else {
+        titleEl.textContent = "Error: " + (data.error || "Could not load track");
+        playBtn.textContent = "Play";
+      }
+    } catch (err) {
+      titleEl.textContent = "Network error loading track";
+      playBtn.textContent = "Play";
+    }
+  }
+
+  playBtn.addEventListener("click", playQuery);
+  queryEl.addEventListener("keydown", (e) => { if (e.key === "Enter") playQuery(); });
+  stopBtn.addEventListener("click", () => {
+    audio.pause();
+    audio.src = "";
+    lastUrl = "";
+    titleEl.textContent = "Stopped";
+    playBtn.textContent = "Play";
+    fetch("/music/control", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({action:"stop"}) });
+  });
+  volEl.addEventListener("input", () => {
+    audio.volume = volEl.value / 100;
+  });
+
+  syncState();
+  setInterval(syncState, 2500);
+})();
+</script>
 </body>
 </html>"""
     return HTMLResponse(html)
