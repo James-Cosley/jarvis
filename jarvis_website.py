@@ -56608,3 +56608,11 @@ async def jarvis_orbit_app():
 </body>
 </html>""")
 
+
+
+# --- JARVIS NovaCorp CTF Sim (Part 1 Core Router) ---
+try:
+    from routers.ctf_core import router as ctf_core_router
+    app.include_router(ctf_core_router)
+except Exception as _ctf_err:
+    print("CTF router warning:", _ctf_err)
