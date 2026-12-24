@@ -11892,524 +11892,6 @@ async def academy_page():
 </html>"""
     return HTMLResponse(html)
 
-@app.get("/studio")
-async def studio_page():
-    from fastapi.responses import HTMLResponse
-    html = """<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>jarvis // FABRICATION STUDIO</title>
-  <style>
-    :root {
-      --bg: #040914;
-      --panel: rgba(10, 22, 42, 0.9);
-      --border: rgba(0, 243, 255, 0.28);
-      --cyan: #00f3ff;
-      --amber: #ffae00;
-      --text: #e2f1ff;
-      --muted: #7aa2c4;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: "Segoe UI", system-ui, sans-serif;
-      background: radial-gradient(circle at 50% 10%, #0b1f3a 0%, var(--bg) 72%);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 14px 24px;
-      border-bottom: 1px solid var(--border);
-      background: rgba(4, 10, 22, 0.92);
-    }
-    .brand {
-      font-size: 1.05rem;
-      font-weight: 700;
-      letter-spacing: 2px;
-      color: var(--cyan);
-      text-shadow: 0 0 10px rgba(0, 243, 255, 0.45);
-    }
-    .nav-links { display: flex; gap: 10px; }
-    .btn {
-      background: rgba(0, 243, 255, 0.12);
-      border: 1px solid var(--border);
-      color: var(--cyan);
-      padding: 7px 14px;
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 0.84rem;
-      letter-spacing: 0.5px;
-      text-decoration: none;
-      transition: all 0.2s;
-    }
-    .btn:hover { background: rgba(0, 243, 255, 0.24); box-shadow: 0 0 12px rgba(0, 243, 255, 0.3); }
-    .btn.active { background: var(--cyan); color: #03101f; font-weight: 700; }
-    .btn-amber { border-color: rgba(255, 174, 0, 0.45); color: var(--amber); background: rgba(255, 174, 0, 0.1); }
-    .btn-amber:hover { background: rgba(255, 174, 0, 0.22); }
-    main {
-      flex: 1;
-      display: grid;
-      grid-template-columns: 360px 1fr;
-      gap: 18px;
-      padding: 18px 24px;
-      max-width: 1460px;
-      width: 100%;
-      margin: 0 auto;
-    }
-    @media (max-width: 920px) { main { grid-template-columns: 1fr; } }
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px;
-      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    h2 {
-      font-size: 0.82rem;
-      text-transform: uppercase;
-      letter-spacing: 1.6px;
-      color: var(--muted);
-    }
-    .mode-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    textarea {
-      width: 100%;
-      min-height: 150px;
-      resize: vertical;
-      background: rgba(3, 10, 22, 0.88);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 11px;
-      color: var(--text);
-      font-family: inherit;
-      font-size: 0.92rem;
-      line-height: 1.45;
-      outline: none;
-    }
-    textarea:focus { border-color: var(--cyan); }
-    .presets { display: flex; flex-wrap: wrap; gap: 6px; }
-    .chip {
-      font-size: 0.75rem;
-      padding: 4px 9px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(0, 243, 255, 0.22);
-      color: var(--muted);
-      cursor: pointer;
-    }
-    .chip:hover { color: var(--cyan); border-color: var(--cyan); }
-    .status-line { font-size: 0.82rem; color: var(--amber); min-height: 18px; }
-    .preview-toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
-    }
-    .toolbar-group { display: flex; flex-wrap: wrap; gap: 8px; }
-    iframe {
-      flex: 1;
-      width: 100%;
-      min-height: 540px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: #02060d;
-    }
-    pre#code-view {
-      display: none;
-      flex: 1;
-      min-height: 540px;
-      max-height: 620px;
-      overflow: auto;
-      background: #02060d;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 14px;
-      color: #9be7ff;
-      font-size: 0.8rem;
-      white-space: pre-wrap;
-    }
-  </style>
-<style id='jarvis-ios-theme'>:root{--ios-bg:radial-gradient(circle at 18% 12%,#1c2538 0%,#0b101b 48%,#000 100%);--ios-glass:rgba(255,255,255,.09);--ios-glass-strong:rgba(255,255,255,.14);--ios-border:rgba(255,255,255,.16);--ios-blue:#0a84ff;--ios-green:#30d158;--ios-pink:#ff375f;--ios-text:#f5f5f7;--ios-muted:rgba(235,235,245,.65)}html,body{background:var(--ios-bg) fixed!important;color:var(--ios-text)!important;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text','Segoe UI',sans-serif!important;-webkit-font-smoothing:antialiased}.card,.panel,.hud-card,.box,.container,.chat-container,.messages,#chat-box,main{backdrop-filter:blur(22px) saturate(150%);-webkit-backdrop-filter:blur(22px) saturate(150%);border-radius:24px!important}.card,.panel,.hud-card,.box{background:var(--ios-glass)!important;border:1px solid var(--ios-border)!important;box-shadow:0 10px 30px rgba(0,0,0,.35)!important}.toolbar,.actions,.btn-row,.quick-actions{display:flex!important;flex-wrap:wrap!important;gap:8px!important;align-items:center!important}button,.btn,.btn-outline,a.btn-outline{background:var(--ios-glass-strong)!important;border:1px solid var(--ios-border)!important;color:var(--ios-text)!important;border-radius:999px!important;padding:8px 14px!important;font-weight:600!important;font-size:.85rem!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);transition:transform .12s ease,background .15s ease!important;display:inline-flex!important;align-items:center!important;gap:6px!important}button:active,.btn:active,.btn-outline:active,a.btn-outline:active{transform:scale(.95)!important;background:rgba(255,255,255,.24)!important}button[type='submit'],#send-btn,.btn-primary{background:var(--ios-blue)!important;border-color:rgba(255,255,255,.2)!important;color:#fff!important}input[type='text'],input[type='search'],textarea,select{background:rgba(118,118,128,.24)!important;border:1px solid rgba(255,255,255,.14)!important;color:#fff!important;border-radius:18px!important;padding:10px 14px!important;outline:none!important}input::placeholder,textarea::placeholder{color:var(--ios-muted)!important}.user-msg{background:var(--ios-blue)!important;color:#fff!important;border-radius:20px 20px 6px 20px!important;border:none!important}.bot-msg{background:rgba(58,58,60,.78)!important;color:var(--ios-text)!important;border-radius:20px 20px 20px 6px!important;border:1px solid rgba(255,255,255,.08)!important}#jarvis-player-bar{background:rgba(20,20,24,.78)!important;backdrop-filter:blur(26px) saturate(180%)!important;-webkit-backdrop-filter:blur(26px) saturate(180%)!important;border-top:1px solid rgba(255,255,255,.16)!important;border-radius:22px 22px 0 0!important}</style><link rel='manifest' href='/manifest.json'><meta name='apple-mobile-web-app-capable' content='yes'><meta name='apple-mobile-web-app-status-bar-style' content='black-translucent'><meta name='apple-mobile-web-app-title' content='JARVIS'><meta name='theme-color' content='#0b101b'><meta name='viewport' content='width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover'><meta name='mobile-web-app-capable' content='yes'><meta name='apple-mobile-web-app-capable' content='yes'><meta name='apple-mobile-web-app-status-bar-style' content='black-translucent'><link rel='apple-touch-icon' href='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22%3E%3Crect width=%22512%22 height=%22512%22 rx=%22112%22 fill=%22%230a84ff%22/%3E%3Ctext x=%2250%25%22 y=%2256%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22white%22 font-size=%22260%22 font-family=%22-apple-system,sans-serif%22 font-weight=%22700%22%3EJ%3C/text%3E%3C/svg%3E'></head>
-<body>
-  <header>
-    <div class="brand">jarvis // FABRICATION STUDIO</div>
-    <div class="nav-links">
-      <a class="btn" href="/">Main HUD</a>
-      <a class="btn" href="/comms">Comms</a>
-      <a class="btn" href="/music">Music</a>
-    </div>
-  </header>
-
-  <main>
-    <section class="card">
-      <h2>1. Select Output Mode</h2>
-      <div class="mode-tabs">
-        <button class="btn active" id="mode-app" onclick="setMode('app')">App Builder</button>
-        <button class="btn" id="mode-video" onclick="setMode('video')">Video / Motion</button>
-      </div>
-
-      <h2>2. Describe What To Build</h2>
-      <textarea id="prompt-input" placeholder="Describe an interactive app, game, or animated video scene..."></textarea>
-
-      <div class="presets" id="preset-chips"></div>
-
-      <div style="display:flex; gap:8px;">
-        <button class="btn" style="flex:1; font-weight:700;" id="gen-btn" onclick="fabricate()">Fabricate</button>
-        <button class="btn btn-amber" id="mic-btn" onclick="dictatePrompt()">Dictate</button>
-      </div>
-
-      <div class="status-line" id="status-line">Ready for specifications.</div>
-
-      <div style="border-top:1px solid var(--border); padding-top:12px; margin-top:4px; display:flex; flex-direction:column; gap:8px;">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <h2>Saved Creations</h2>
-          <span id="saved-count" style="font-size:0.75rem; color:var(--muted);">0</span>
-        </div>
-        <div id="saved-list" style="display:flex; flex-direction:column; gap:7px; max-height:240px; overflow-y:auto;"></div>
-      </div>
-    </section>
-
-    <section class="card">
-      <div class="preview-toolbar">
-        <h2 id="preview-title">Live Sandbox Viewport</h2>
-        <div class="toolbar-group">
-          <button class="btn" id="video-pause-btn" style="display:none;" onclick="toggleVideoPause()">Pause / Play</button>
-          <button class="btn btn-amber" id="record-btn" style="display:none;" onclick="recordWebM()">Export 5s Video (.webm)</button>
-          <button class="btn" id="save-build-btn" onclick="saveCurrentBuild()" style="border-color:rgba(0,243,255,0.65); font-weight:700;">Save Build</button>
-          <button class="btn" onclick="toggleCodeView()">Toggle Code</button>
-          <button class="btn" onclick="downloadHtml()">Download .HTML</button>
-        </div>
-      </div>
-
-      <iframe id="preview-frame" sandbox="allow-scripts allow-same-origin allow-forms allow-modals"></iframe>
-      <pre id="code-view"></pre>
-
-      <div id="refine-bar" style="display:none; gap:8px; align-items:center; padding-top:10px; border-top:1px solid var(--border);">
-        <input type="text" id="refine-input" placeholder="Refine & Remix (e.g., 'Make it faster', 'Switch theme to crimson & gold', 'Add sound effects')..." onkeydown="if(event.key==='Enter') refineBuild()" style="flex:1; background:rgba(3,10,22,0.88); border:1px solid var(--border); border-radius:6px; padding:9px 12px; color:var(--text); outline:none;" />
-        <button class="btn" id="refine-btn" onclick="refineBuild()" style="font-weight:700;">Apply Remix</button>
-        <button class="btn btn-amber" onclick="dictateRefine()" title="Dictate Remix">Dictate</button>
-        <button class="btn" id="undo-btn" onclick="undoBuild()" style="display:none;" title="Revert to previous version">Undo</button>
-      </div>
-    </section>
-  </main>
-
-  <script>
-    let currentMode = "app";
-    let generatedHtml = "";
-    let htmlHistory = [];
-    let showingCode = false;
-
-    const PRESETS = {
-      app: [
-        "Retro neon space shooter game with score and lives",
-        "Jarvis Labs Pomodoro focus timer with task list",
-        "Scientific calculator with dark cyan HUD theme",
-        "Interactive markdown note-taking scratchpad"
-      ],
-      video: [
-        "Glowing blue jarvis Quantum Core core spinning with energy sparks",
-        "Cyberpunk synthwave sunset with flying wireframe grid and stars",
-        "Deep space nebula with orbiting planets and shooting comets",
-        "Matrix-style digital cyan rain cascading over a dark circuit board"
-      ]
-    };
-
-    function setMode(mode) {
-      currentMode = mode;
-      document.getElementById("mode-app").classList.toggle("active", mode === "app");
-      document.getElementById("mode-video").classList.toggle("active", mode === "video");
-      document.getElementById("video-pause-btn").style.display = mode === "video" ? "inline-block" : "none";
-      document.getElementById("record-btn").style.display = mode === "video" ? "inline-block" : "none";
-      document.getElementById("prompt-input").placeholder = mode === "app"
-        ? "Describe an interactive web app, calculator, dashboard, or mini-game..."
-        : "Describe a cinematic motion scene or animated visual to generate...";
-      renderPresets();
-    }
-
-    function renderPresets() {
-      const box = document.getElementById("preset-chips");
-      box.innerHTML = PRESETS[currentMode].map(text =>
-        `<span class="chip" onclick="usePreset('${text.replace(/'/g, "\\'")}')">${text}</span>`
-      ).join("");
-    }
-
-    function usePreset(text) {
-      document.getElementById("prompt-input").value = text;
-    }
-
-    async function fabricate() {
-      const prompt = document.getElementById("prompt-input").value.trim();
-      if (!prompt) return;
-      const btn = document.getElementById("gen-btn");
-      const status = document.getElementById("status-line");
-      btn.disabled = true;
-      btn.textContent = "Fabricating...";
-      status.textContent = currentMode === "app"
-        ? "Compiling application architecture..."
-        : "Rendering procedural motion sequence...";
-
-      try {
-        const res = await fetch("/studio/generate", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ mode: currentMode, prompt })
-        });
-        const data = await res.json();
-        if (!data.ok) {
-          status.textContent = "Error: " + (data.error || "Generation failed.");
-        } else {
-          if (generatedHtml) htmlHistory.push(generatedHtml);
-          generatedHtml = data.html;
-          document.getElementById("preview-frame").srcdoc = generatedHtml;
-          document.getElementById("code-view").textContent = generatedHtml;
-          document.getElementById("preview-title").textContent =
-            (currentMode === "app" ? "App Preview // " : "Motion Viewport // ") + prompt.slice(0, 42);
-          document.getElementById("refine-bar").style.display = "flex";
-          document.getElementById("undo-btn").style.display = htmlHistory.length ? "inline-block" : "none";
-          status.textContent = "Fabrication complete. Use Refine & Remix below to iterate.";
-        }
-      } catch (e) {
-        status.textContent = "Network error while contacting Jarvis";
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Fabricate";
-      }
-    }
-
-    async function refineBuild() {
-      const inp = document.getElementById("refine-input");
-      const tweak = inp.value.trim();
-      if (!tweak || !generatedHtml) return;
-      const btn = document.getElementById("refine-btn");
-      const status = document.getElementById("status-line");
-      btn.disabled = true;
-      btn.textContent = "Remixing...";
-      status.textContent = "Applying iterative modifications...";
-
-      try {
-        const res = await fetch("/studio/generate", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ mode: currentMode, prompt: tweak, existing_html: generatedHtml })
-        });
-        const data = await res.json();
-        if (!data.ok) {
-          status.textContent = "Error: " + (data.error || "Remix failed.");
-        } else {
-          htmlHistory.push(generatedHtml);
-          generatedHtml = data.html;
-          document.getElementById("preview-frame").srcdoc = generatedHtml;
-          document.getElementById("code-view").textContent = generatedHtml;
-          document.getElementById("undo-btn").style.display = "inline-block";
-          inp.value = "";
-          status.textContent = "Remix applied (Revision #" + htmlHistory.length + ").";
-        }
-      } catch (e) {
-        status.textContent = "Network error while applying remix.";
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Apply Remix";
-      }
-    }
-
-    function undoBuild() {
-      if (!htmlHistory.length) return;
-      generatedHtml = htmlHistory.pop();
-      document.getElementById("preview-frame").srcdoc = generatedHtml;
-      document.getElementById("code-view").textContent = generatedHtml;
-      document.getElementById("undo-btn").style.display = htmlHistory.length ? "inline-block" : "none";
-      document.getElementById("status-line").textContent = "Reverted to previous revision.";
-    }
-
-    function dictateRefine() {
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      const status = document.getElementById("status-line");
-      if (!SpeechRec) {
-        status.textContent = "Speech recognition is not supported in this browser.";
-        return;
-      }
-      const rec = new SpeechRec();
-      rec.lang = "en-US";
-      status.textContent = "Listening for remix instructions...";
-      rec.onresult = e => {
-        const transcript = e.results[0][0].transcript;
-        document.getElementById("refine-input").value = transcript;
-        status.textContent = "Captured remix: " + transcript;
-      };
-      rec.onerror = () => { status.textContent = "Voice capture cancelled."; };
-      rec.start();
-    }
-
-    function toggleCodeView() {
-      showingCode = !showingCode;
-      document.getElementById("preview-frame").style.display = showingCode ? "none" : "block";
-      document.getElementById("code-view").style.display = showingCode ? "block" : "none";
-    }
-
-    function downloadHtml() {
-      if (!generatedHtml) return;
-      const blob = new Blob([generatedHtml], { type: "text/html" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = (currentMode === "app" ? "Jarvis_app_" : "Jarvis_motion_") + Date.now() + ".html";
-      a.click();
-    }
-
-    function toggleVideoPause() {
-      const win = document.getElementById("preview-frame").contentWindow;
-      if (win && typeof win.togglePause === "function") win.togglePause();
-    }
-
-    function recordWebM() {
-      const frame = document.getElementById("preview-frame");
-      const canvas = frame.contentDocument && frame.contentDocument.querySelector("canvas");
-      const status = document.getElementById("status-line");
-      if (!canvas || !canvas.captureStream) {
-        status.textContent = "Generate a Video / Motion scene first to export a .webm clip.";
-        return;
-      }
-      const stream = canvas.captureStream(30);
-      const recorder = new MediaRecorder(stream, { mimeType: "video/webm" });
-      const chunks = [];
-      recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
-      recorder.onstop = () => {
-        const blob = new Blob(chunks, { type: "video/webm" });
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = "Jarvis_video_" + Date.now() + ".webm";
-        a.click();
-        status.textContent = "5-second .webm video clip exported.";
-      };
-      status.textContent = "Recording 5-second video clip...";
-      recorder.start();
-      setTimeout(() => recorder.stop(), 5000);
-    }
-
-    function dictatePrompt() {
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      const status = document.getElementById("status-line");
-      if (!SpeechRec) {
-        status.textContent = "Speech recognition is not supported in this browser.";
-        return;
-      }
-      const rec = new SpeechRec();
-      rec.lang = "en-US";
-      status.textContent = "Listening for specifications...";
-      rec.onresult = e => {
-        const transcript = e.results[0][0].transcript;
-        document.getElementById("prompt-input").value = transcript;
-        status.textContent = "Captured: " + transcript;
-      };
-      rec.onerror = () => { status.textContent = "Voice capture cancelled."; };
-      rec.start();
-    }
-
-    async function loadSavedCreations() {
-      try {
-        const res = await fetch("/studio/creations");
-        const data = await res.json();
-        const list = data.creations || [];
-        document.getElementById("saved-count").textContent = list.length;
-        const box = document.getElementById("saved-list");
-        if (!list.length) {
-          box.innerHTML = `<div style="font-size:0.8rem; color:var(--muted);">No saved builds yet. Fabricate something and click Save Build.</div>`;
-          return;
-        }
-        box.innerHTML = list.map(it => {
-          const badge = it.mode === "video" ? "MOTION" : "APP";
-          return `<div style="background:rgba(255,255,255,0.04); border:1px solid rgba(0,243,255,0.18); border-radius:7px; padding:8px 10px; display:flex; flex-direction:column; gap:5px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-              <strong style="font-size:0.83rem; color:#fff; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeStudioHtml(it.title)}</strong>
-              <span style="font-size:0.68rem; padding:2px 6px; border-radius:4px; background:rgba(0,243,255,0.14); color:var(--cyan);">${badge}</span>
-            </div>
-            <div style="font-size:0.72rem; color:var(--muted);">${escapeStudioHtml(it.created_at || "")}</div>
-            <div style="display:flex; gap:6px; margin-top:2px;">
-              <button class="btn" style="padding:3px 8px; font-size:0.74rem;" onclick="openSavedCreation('${it.id}')">Load</button>
-              <a class="btn" style="padding:3px 8px; font-size:0.74rem;" href="/studio/launch/${it.id}" target="_blank">Launch</a>
-              <button class="btn btn-amber" style="padding:3px 8px; font-size:0.74rem; margin-left:auto;" onclick="deleteSavedCreation('${it.id}')">Del</button>
-            </div>
-          </div>`;
-        }).join("");
-      } catch (e) {}
-    }
-
-    function escapeStudioHtml(str) {
-      return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-    }
-
-    async function saveCurrentBuild() {
-      const status = document.getElementById("status-line");
-      if (!generatedHtml) {
-        status.textContent = "Fabricate an app or motion scene before saving.";
-        return;
-      }
-      const defaultName = (document.getElementById("prompt-input").value.trim() || "jarvis Build").slice(0, 42);
-      const title = window.prompt("Name for this saved creation:", defaultName);
-      if (!title || !title.trim()) return;
-      const res = await fetch("/studio/creations", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title: title.trim(),
-          mode: currentMode,
-          prompt: document.getElementById("prompt-input").value.trim(),
-          html: generatedHtml
-        })
-      });
-      const data = await res.json();
-      if (data.ok) {
-        status.textContent = "Saved '" + title.trim() + "' to your library.";
-        loadSavedCreations();
-      } else {
-        status.textContent = "Save failed: " + (data.error || "Unknown error");
-      }
-    }
-
-    async function openSavedCreation(id) {
-      const status = document.getElementById("status-line");
-      const res = await fetch("/studio/creations/" + encodeURIComponent(id));
-      const data = await res.json();
-      if (!data.ok || !data.creation) {
-        status.textContent = "Could not load creation.";
-        return;
-      }
-      const c = data.creation;
-      setMode(c.mode === "video" ? "video" : "app");
-      if (generatedHtml) htmlHistory.push(generatedHtml);
-      generatedHtml = c.html;
-      document.getElementById("prompt-input").value = c.prompt || c.title || "";
-      document.getElementById("preview-frame").srcdoc = generatedHtml;
-      document.getElementById("code-view").textContent = generatedHtml;
-      document.getElementById("preview-title").textContent =
-        (c.mode === "video" ? "Motion Viewport // " : "App Preview // ") + c.title;
-      document.getElementById("refine-bar").style.display = "flex";
-      document.getElementById("undo-btn").style.display = htmlHistory.length ? "inline-block" : "none";
-      status.textContent = "Loaded '" + c.title + "' into viewport.";
-    }
-
-    async function deleteSavedCreation(id) {
-      if (!window.confirm("Delete this saved creation?")) return;
-      await fetch("/studio/creations/" + encodeURIComponent(id), { method: "DELETE" });
-      loadSavedCreations();
-    }
-
-    setMode("app");
-    loadSavedCreations();
-  </script>
-
-</html>"""
-    return HTMLResponse(html)
 
 @app.get("/api/yt_resolve")
 async def api_yt_resolve(q: str = ""):
@@ -55436,6 +54918,370 @@ window.save=()=>{
   Object.keys(DEF).forEach(k=>{const el=document.getElementById(k);if(el)hk[k]=el.value.trim();});
   localStorage.setItem(K,JSON.stringify(hk));
   document.getElementById("msg").textContent="Saved!";
+};
+</script></body></html>""")
+
+
+
+@app.get("/lab")
+async def jarvis_super_lab():
+    from fastapi.responses import HTMLResponse
+    return HTMLResponse(r"""<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Super Lab • JARVIS</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{min-height:100vh;background:radial-gradient(circle at 15% 10%,#12203a 0%,#080a10 58%,#000 100%);color:#f5f5f7;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;padding:56px 12px 100px}
+  .app{max-width:1080px;margin:0 auto;display:grid;grid-template-columns:240px 1fr;gap:14px}
+  @media(max-width:740px){.app{grid-template-columns:1fr}}
+  .card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:14px;backdrop-filter:blur(22px)}
+  .side{display:flex;flex-direction:column;gap:8px;max-height:76vh;overflow-y:auto}
+  .tbtn{width:100%;text-align:left;border:1px solid transparent;border-radius:11px;padding:8px 10px;background:rgba(255,255,255,.04);color:#e5e7eb;font-size:.82rem;font-weight:600;cursor:pointer}
+  .tbtn.act{background:rgba(10,132,255,.22);border-color:var(--j-accent,#0a84ff);color:#fff}
+  .cat{font-size:.66rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;opacity:.5;margin:8px 4px 2px}
+  h1{font-size:1.45rem;font-weight:800;margin-bottom:4px}
+  h2{font-size:1.15rem;font-weight:800;margin-bottom:10px}
+  input,textarea,select{width:100%;padding:9px 11px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.38);color:#fff;font-size:.86rem;outline:none;font-family:inherit}
+  .btn{border:none;border-radius:11px;padding:8px 13px;background:var(--j-accent,#0a84ff);color:#fff;font-weight:700;font-size:.8rem;cursor:pointer}
+  .btn.sec{background:rgba(255,255,255,.13)}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .out{padding:11px;border-radius:12px;background:rgba(0,0,0,.42);border:1px solid rgba(255,255,255,.1);font-family:ui-monospace,Menlo,monospace;font-size:.82rem;white-space:pre-wrap;word-break:break-word;min-height:48px}
+  .col{display:flex;flex-direction:column;gap:10px}
+  .links{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+  .links a{font-size:.72rem;color:#64d2ff;text-decoration:none;padding:4px 9px;border-radius:999px;background:rgba(100,210,255,.12)}
+</style></head><body>
+<div class="app">
+  <div class="card side">
+    <div><h1>Super Lab</h1><div class="links"><a href="/arcade-pro">Arcade Pro</a><a href="/studio">Synth Studio</a><a href="/">Home</a></div></div>
+    <input id="t-search" placeholder="Filter 24+ tools..." oninput="renderNav()">
+    <div id="nav"></div>
+  </div>
+  <div class="card col" id="pane"></div>
+</div>
+<script>
+const TOOLS = [
+  {cat:"Text", id:"words", name:"Word & Read Counter"},
+  {cat:"Text", id:"case", name:"Case Converter"},
+  {cat:"Text", id:"lines", name:"Sort / Dedupe Lines"},
+  {cat:"Text", id:"slug", name:"Slugify & Clean"},
+  {cat:"Text", id:"md", name:"Markdown Preview"},
+  {cat:"Text", id:"regex", name:"Regex Tester"},
+  {cat:"Dev", id:"json", name:"JSON Formatter"},
+  {cat:"Dev", id:"b64", name:"Base64 Encoder"},
+  {cat:"Dev", id:"url", name:"URL Encoder"},
+  {cat:"Dev", id:"jwt", name:"JWT Decoder"},
+  {cat:"Dev", id:"hash", name:"SHA-256 Hash"},
+  {cat:"Dev", id:"uuid", name:"UUID Batch Gen"},
+  {cat:"Dev", id:"unix", name:"Unix Timestamp"},
+  {cat:"Design", id:"grad", name:"CSS Gradient Builder"},
+  {cat:"Design", id:"contrast", name:"Color Contrast Check"},
+  {cat:"Math", id:"unit", name:"Unit Converter"},
+  {cat:"Math", id:"pct", name:"Percentage Calc"},
+  {cat:"Math", id:"ratio", name:"Aspect Ratio Calc"},
+  {cat:"Math", id:"rand", name:"Dice / Coin / Random"},
+  {cat:"Time", id:"days", name:"Days Countdown"},
+  {cat:"Time", id:"sw", name:"Stopwatch & Laps"},
+  {cat:"Audio", id:"breathe", name:"Breathing Pacer"},
+  {cat:"Audio", id:"metro", name:"Web Audio Metronome"},
+  {cat:"Audio", id:"tone", name:"Tone Generator (Hz)"}
+];
+let curId="words", swT=null, swStart=0, swElapsed=0, swLaps=[], mT=null, ac=null, osc=null, bT=null;
+function stopTimers(){clearInterval(swT);swT=null;clearInterval(mT);mT=null;clearInterval(bT);bT=null;if(osc){try{osc.stop();}catch(_){}osc=null;}}
+function renderNav(){
+  const q=(document.getElementById("t-search").value||"").toLowerCase();
+  const byCat={};
+  TOOLS.filter(t=>!q||t.name.toLowerCase().includes(q)||t.cat.toLowerCase().includes(q)).forEach(t=>{(byCat[t.cat]=byCat[t.cat]||[]).push(t);});
+  document.getElementById("nav").innerHTML=Object.entries(byCat).map(([c,arr])=>
+    `<div class="cat">${c}</div>`+arr.map(t=>`<button class="tbtn ${t.id===curId?'act':''}" onclick="openTool('${t.id}')">${t.name}</button>`).join("")
+  ).join("");
+}
+function openTool(id){
+  stopTimers(); curId=id; renderNav();
+  const P=document.getElementById("pane"), t=TOOLS.find(x=>x.id===id);
+  const views={
+    words:()=>`<h2>${t.name}</h2><textarea id="i" rows="7" placeholder="Paste text here..." oninput="calcWords()"></textarea><div id="o" class="out">0 words • 0 chars • 0 lines • ~0 min read</div>`,
+    case:()=>`<h2>${t.name}</h2><textarea id="i" rows="5" placeholder="Type or paste text..."></textarea><div class="row"><button class="btn" onclick="doCase('u')">UPPER</button><button class="btn" onclick="doCase('l')">lower</button><button class="btn" onclick="doCase('t')">Title</button><button class="btn sec" onclick="doCase('c')">camelCase</button><button class="btn sec" onclick="doCase('s')">snake_case</button><button class="btn sec" onclick="doCase('k')">kebab-case</button></div><div id="o" class="out"></div>`,
+    lines:()=>`<h2>${t.name}</h2><textarea id="i" rows="7" placeholder="One item per line..."></textarea><div class="row"><button class="btn" onclick="doLines('az')">Sort A-Z</button><button class="btn sec" onclick="doLines('za')">Sort Z-A</button><button class="btn" onclick="doLines('dd')">Remove Duplicates</button><button class="btn sec" onclick="doLines('rev')">Reverse</button></div><div id="o" class="out"></div>`,
+    slug:()=>`<h2>${t.name}</h2><input id="i" placeholder="Hello World! 2026..." oninput="o.textContent=this.value.toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')"><div id="o" class="out"></div>`,
+    md:()=>`<h2>${t.name}</h2><textarea id="i" rows="6" placeholder="# Heading\n**bold** *italic* \`code\`" oninput="doMd()"></textarea><div id="o" class="out" style="font-family:inherit;white-space:normal"></div>`,
+    regex:()=>`<h2>${t.name}</h2><div class="row"><input id="pat" placeholder="Regex pattern (e.g. \\b\\w+@\\w+\\.\\w+\\b)" style="flex:2" oninput="doRx()"><input id="flg" value="gi" style="flex:.4" oninput="doRx()"></div><textarea id="i" rows="5" placeholder="Test string..." oninput="doRx()"></textarea><div id="o" class="out"></div>`,
+    json:()=>`<h2>${t.name}</h2><textarea id="i" rows="7" placeholder='{"jarvis":true}'></textarea><div class="row"><button class="btn" onclick="doJson(2)">Format</button><button class="btn sec" onclick="doJson(0)">Minify</button></div><div id="o" class="out"></div>`,
+    b64:()=>`<h2>${t.name}</h2><textarea id="i" rows="5"></textarea><div class="row"><button class="btn" onclick="try{o.textContent=btoa(unescape(encodeURIComponent(i.value)))}catch(e){o.textContent=e}">Encode</button><button class="btn sec" onclick="try{o.textContent=decodeURIComponent(escape(atob(i.value.trim())))}catch(e){o.textContent='Invalid Base64'}">Decode</button></div><div id="o" class="out"></div>`,
+    url:()=>`<h2>${t.name}</h2><textarea id="i" rows="5"></textarea><div class="row"><button class="btn" onclick="o.textContent=encodeURIComponent(i.value)">Encode</button><button class="btn sec" onclick="try{o.textContent=decodeURIComponent(i.value)}catch(e){o.textContent='Invalid URL encoding'}">Decode</button></div><div id="o" class="out"></div>`,
+    jwt:()=>`<h2>${t.name}</h2><textarea id="i" rows="4" placeholder="Paste JWT token (header.payload.signature)" oninput="doJwt()"></textarea><div id="o" class="out"></div>`,
+    hash:()=>`<h2>${t.name}</h2><textarea id="i" rows="4" placeholder="Text to hash with SHA-256..."></textarea><button class="btn" onclick="doHash()">Compute SHA-256</button><div id="o" class="out"></div>`,
+    uuid:()=>`<h2>${t.name}</h2><div class="row"><input id="n" type="number" value="5" min="1" max="50" style="width:90px"><button class="btn" onclick="doUuid()">Generate UUIDs</button></div><div id="o" class="out"></div>`,
+    unix:()=>`<h2>${t.name}</h2><div class="row"><input id="i" placeholder="Unix seconds (leave blank for now)"><button class="btn" onclick="doUnix()">Convert</button></div><div id="o" class="out"></div>`,
+    grad:()=>`<h2>${t.name}</h2><div class="row"><input id="c1" type="color" value="#0a84ff" style="width:70px;height:40px" oninput="doGrad()"><input id="c2" type="color" value="#bf5af2" style="width:70px;height:40px" oninput="doGrad()"><input id="ang" type="range" min="0" max="360" value="135" oninput="doGrad()" style="flex:1"></div><div id="prev" style="height:120px;border-radius:16px"></div><div id="o" class="out"></div>`,
+    contrast:()=>`<h2>${t.name}</h2><div class="row"><label>FG <input id="fg" type="color" value="#ffffff" style="width:70px;height:36px" oninput="doContrast()"></label><label>BG <input id="bg" type="color" value="#0a84ff" style="width:70px;height:36px" oninput="doContrast()"></label></div><div id="prev" style="padding:16px;border-radius:14px;font-weight:800;font-size:1.1rem">Sample Accessible Text</div><div id="o" class="out"></div>`,
+    unit:()=>`<h2>${t.name}</h2><div class="row"><input id="val" type="number" value="1" oninput="doUnit()"><select id="cat" onchange="doUnit()"><option value="mi-km">Miles ↔ km</option><option value="lb-kg">Pounds ↔ kg</option><option value="f-c">°F ↔ °C</option><option value="mph-kmh">mph ↔ km/h</option></select></div><div id="o" class="out"></div>`,
+    pct:()=>`<h2>${t.name}</h2><div class="row"><input id="a" type="number" placeholder="X (e.g. 25)" oninput="doPct()"><input id="b" type="number" placeholder="Y (e.g. 200)" oninput="doPct()"></div><div id="o" class="out"></div>`,
+    ratio:()=>`<h2>${t.name}</h2><div class="row"><input id="w" type="number" value="1920" oninput="doRatio()"><input id="h" type="number" value="1080" oninput="doRatio()"></div><div id="o" class="out"></div>`,
+    rand:()=>`<h2>${t.name}</h2><div class="row"><button class="btn" onclick="o.textContent='Coin: '+(Math.random()<.5?'Heads':'Tails')">Flip Coin</button><button class="btn" onclick="o.textContent='d6: '+(Math.floor(Math.random()*6)+1)">Roll d6</button><button class="btn sec" onclick="o.textContent='d20: '+(Math.floor(Math.random()*20)+1)">Roll d20</button></div><div id="o" class="out">Tap a button above.</div>`,
+    days:()=>`<h2>${t.name}</h2><input id="d" type="date" onchange="doDays()"><div id="o" class="out">Pick a target date.</div>`,
+    sw:()=>`<h2>${t.name}</h2><div id="swd" style="font-size:3rem;font-weight:800;font-variant-numeric:tabular-nums">00:00.0</div><div class="row"><button class="btn" onclick="swToggle()">Start/Pause</button><button class="btn sec" onclick="swLap()">Lap</button><button class="btn sec" onclick="swReset()">Reset</button></div><div id="o" class="out"></div>`,
+    breathe:()=>`<h2>${t.name}</h2><div class="row"><button class="btn" onclick="startBreathe([4,4,4,4],['Inhale','Hold','Exhale','Hold'])">Box 4-4-4-4</button><button class="btn sec" onclick="startBreathe([4,7,8],['Inhale','Hold','Exhale'])">4-7-8 Calm</button></div><div id="o" class="out" style="font-size:1.6rem;text-align:center;font-weight:800">Ready</div>`,
+    metro:()=>`<h2>${t.name}</h2><div class="row"><input id="bpm" type="number" value="120" min="40" max="240" style="width:100px"><button class="btn" onclick="startMetro()">Start</button><button class="btn sec" onclick="clearInterval(mT);mT=null">Stop</button></div><div id="o" class="out">Web Audio click track ready.</div>`,
+    tone:()=>`<h2>${t.name}</h2><div class="row"><input id="hz" type="range" min="100" max="1200" value="440" oninput="if(osc)osc.frequency.value=this.value;hzv.textContent=this.value+' Hz'" style="flex:1"><strong id="hzv">440 Hz</strong></div><div class="row"><button class="btn" onclick="playTone()">Play</button><button class="btn sec" onclick="if(osc){osc.stop();osc=null;}">Stop</button></div>`
+  };
+  P.innerHTML = views[id]();
+  if(id==="grad")doGrad(); if(id==="contrast")doContrast(); if(id==="unit")doUnit(); if(id==="ratio")doRatio(); if(id==="unix")doUnix();
+}
+function calcWords(){const s=i.value,w=s.trim()?s.trim().split(/\s+/).length:0,l=s?s.split(/\n/).length:0;o.textContent=`${w} words • ${s.length} chars • ${l} lines • ~${Math.ceil(w/200)} min read`;}
+function doCase(k){const v=i.value;if(k==="u")o.textContent=v.toUpperCase();else if(k==="l")o.textContent=v.toLowerCase();else if(k==="t")o.textContent=v.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());else if(k==="c")o.textContent=v.toLowerCase().replace(/[^a-z0-9]+(.)/g,(_,c)=>c.toUpperCase());else if(k==="s")o.textContent=v.trim().toLowerCase().replace(/[^a-z0-9]+/g,"_");else o.textContent=v.trim().toLowerCase().replace(/[^a-z0-9]+/g,"-");}
+function doLines(k){let a=i.value.split(/\r?\n/);if(k==="az")a.sort();else if(k==="za")a.sort().reverse();else if(k==="dd")a=[...new Set(a)];else a.reverse();o.textContent=a.join("\n");}
+function doMd(){let s=i.value.replace(/</g,"&lt;").replace(/^### (.*$)/gim,"<h3>$1</h3>").replace(/^## (.*$)/gim,"<h2>$1</h2>").replace(/^# (.*$)/gim,"<h1>$1</h1>").replace(/\*\*(.*?)\*\*/g,"<strong>$1</strong>").replace(/\*(.*?)\*/g,"<em>$1</em>").replace(/`(.*?)`/g,"<code>$1</code>").replace(/\n/g,"<br>");o.innerHTML=s;}
+function doRx(){try{const re=new RegExp(pat.value,flg.value||"g"),m=i.value.match(re)||[];o.textContent=`Matches (${m.length}):\n`+m.join("\n");}catch(e){o.textContent=e.message;}}
+function doJson(sp){try{o.textContent=JSON.stringify(JSON.parse(i.value),null,sp);}catch(e){o.textContent="Invalid JSON: "+e.message;}}
+function doJwt(){try{const p=i.value.trim().split(".");const h=JSON.parse(atob(p[0].replace(/-/g,"+").replace(/_/g,"/")));const b=JSON.parse(atob(p[1].replace(/-/g,"+").replace(/_/g,"/")));o.textContent="HEADER:\n"+JSON.stringify(h,null,2)+"\n\nPAYLOAD:\n"+JSON.stringify(b,null,2);}catch(e){o.textContent="Invalid JWT format.";}}
+async function doHash(){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(i.value));o.textContent=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");}
+function doUuid(){const n=Math.min(50,Math.max(1,+document.getElementById("n").value||1));o.textContent=Array.from({length:n},()=>crypto.randomUUID()).join("\n");}
+function doUnix(){const v=i.value.trim();const ts=v?Number(v)*1000:Date.now();const d=new Date(ts);o.textContent=`Unix (s): ${Math.floor(ts/1000)}\nISO: ${d.toISOString()}\nLocal: ${d.toLocaleString()}`;}
+function doGrad(){const css=`linear-gradient(${ang.value}deg, ${c1.value}, ${c2.value})`;prev.style.background=css;o.textContent=`background: ${css};`;}
+function lum(hex){const n=parseInt(hex.slice(1),16),rgb=[(n>>16)&255,(n>>8)&255,n&255].map(c=>{c/=255;return c<=.03928?c/12.92:Math.pow((c+.055)/1.055,2.4);});return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];}
+function doContrast(){const l1=lum(fg.value),l2=lum(bg.value),cr=(Math.max(l1,l2)+.05)/(Math.min(l1,l2)+.05);prev.style.color=fg.value;prev.style.background=bg.value;o.textContent=`Contrast Ratio: ${cr.toFixed(2)}:1 (${cr>=7?'AAA':cr>=4.5?'AA':'Low'})`;}
+function doUnit(){const v=parseFloat(val.value)||0,c=cat.value;if(c==="mi-km")o.textContent=`${v} mi = ${(v*1.60934).toFixed(3)} km | ${v} km = ${(v/1.60934).toFixed(3)} mi`;else if(c==="lb-kg")o.textContent=`${v} lb = ${(v*0.453592).toFixed(3)} kg | ${v} kg = ${(v/0.453592).toFixed(3)} lb`;else if(c==="f-c")o.textContent=`${v}°F = ${((v-32)*5/9).toFixed(2)}°C | ${v}°C = ${(v*9/5+32).toFixed(2)}°F`;else o.textContent=`${v} mph = ${(v*1.60934).toFixed(2)} km/h | ${v} km/h = ${(v/1.60934).toFixed(2)} mph`;}
+function doPct(){const x=parseFloat(a.value),y=parseFloat(b.value);if(isNaN(x)||isNaN(y))return;o.textContent=`${x}% of ${y} = ${(x/100*y).toFixed(2)}\n${x} is ${(y?x/y*100:0).toFixed(2)}% of ${y}`;}
+function gcd(a,b){return b?gcd(b,a%b):a;}
+function doRatio(){const x=Math.abs(parseInt(w.value)||1),y=Math.abs(parseInt(h.value)||1),g=gcd(x,y);o.textContent=`Ratio: ${x/g}:${y/g} (${(x/y).toFixed(3)})`;}
+function doDays(){const diff=Math.ceil((new Date(d.value+"T00:00:00")-new Date().setHours(0,0,0,0))/86400000);o.textContent=diff>=0?`${diff} days until ${d.value}`:`${Math.abs(diff)} days since ${d.value}`;}
+function fmtSw(ms){const s=Math.floor(ms/1000),m=Math.floor(s/60),t=Math.floor((ms%1000)/100);return`${String(m).padStart(2,"0")}:${String(s%60).padStart(2,"0")}.${t}`;}
+function swToggle(){if(swT){clearInterval(swT);swT=null;swElapsed+=Date.now()-swStart;}else{swStart=Date.now();swT=setInterval(()=>swd.textContent=fmtSw(swElapsed+(Date.now()-swStart)),100);}}
+function swLap(){const cur=swT?swElapsed+(Date.now()-swStart):swElapsed;swLaps.unshift(fmtSw(cur));o.textContent=swLaps.map((l,i)=>`Lap ${swLaps.length-i}: ${l}`).join("\n");}
+function swReset(){clearInterval(swT);swT=null;swElapsed=0;swLaps=[];swd.textContent="00:00.0";o.textContent="";}
+function startBreathe(pat,lbls){clearInterval(bT);let idx=0,rem=pat[0];o.textContent=`${lbls[0]} (${rem}s)`;bT=setInterval(()=>{rem--;if(rem<=0){idx=(idx+1)%pat.length;rem=pat[idx];}o.textContent=`${lbls[idx]} (${rem}s)`;},1000);}
+function startMetro(){clearInterval(mT);if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();const ms=60000/Math.max(40,Math.min(240,+bpm.value||120));const click=()=>{const os=ac.createOscillator(),g=ac.createGain();os.frequency.value=920;g.gain.value=.15;os.connect(g);g.connect(ac.destination);os.start();os.stop(ac.currentTime+.04);};click();mT=setInterval(click,ms);o.textContent=`Running at ${bpm.value} BPM`;}
+function playTone(){if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(osc){try{osc.stop();}catch(_){}}osc=ac.createOscillator();const g=ac.createGain();g.gain.value=.08;osc.frequency.value=+hz.value;osc.connect(g);g.connect(ac.destination);osc.start();}
+openTool("words");
+</script></body></html>""")
+
+
+@app.get("/arcade-pro")
+async def jarvis_arcade_pro():
+    from fastapi.responses import HTMLResponse
+    return HTMLResponse(r"""<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Arcade Pro • JARVIS</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{min-height:100vh;background:radial-gradient(circle at 20% 10%,#20103a 0%,#07080f 60%,#000 100%);color:#fff;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;padding:56px 12px 100px;display:flex;justify-content:center}
+  .wrap{width:100%;max-width:560px;display:flex;flex-direction:column;gap:12px;align-items:center}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+  .btn{border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:7px 13px;background:rgba(255,255,255,.08);color:#fff;font-weight:700;font-size:.78rem;cursor:pointer}
+  .btn.act{background:var(--j-accent,#bf5af2);border-color:transparent}
+  canvas{background:#090b12;border:1px solid rgba(255,255,255,.18);border-radius:20px;max-width:100%;touch-action:none}
+  .grid2048{display:grid;grid-template-columns:repeat(4,72px);gap:8px;background:#111420;padding:10px;border-radius:18px;border:1px solid rgba(255,255,255,.14)}
+  .cell{height:72px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.3rem;background:rgba(255,255,255,.08)}
+  .mem{display:grid;grid-template-columns:repeat(4,68px);gap:8px}
+  .mc{height:68px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.1);font-size:1.6rem;cursor:pointer;color:#fff}
+</style></head><body>
+<div class="wrap">
+  <h1 style="font-size:1.6rem;font-weight:800;">Arcade Pro (6 Games)</h1>
+  <div class="tabs">
+    <button class="btn act" onclick="pick('snake',this)">Snake</button>
+    <button class="btn" onclick="pick('pong',this)">Pong</button>
+    <button class="btn" onclick="pick('breakout',this)">Breakout</button>
+    <button class="btn" onclick="pick('flappy',this)">Flappy Neon</button>
+    <button class="btn" onclick="pick('g2048',this)">2048</button>
+    <button class="btn" onclick="pick('memory',this)">Memory</button>
+  </div>
+  <div id="hud" style="font-size:.86rem;font-weight:700;opacity:.85">Score: 0</div>
+  <div id="stage"></div>
+  <div style="font-size:.74rem;opacity:.55">Use Arrow keys / Space / Tap on canvas. <a href="/lab" style="color:#64d2ff">Super Lab</a></div>
+</div>
+<script>
+let loop=null,kd=null;
+function stop(){if(loop){clearInterval(loop);loop=null;}if(kd){window.removeEventListener("keydown",kd);kd=null;}}
+function pick(g,btn){
+  stop(); document.querySelectorAll(".tabs .btn").forEach(b=>b.classList.remove("act")); if(btn)btn.classList.add("act");
+  const st=document.getElementById("stage"); st.innerHTML=""; hud.textContent="Score: 0";
+  if(g==="snake")snake(st); else if(g==="pong")pong(st); else if(g==="breakout")breakout(st);
+  else if(g==="flappy")flappy(st); else if(g==="g2048")g2048(st); else memory(st);
+}
+function mkC(st){const c=document.createElement("canvas");c.width=340;c.height=340;st.appendChild(c);return [c,c.getContext("2d")];}
+function snake(st){
+  const [c,x]=mkC(st),S=17,N=20;let b=[{x:10,y:10}],d={x:1,y:0},f={x:5,y:5},sc=0;
+  kd=e=>{if(e.key==="ArrowUp"&&d.y===0)d={x:0,y:-1};if(e.key==="ArrowDown"&&d.y===0)d={x:0,y:1};if(e.key==="ArrowLeft"&&d.x===0)d={x:-1,y:0};if(e.key==="ArrowRight"&&d.x===0)d={x:1,y:0};};
+  window.addEventListener("keydown",kd);
+  loop=setInterval(()=>{
+    const h={x:(b[0].x+d.x+N)%N,y:(b[0].y+d.y+N)%N};
+    if(b.some(p=>p.x===h.x&&p.y===h.y)){b=[{x:10,y:10}];sc=0;}else b.unshift(h);
+    if(h.x===f.x&&h.y===f.y){sc++;f={x:Math.floor(Math.random()*N),y:Math.floor(Math.random()*N)};}else b.pop();
+    hud.textContent="Score: "+sc; x.clearRect(0,0,340,340);
+    x.fillStyle="#ff453a";x.fillRect(f.x*S,f.y*S,S-1,S-1);
+    x.fillStyle="#30d158";b.forEach(p=>x.fillRect(p.x*S,p.y*S,S-1,S-1));
+  },110);
+}
+function pong(st){
+  const [c,x]=mkC(st);let py=130,ay=130,bx=170,by=170,vx=3.2,vy=2.5,sc=0;
+  c.onpointermove=e=>{const r=c.getBoundingClientRect();py=e.clientY-r.top-35;};
+  kd=e=>{if(e.key==="ArrowUp")py-=22;if(e.key==="ArrowDown")py+=22;};window.addEventListener("keydown",kd);
+  loop=setInterval(()=>{
+    bx+=vx;by+=vy;if(by<6||by>334)vy*=-1;
+    ay+=(by-(ay+35))*0.08;
+    if(bx<22&&by>py&&by<py+70){vx=Math.abs(vx)*1.04;sc++;}
+    if(bx>318&&by>ay&&by<ay+70)vx=-Math.abs(vx);
+    if(bx<0||bx>340){bx=170;by=170;vx=3.2;if(bx<0)sc=0;}
+    hud.textContent="Rally Score: "+sc; x.clearRect(0,0,340,340);
+    x.fillStyle="#fff";x.fillRect(10,py,10,70);x.fillRect(320,ay,10,70);
+    x.beginPath();x.arc(bx,by,6,0,7);x.fill();
+  },16);
+}
+function breakout(st){
+  const [c,x]=mkC(st);let px=130,bx=170,by=220,vx=2.8,vy=-2.8,sc=0,br=[];
+  for(let r=0;r<4;r++)for(let k=0;k<7;k++)br.push({x:14+k*45,y:24+r*22,on:1});
+  c.onpointermove=e=>{const r=c.getBoundingClientRect();px=Math.max(0,Math.min(265,e.clientX-r.left-37));};
+  kd=e=>{if(e.key==="ArrowLeft")px=Math.max(0,px-24);if(e.key==="ArrowRight")px=Math.min(265,px+24);};window.addEventListener("keydown",kd);
+  loop=setInterval(()=>{
+    bx+=vx;by+=vy;if(bx<6||bx>334)vx*=-1;if(by<6)vy*=-1;
+    if(by>312&&by<326&&bx>px&&bx<px+75)vy=-Math.abs(vy);
+    if(by>345){bx=170;by=220;vy=-2.8;sc=0;br.forEach(b=>b.on=1);}
+    br.forEach(b=>{if(b.on&&bx>b.x&&bx<b.x+40&&by>b.y&&by<b.y+15){b.on=0;vy*=-1;sc++;}});
+    hud.textContent="Score: "+sc;x.clearRect(0,0,340,340);
+    x.fillStyle="#0a84ff";x.fillRect(px,318,75,10);
+    x.fillStyle="#ffd60a";br.forEach(b=>{if(b.on)x.fillRect(b.x,b.y,40,15);});
+    x.fillStyle="#fff";x.beginPath();x.arc(bx,by,6,0,7);x.fill();
+  },16);
+}
+function flappy(st){
+  const [c,x]=mkC(st);let y=150,vy=0,px=340,gap=110,sc=0;
+  const jump=()=>{vy=-6.2;}; c.onpointerdown=jump; kd=e=>{if(e.key===" "||e.key==="ArrowUp")jump();};window.addEventListener("keydown",kd);
+  loop=setInterval(()=>{
+    vy+=0.34;y+=vy;px-=2.6;if(px<-45){px=340;gap=55+Math.random()*160;sc++;}
+    if(y<0||y>340||(px<82&&px+45>60&&(y<gap||y>gap+95))){y=150;vy=0;px=340;sc=0;}
+    hud.textContent="Score: "+sc;x.clearRect(0,0,340,340);
+    x.fillStyle="#30d158";x.fillRect(px,0,45,gap);x.fillRect(px,gap+95,45,340);
+    x.fillStyle="#bf5af2";x.beginPath();x.arc(70,y,11,0,7);x.fill();
+  },16);
+}
+function g2048(st){
+  let b=Array(16).fill(0),sc=0;
+  const add=()=>{const e=b.map((v,i)=>v?null:i).filter(v=>v!==null);if(e.length)b[e[Math.floor(Math.random()*e.length)]]=Math.random()<.9?2:4;};
+  const slide=r=>{let a=r.filter(Boolean);for(let i=0;i<a.length-1;i++)if(a[i]===a[i+1]){a[i]*=2;sc+=a[i];a[i+1]=0;}a=a.filter(Boolean);while(a.length<4)a.push(0);return a;};
+  const draw=()=>{hud.textContent="Score: "+sc;st.innerHTML=`<div class="grid2048">${b.map(v=>`<div class="cell" style="background:${v?'rgba(10,132,255,'+Math.min(.9,.18+Math.log2(v)*.1)+')':'rgba(255,255,255,.06)'}">${v||""}</div>`).join("")}</div>`;};
+  const mv=dir=>{
+    let prev=b.join(",");
+    for(let i=0;i<4;i++){
+      let idxs=dir==="l"?[i*4,i*4+1,i*4+2,i*4+3]:dir==="r"?[i*4+3,i*4+2,i*4+1,i*4]:dir==="u"?[i,i+4,i+8,i+12]:[i+12,i+8,i+4,i];
+      const out=slide(idxs.map(k=>b[k])); idxs.forEach((k,j)=>b[k]=out[j]);
+    }
+    if(b.join(",")!==prev){add();draw();}
+  };
+  kd=e=>{if(e.key==="ArrowLeft")mv("l");if(e.key==="ArrowRight")mv("r");if(e.key==="ArrowUp")mv("u");if(e.key==="ArrowDown")mv("d");};
+  window.addEventListener("keydown",kd); add();add();draw();
+}
+function memory(st){
+  const icons=["🚀","🎧","⚡","🔥","🌙","🎮","💎","🎹"];
+  const deck=[...icons,...icons].sort(()=>Math.random()-.5);
+  let open=[],done=new Set(),moves=0;
+  const draw=()=>{
+    hud.textContent=`Moves: ${moves} • Matched: ${done.size/2}/8`;
+    st.innerHTML=`<div class="mem">${deck.map((ic,i)=>`<button class="mc" onclick="mFlip(${i})">${done.has(i)||open.includes(i)?ic:"?"}</button>`).join("")}</div>`;
+  };
+  window.mFlip=i=>{
+    if(open.length===2||open.includes(i)||done.has(i))return;
+    open.push(i);draw();
+    if(open.length===2){moves++;const [a,b]=open;if(deck[a]===deck[b]){done.add(a);done.add(b);open=[];draw();}else setTimeout(()=>{open=[];draw();},550);}
+  };
+  draw();
+}
+pick("snake",document.querySelector(".tabs .btn"));
+</script></body></html>""")
+
+
+@app.get("/studio")
+async def jarvis_creative_studio():
+    from fastapi.responses import HTMLResponse
+    return HTMLResponse(r"""<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Creative Studio • JARVIS</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{min-height:100vh;background:radial-gradient(circle at 20% 8%,#2b1428 0%,#090a12 58%,#000 100%);color:#fff;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;padding:56px 12px 110px;display:flex;justify-content:center}
+  .wrap{width:100%;max-width:860px;display:flex;flex-direction:column;gap:14px}
+  .card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:14px;backdrop-filter:blur(22px)}
+  .btn{border:none;border-radius:999px;padding:8px 15px;background:var(--j-accent,#ff375f);color:#fff;font-weight:800;font-size:.8rem;cursor:pointer}
+  .btn.sec{background:rgba(255,255,255,.13)}
+  .seq{display:grid;grid-template-columns:62px repeat(16,minmax(20px,1fr));gap:4px;align-items:center;overflow-x:auto}
+  .pad{height:28px;border-radius:6px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);cursor:pointer}
+  .pad.on{background:#30d158;border-color:#30d158}
+  .pad.cur{outline:2px solid #fff}
+  .px{display:grid;grid-template-columns:repeat(16,20px);gap:1px;background:rgba(255,255,255,.1);padding:2px;border-radius:10px;width:fit-content}
+  .p{width:20px;height:20px;background:#0e1018;cursor:crosshair}
+</style></head><body>
+<div class="wrap">
+  <h1 style="font-size:1.65rem;font-weight:800;">Synth &amp; Pixel Studio</h1>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+      <strong>16-Step Synth Sequencer</strong>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <label style="font-size:.78rem;">BPM <input id="bpm" type="number" value="124" min="60" max="200" style="width:62px;padding:4px 6px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:#000;color:#fff"></label>
+        <button class="btn" id="playBtn" onclick="toggleSeq()">Play</button>
+        <button class="btn sec" onclick="clearSeq()">Clear</button>
+      </div>
+    </div>
+    <div id="seq" class="seq"></div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+      <strong>16×16 Pixel Art Editor</strong>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <input id="pcol" type="color" value="#30d158" style="width:38px;height:30px;border:none;background:none;cursor:pointer">
+        <button class="btn sec" onclick="clearPx()">Clear</button>
+        <button class="btn" onclick="exportPx()">Export PNG</button>
+      </div>
+    </div>
+    <div id="px" class="px"></div>
+  </div>
+</div>
+<script>
+const ROWS=["Kick","Snare","Hat","Bass","Lead"];
+const K="jarvis_v21_seq";
+let grid=ROWS.map(()=>Array(16).fill(0));
+try{const s=JSON.parse(localStorage.getItem(K)||"null");if(s)grid=s;}catch(_){}
+if(grid.every(r=>r.every(v=>!v))){grid[0][0]=grid[0][4]=grid[0][8]=grid[0][12]=1;grid[1][4]=grid[1][12]=1;grid[2][2]=grid[2][6]=grid[2][10]=grid[2][14]=1;}
+let step=-1,t=null,ac=null;
+function drawSeq(){
+  document.getElementById("seq").innerHTML=ROWS.map((nm,r)=>
+    `<span style="font-size:.76rem;font-weight:700;opacity:.8">${nm}</span>`+
+    grid[r].map((v,c)=>`<div class="pad ${v?'on':''} ${c===step?'cur':''}" onclick="grid[${r}][${c}]^=1;localStorage.setItem('${K}',JSON.stringify(grid));drawSeq()"></div>`).join("")
+  ).join("");
+}
+function trig(r){
+  if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();
+  const o=ac.createOscillator(),g=ac.createGain(),now=ac.currentTime;
+  if(r===0){o.frequency.setValueAtTime(140,now);o.frequency.exponentialRampToValueAtTime(40,now+.12);g.gain.setValueAtTime(.35,now);g.gain.exponentialRampToValueAtTime(.001,now+.14);}
+  else if(r===1){o.type="triangle";o.frequency.value=220;g.gain.setValueAtTime(.22,now);g.gain.exponentialRampToValueAtTime(.001,now+.09);}
+  else if(r===2){o.type="square";o.frequency.value=1600;g.gain.setValueAtTime(.05,now);g.gain.exponentialRampToValueAtTime(.001,now+.04);}
+  else if(r===3){o.type="sawtooth";o.frequency.value=110;g.gain.setValueAtTime(.12,now);g.gain.exponentialRampToValueAtTime(.001,now+.18);}
+  else{o.type="sine";o.frequency.value=523.25;g.gain.setValueAtTime(.1,now);g.gain.exponentialRampToValueAtTime(.001,now+.18);}
+  o.connect(g);g.connect(ac.destination);o.start(now);o.stop(now+.2);
+}
+window.toggleSeq=()=>{
+  if(t){clearInterval(t);t=null;playBtn.textContent="Play";step=-1;drawSeq();return;}
+  const ms=60000/Math.max(60,Math.min(200,+bpm.value||124))/4;
+  playBtn.textContent="Stop";
+  t=setInterval(()=>{step=(step+1)%16;ROWS.forEach((_,r)=>{if(grid[r][step])trig(r);});drawSeq();},ms);
+};
+window.clearSeq=()=>{grid=ROWS.map(()=>Array(16).fill(0));localStorage.setItem(K,JSON.stringify(grid));drawSeq();};
+drawSeq();
+
+// Pixel Art
+let down=false,pxData=Array(256).fill("#0e1018");
+window.onmouseup=()=>down=false;
+const pxEl=document.getElementById("px");
+pxEl.innerHTML=pxData.map((col,i)=>`<div class="p" data-i="${i}" style="background:${col}"></div>`).join("");
+pxEl.querySelectorAll(".p").forEach(el=>{
+  const paint=()=>{const i=+el.dataset.i;pxData[i]=pcol.value;el.style.background=pcol.value;};
+  el.onmousedown=()=>{down=true;paint();}; el.onmouseenter=()=>{if(down)paint();};
+});
+window.clearPx=()=>{pxData.fill("#0e1018");pxEl.querySelectorAll(".p").forEach(el=>el.style.background="#0e1018");};
+window.exportPx=()=>{
+  const c=document.createElement("canvas");c.width=256;c.height=256;const x=c.getContext("2d");
+  pxData.forEach((col,i)=>{x.fillStyle=col;x.fillRect((i%16)*16,Math.floor(i/16)*16,16,16);});
+  const a=document.createElement("a");a.href=c.toDataURL();a.download="jarvis-pixel-art.png";a.click();
 };
 </script></body></html>""")
 
