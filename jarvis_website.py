@@ -14068,6 +14068,8 @@ async def jarvis_web_console():
 <script id="jarvis-os-v3-extras">
 (function(){
   if(window.__jarvisV3)return;window.__jarvisV3=true;
+  
+  if(location.pathname==="/music"){const s=document.createElement("script");s.src="/music-extras.js";s.defer=true;document.head.appendChild(s);}
   if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(()=>{});}
   if(!document.querySelector('link[rel="apple-touch-icon"]')){const l=document.createElement("link");l.rel="apple-touch-icon";l.href="/icon.svg";document.head.appendChild(l);}
   const qa=document.createElement("button");qa.textContent="+";qa.title="Quick Add";
@@ -56528,3 +56530,199 @@ Rules: Clean, concise, fast to load. Crisp visuals, smooth controls, and a resta
 if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=int(os.environ.get("PORT", 8090)))
 
+
+
+@app.get("/music-extras.js")
+async def jarvis_music_extras_js():
+    from fastapi.responses import Response
+    js = r"""(function(){
+  if (location.pathname !== "/music" || document.getElementById("jarvis-music-extras-root")) return;
+
+  const root = document.createElement("div");
+  root.id = "jarvis-music-extras-root";
+  root.style.cssText = "max-width:640px;margin:16px auto 120px;padding:0 12px;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',sans-serif;display:flex;flex-direction:column;gap:12px;position:relative;z-index:10;";
+  root.innerHTML = `
+    <div style="background:rgba(24,24,24,.94);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:12px;">
+      <div style="font-size:.86rem;font-weight:800;color:#1db954;margin-bottom:8px;">Search &amp; Discover Online</div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <input id="j-disc-in" type="search" placeholder="Search any song or artist (30s preview)..." autocomplete="off"
+          style="flex:1;padding:10px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:#121212;color:#fff;font-size:.88rem;outline:none;">
+        <button id="j-disc-go" type="button"
+          style="border:none;border-radius:999px;padding:10px 16px;background:#1db954;color:#000;font-weight:800;font-size:.82rem;cursor:pointer;">Search</button>
+      </div>
+      <div id="j-disc-out" style="margin-top:8px;display:flex;flex-direction:column;gap:6px;"></div>
+      <div id="j-disc-saved" style="margin-top:10px;"></div>
+    </div>
+
+    <div style="background:rgba(24,24,24,.94);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+        <strong style="font-size:.88rem;color:#1db954;">Custom Playlists</strong>
+        <div style="display:flex;gap:6px;">
+          <button type="button" id="j-pl-new-btn" style="border:none;border-radius:999px;padding:5px 11px;background:#1db954;color:#000;font-weight:800;font-size:.74rem;cursor:pointer;">+ New Playlist</button>
+          <button type="button" id="j-np-open-btn" style="border:none;border-radius:999px;padding:5px 11px;background:rgba(255,255,255,.14);color:#fff;font-weight:700;font-size:.74rem;cursor:pointer;">Full Screen</button>
+        </div>
+      </div>
+      <div id="j-pl-tabs" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;"></div>
+      <div id="j-pl-tracks" style="display:flex;flex-direction:column;gap:5px;"></div>
+    </div>
+  `;
+  document.body.appendChild(root);
+
+  const fs = document.createElement("div");
+  fs.id = "j-np-fs";
+  fs.style.cssText = "position:fixed;inset:0;z-index:2147483646;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;color:#fff;background:rgba(10,10,14,.94);backdrop-filter:blur(34px);font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',sans-serif;";
+  fs.innerHTML = `
+    <button type="button" id="j-np-close" style="position:absolute;top:20px;right:20px;border:none;border-radius:999px;width:36px;height:36px;background:rgba(255,255,255,.14);color:#fff;font-size:1rem;cursor:pointer;">X</button>
+    <img id="j-np-art" src="" alt="" style="width:min(72vw,280px);height:min(72vw,280px);border-radius:24px;object-fit:cover;background:#222;box-shadow:0 24px 60px rgba(0,0,0,.6);">
+    <div style="text-align:center;">
+      <div id="j-np-title" style="font-size:1.35rem;font-weight:800;">Nothing Playing</div>
+      <div id="j-np-artist" style="font-size:.9rem;opacity:.7;margin-top:3px;">Pick a track from Discover or Playlists</div>
+    </div>
+    <div style="display:flex;gap:14px;align-items:center;">
+      <button type="button" id="j-np-prev" style="border:none;border-radius:999px;width:46px;height:46px;background:rgba(255,255,255,.12);color:#fff;font-size:1.1rem;cursor:pointer;">&#9664;&#9664;</button>
+      <button type="button" id="j-np-play" style="border:none;border-radius:999px;width:62px;height:62px;background:#1db954;color:#000;font-size:1.4rem;font-weight:800;cursor:pointer;">&#9654;</button>
+      <button type="button" id="j-np-next" style="border:none;border-radius:999px;width:46px;height:46px;background:rgba(255,255,255,.12);color:#fff;font-size:1.1rem;cursor:pointer;">&#9654;&#9654;</button>
+    </div>
+  `;
+  document.body.appendChild(fs);
+
+  const SK = "jarvis_saved_discover_v1";
+  const PK = "jarvis_custom_playlists_v1";
+  let saved = []; try { saved = JSON.parse(localStorage.getItem(SK) || "[]"); } catch(_) {}
+  let pls = {}; try { pls = JSON.parse(localStorage.getItem(PK) || '{"Favorites":[]}'); } catch(_) { pls = {"Favorites":[]}; }
+  if (!Object.keys(pls).length) pls = {"Favorites":[]};
+
+  let curPl = Object.keys(pls)[0], curIdx = 0, last = [];
+  const audio = new Audio();
+  let curUrl = "";
+
+  const inp = document.getElementById("j-disc-in");
+  const go  = document.getElementById("j-disc-go");
+  const out = document.getElementById("j-disc-out");
+  const sav = document.getElementById("j-disc-saved");
+
+  function saveAll() {
+    localStorage.setItem(SK, JSON.stringify(saved));
+    localStorage.setItem(PK, JSON.stringify(pls));
+  }
+
+  function rowHtml(t, i, isSavedBox) {
+    return `<div style="display:flex;align-items:center;gap:10px;padding:8px;border-radius:12px;background:rgba(18,18,18,.95);border:1px solid rgba(255,255,255,.08);">
+      <img src="${t.art || ''}" alt="" style="width:42px;height:42px;border-radius:6px;object-fit:cover;background:#222;flex-shrink:0;">
+      <div style="flex:1;min-width:0;">
+        <div style="font-size:.86rem;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t.title}</div>
+        <div style="font-size:.74rem;color:#b3b3b3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t.artist}</div>
+      </div>
+      ${t.preview ? `<button type="button" data-play="${t.preview}" class="j-d-play" style="border:none;border-radius:999px;padding:6px 11px;background:#1db954;color:#000;font-weight:700;font-size:.74rem;cursor:pointer;">Play 30s</button>` : ""}
+      ${isSavedBox
+        ? `<button type="button" data-del="${i}" class="j-d-del" style="border:none;border-radius:999px;padding:6px 10px;background:rgba(255,255,255,.14);color:#fff;font-size:.74rem;cursor:pointer;">X</button>`
+        : `<button type="button" data-save="${i}" class="j-d-save" style="border:none;border-radius:999px;padding:6px 11px;background:rgba(255,255,255,.14);color:#fff;font-weight:700;font-size:.74rem;cursor:pointer;">${saved.some(x => x.id === t.id) ? "Saved" : "+ Save"}</button>`}
+    </div>`;
+  }
+
+  function renderSaved() {
+    if (!saved.length) { sav.innerHTML = ""; return; }
+    sav.innerHTML = `<div style="font-size:.72rem;font-weight:800;color:#1db954;text-transform:uppercase;margin:6px 4px;">Saved From Discover (${saved.length})</div>` +
+      `<div style="display:flex;flex-direction:column;gap:6px;">${saved.map((t, i) => rowHtml(t, i, true)).join("")}</div>`;
+  }
+
+  function renderPls() {
+    const tabs = document.getElementById("j-pl-tabs");
+    const list = document.getElementById("j-pl-tracks");
+    tabs.innerHTML = Object.keys(pls).map(name =>
+      `<button type="button" data-pl="${name.replace(/"/g, '&quot;')}" class="j-pl-tab" style="border:1px solid ${name === curPl ? '#1db954' : 'rgba(255,255,255,.14)'};border-radius:999px;padding:5px 11px;background:${name === curPl ? 'rgba(29,185,84,.25)' : 'rgba(255,255,255,.06)'};color:#fff;font-size:.74rem;font-weight:700;cursor:pointer;">${name} (${pls[name].length})</button>`
+    ).join("");
+    const arr = pls[curPl] || [];
+    let html = arr.map((t, i) => `<div style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.05);font-size:.82rem;">
+      <span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><strong>${t.title}</strong> <small style="opacity:.65">- ${t.artist}</small></span>
+      <button type="button" data-mv="${i}:-1" style="border:none;background:none;color:#fff;opacity:.7;cursor:pointer;">&#8593;</button>
+      <button type="button" data-mv="${i}:1" style="border:none;background:none;color:#fff;opacity:.7;cursor:pointer;">&#8595;</button>
+      <button type="button" data-np="${i}" style="border:none;border-radius:999px;padding:4px 9px;background:#1db954;color:#000;font-weight:700;font-size:.72rem;cursor:pointer;">Play</button>
+      <button type="button" data-pldel="${i}" style="border:none;background:none;color:#ff6961;cursor:pointer;">X</button>
+    </div>`).join("");
+    if (saved.length) {
+      html += `<div style="font-size:.7rem;opacity:.55;margin-top:6px;">Tap to add from Saved Discover into "${curPl}":</div><div style="display:flex;gap:5px;flex-wrap:wrap;">` +
+        saved.slice(0, 8).map((t, i) => `<button type="button" data-adddisc="${i}" style="border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:4px 9px;background:rgba(255,255,255,.07);color:#fff;font-size:.7rem;cursor:pointer;">+ ${t.title}</button>`).join("") + `</div>`;
+    }
+    list.innerHTML = html || `<div style="font-size:.78rem;opacity:.6;">No tracks yet - save a song from Discover above!</div>`;
+  }
+
+  function playNp(i) {
+    const a = pls[curPl] || []; if (!a[i]) return;
+    curIdx = i; const t = a[i];
+    document.getElementById("j-np-art").src = t.art || "";
+    document.getElementById("j-np-title").textContent = t.title;
+    document.getElementById("j-np-artist").textContent = t.artist;
+    if (t.preview) { audio.src = t.preview; curUrl = t.preview; audio.play().catch(()=>{}); }
+    document.getElementById("j-np-play").innerHTML = "&#10074;&#10074;";
+    fs.style.display = "flex";
+  }
+
+  root.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.play) {
+      const url = b.dataset.play;
+      if (curUrl === url && !audio.paused) { audio.pause(); b.textContent = "Play 30s"; return; }
+      root.querySelectorAll(".j-d-play").forEach(x => x.textContent = "Play 30s");
+      audio.src = url; curUrl = url; audio.play().catch(()=>{});
+      b.textContent = "Pause";
+      audio.onended = () => { b.textContent = "Play 30s"; };
+    } else if (b.dataset.save !== undefined) {
+      const t = last[Number(b.dataset.save)]; if (!t) return;
+      if (!saved.some(x => x.id === t.id)) { saved.unshift(t); saveAll(); renderSaved(); renderPls(); }
+      b.textContent = "Saved";
+    } else if (b.dataset.del !== undefined) {
+      saved.splice(Number(b.dataset.del), 1); saveAll(); renderSaved(); renderPls();
+    } else if (b.dataset.pl) {
+      curPl = b.dataset.pl; renderPls();
+    } else if (b.dataset.adddisc !== undefined) {
+      const t = saved[Number(b.dataset.adddisc)];
+      if (t && !pls[curPl].some(x => x.id === t.id)) { pls[curPl].push(t); saveAll(); renderPls(); }
+    } else if (b.dataset.pldel !== undefined) {
+      pls[curPl].splice(Number(b.dataset.pldel), 1); saveAll(); renderPls();
+    } else if (b.dataset.mv) {
+      const [i, d] = b.dataset.mv.split(":").map(Number);
+      const a = pls[curPl], j = i + d;
+      if (j >= 0 && j < a.length) { [a[i], a[j]] = [a[j], a[i]]; saveAll(); renderPls(); }
+    } else if (b.dataset.np !== undefined) {
+      playNp(Number(b.dataset.np));
+    }
+  });
+
+  document.getElementById("j-pl-new-btn").onclick = () => {
+    const n = prompt("New playlist name:");
+    if (n && n.trim() && !pls[n.trim()]) { pls[n.trim()] = []; curPl = n.trim(); saveAll(); renderPls(); }
+  };
+  document.getElementById("j-np-open-btn").onclick = () => { fs.style.display = "flex"; };
+  document.getElementById("j-np-close").onclick = () => { fs.style.display = "none"; };
+  document.getElementById("j-np-play").onclick = () => {
+    if (!audio.src) return;
+    if (audio.paused) { audio.play().catch(()=>{}); document.getElementById("j-np-play").innerHTML = "&#10074;&#10074;"; }
+    else { audio.pause(); document.getElementById("j-np-play").innerHTML = "&#9654;"; }
+  };
+  document.getElementById("j-np-prev").onclick = () => { const a = pls[curPl] || []; if (a.length) playNp((curIdx - 1 + a.length) % a.length); };
+  document.getElementById("j-np-next").onclick = () => { const a = pls[curPl] || []; if (a.length) playNp((curIdx + 1) % a.length); };
+
+  async function runSearch() {
+    const q = inp.value.trim();
+    if (q.length < 2) { out.innerHTML = ""; return; }
+    out.innerHTML = `<div style="font-size:.8rem;color:#b3b3b3;padding:6px;">Searching "${q}"...</div>`;
+    try {
+      const r = await fetch(`/api/music-search?q=${encodeURIComponent(q)}`);
+      const d = await r.json();
+      last = d.results || [];
+      out.innerHTML = last.length ? last.map((t, i) => rowHtml(t, i, false)).join("") : `<div style="font-size:.8rem;color:#b3b3b3;padding:6px;">No results found.</div>`;
+    } catch (_) {
+      out.innerHTML = `<div style="font-size:.8rem;color:#ff6961;padding:6px;">Search failed - check connection.</div>`;
+    }
+  }
+
+  let timer;
+  inp.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(runSearch, 400); });
+  inp.addEventListener("keydown", e => { if (e.key === "Enter") { clearTimeout(timer); runSearch(); } });
+  go.addEventListener("click", runSearch);
+
+  renderSaved();
+  renderPls();
+})();"""
+    return Response(content=js, media_type="application/javascript")
