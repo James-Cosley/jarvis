@@ -9711,7 +9711,8 @@ async def jarvis_ios_launcher_page():
       { title: "NovaCorp CTF", href: "/ctf", grad: "linear-gradient(135deg, #065f46, #30d158)" },
       { title: "Console", href: "/console", grad: "linear-gradient(135deg, #1e293b, #0f172a)" },
       { title: "Mini-City", href: "/city", grad: "linear-gradient(135deg, #10b981, #0ea5e9)" },
-      { title: "Flight Deck", href: "/flight", grad: "linear-gradient(135deg, #0ea5e9, #1d4ed8)" }
+      { title: "Flight Deck", href: "/flight", grad: "linear-gradient(135deg, #0ea5e9, #1d4ed8)" },
+      { title: "Markdown Vault", href: "/notes", grad: "linear-gradient(135deg, #34d399, #0f766e)" }
     ];
 
     let orderedGridApps = [];
@@ -53768,6 +53769,9 @@ from routers.city_core import router as city_router
 app.include_router(city_router)
 from routers.flight_core import router as flight_router
 app.include_router(flight_router)
+from routers.notes_core import router as notes_router
+app.include_router(notes_router)
+
 
 
 if __name__ == "__main__":
