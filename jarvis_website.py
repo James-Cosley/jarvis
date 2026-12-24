@@ -9710,7 +9710,8 @@ async def jarvis_ios_launcher_page():
       { title: "Orbit", href: "/orbit", grad: "linear-gradient(135deg, #1d2671, #c33764)" },
       { title: "NovaCorp CTF", href: "/ctf", grad: "linear-gradient(135deg, #065f46, #30d158)" },
       { title: "Console", href: "/console", grad: "linear-gradient(135deg, #1e293b, #0f172a)" },
-      { title: "Mini-City", href: "/city", grad: "linear-gradient(135deg, #10b981, #0ea5e9)" }
+      { title: "Mini-City", href: "/city", grad: "linear-gradient(135deg, #10b981, #0ea5e9)" },
+      { title: "Flight Deck", href: "/flight", grad: "linear-gradient(135deg, #0ea5e9, #1d4ed8)" }
     ];
 
     let orderedGridApps = [];
@@ -53765,6 +53766,9 @@ Rules: Clean, concise, fast to load. Crisp visuals, smooth controls, and a resta
 
 from routers.city_core import router as city_router
 app.include_router(city_router)
+from routers.flight_core import router as flight_router
+app.include_router(flight_router)
+
 
 if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=int(os.environ.get("PORT", 8090)))
