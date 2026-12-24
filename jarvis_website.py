@@ -56436,7 +56436,8 @@ async def jarvis_mega_launcher_js():
 
   const APPS=[
     {id:"mega-os",name:"Mega OS",href:"/mega",icon:"🖥️",bg:"linear-gradient(135deg,#0a84ff,#5e5ce6)"},
-    {id:"orbit-app",name:"Orbit",href:"/orbit",icon:"🪐",bg:"linear-gradient(135deg,#1d2671,#c33764)"}
+    {id:"orbit-app",name:"Orbit",href:"/orbit",icon:"🪐",bg:"linear-gradient(135deg,#1d2671,#c33764)"},
+    {id:"novacorp-ctf",name:"NovaCorp CTF",href:"/ctf",icon:"🛡️",bg:"linear-gradient(135deg,#065f46,#30d158)"}
   ];
 
   function addTiles(){
