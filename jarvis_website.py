@@ -56410,3 +56410,18 @@ async def jarvis_browser_v6_js():
 })();"""
     return Response(content=js, media_type="application/javascript")
 
+
+
+# --- JARVIS Mega OS (Part 1 Core Router) ---
+try:
+    from fastapi.staticfiles import StaticFiles
+    import os
+    os.makedirs("static/mega", exist_ok=True)
+    app.mount("/static", StaticFiles(directory="static"), name="static")
+except Exception:
+    pass
+try:
+    from routers.mega_core import router as mega_core_router
+    app.include_router(mega_core_router)
+except Exception as _mega_err:
+    print("Mega OS router warning:", _mega_err)
