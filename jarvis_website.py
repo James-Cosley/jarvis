@@ -9708,7 +9708,8 @@ async def jarvis_ios_launcher_page():
       { title: "Game Builder", href: "/game-builder", grad: "linear-gradient(135deg, #00e5ff, #0284c7)" },
       { title: "Mega OS", href: "/mega", grad: "linear-gradient(135deg, #0a84ff, #5e5ce6)" },
       { title: "Orbit", href: "/orbit", grad: "linear-gradient(135deg, #1d2671, #c33764)" },
-      { title: "NovaCorp CTF", href: "/ctf", grad: "linear-gradient(135deg, #065f46, #30d158)" }
+      { title: "NovaCorp CTF", href: "/ctf", grad: "linear-gradient(135deg, #065f46, #30d158)" },
+      { title: "Console", href: "/console", grad: "linear-gradient(135deg, #1e293b, #0f172a)" }
     ];
 
     let orderedGridApps = [];
