@@ -54875,6 +54875,32 @@ async def jarvis_v20_js():
       if (dx > 0 && hk.swipeRight) location.href = hk.swipeRight;
     }
   }, { passive: true });
+
+  // ---- Inject Chrome squircle into / and /appstore ----
+  if (location.pathname === "/" || location.pathname === "/appstore") {
+    function addChromeTile() {
+      if (document.getElementById("j-chrome-tile")) return;
+      const tile = document.createElement("a");
+      tile.id = "j-chrome-tile";
+      tile.href = "/browser";
+      tile.style.cssText = "position:fixed;bottom:68px;right:16px;z-index:2147483638;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:18px;background:rgba(24,26,34,.92);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);color:#fff;text-decoration:none;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',sans-serif;box-shadow:0 12px 28px rgba(0,0,0,.45);";
+      tile.innerHTML = `<span style="width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-weight:900;font-size:1.1rem;background:conic-gradient(#ea4335 0 120deg,#fbbc05 120deg 240deg,#34a853 240deg 360deg);color:#fff;box-shadow:inset 0 0 0 5px #4285f4,inset 0 0 0 7px #fff;flex-shrink:0;"></span><span style="display:flex;flex-direction:column;line-height:1.15;"><strong style="font-size:.82rem;">Chrome</strong><small style="font-size:.66rem;opacity:.68;">cahsnews.com</small></span>`;
+
+      // Also drop a true squircle right inside the app grid if we detect one
+      const grid = document.querySelector(".app-grid, .apps-grid, .grid, #apps, #app-grid");
+      if (grid) {
+        const card = tile.cloneNode(true);
+        card.id = "j-chrome-grid-card";
+        card.style.cssText = "display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px 8px;border-radius:18px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);color:#fff;text-decoration:none;text-align:center;";
+        grid.prepend(card);
+        return;
+      }
+      document.body.appendChild(tile);
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", addChromeTile);
+    else addChromeTile();
+  }
+
 })();"""
     return Response(content=js, media_type="application/javascript")
 
@@ -55352,8 +55378,9 @@ async def jarvis_browser_app():
   <button class="bm" onclick="localStorage.removeItem(HK);renderHist()">Clear History</button>
 </div>
 <script>
-const BK="jarvis_chrome_bm_v1", HK="jarvis_chrome_hist_v1";
+const BK="jarvis_chrome_bm_v2", HK="jarvis_chrome_hist_v1";
 const DEFS=[
+  {name:"CAHS News",url:"https://cahsnews.com",c:"#ea4335"},
   {name:"Wikipedia",url:"https://en.wikipedia.org/wiki/Main_Page",c:"#1a73e8"},
   {name:"Maps",url:"https://www.openstreetmap.org/export/embed.html?bbox=-116.95,32.99,-116.78,33.09&layer=mapnik",c:"#34a853"},
   {name:"Music",url:"/music",c:"#1db954"},
@@ -55364,7 +55391,7 @@ const DEFS=[
   {name:"System",url:"/system",c:"#64d2ff"}
 ];
 let bms=[];try{bms=JSON.parse(localStorage.getItem(BK)||"null")||DEFS.slice(0,5);}catch(_){bms=DEFS.slice(0,5);}
-let tabs=[{id:1,title:"New Tab",url:""}], act=1;
+let tabs=[{id:1,title:"CAHS News",url:"https://cahsnews.com"}], act=1;
 
 function cur(){return tabs.find(t=>t.id===act)||tabs[0];}
 function norm(v){
