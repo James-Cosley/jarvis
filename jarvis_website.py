@@ -55326,6 +55326,12 @@ async def jarvis_browser_app():
   .tabs{display:flex;align-items:flex-end;gap:4px;padding:6px 8px 0;background:#17171a;overflow-x:auto;min-height:38px}
   .tab{display:flex;align-items:center;gap:8px;max-width:200px;min-width:110px;padding:7px 10px;border-radius:10px 10px 0 0;background:#242529;color:#9aa0a6;font-size:.76rem;font-weight:600;cursor:pointer;white-space:nowrap}
   .tab.act{background:#323639;color:#fff}
+  .tab.pin{min-width:44px;max-width:56px;padding:7px 8px;justify-content:center}
+  .tab.pin span{text-align:center}
+  .tab.pin button{display:none}
+  .tab.inc{background:#2d2638;color:#d6b8ff}
+  .tab.inc.act{background:#433658;color:#fff}
+
   .tab span{flex:1;overflow:hidden;text-overflow:ellipsis}
   .tab button{border:none;background:none;color:inherit;font-size:.76rem;cursor:pointer;opacity:.7}
   .tab button:hover{opacity:1}
@@ -55358,12 +55364,17 @@ async def jarvis_browser_app():
 </style></head><body>
 <div class="tabs" id="tabs"></div>
 <div class="bar">
+  <button class="ibtn" title="Back" onclick="goBack()">←</button>
+  <button class="ibtn" title="Forward" onclick="goFwd()">→</button>
+  <button class="ibtn" title="Reopen Closed Tab" onclick="reopenTab()">↺</button>
   <button class="ibtn" title="Home" onclick="nav('')">⌂</button>
   <button class="ibtn" title="Reload" onclick="reloadTab()">↻</button>
   <div class="omni">
     <input id="omni" type="text" placeholder="Search or enter URL (e.g. wikipedia.org or /music)" autocomplete="off">
     <button class="ibtn" id="star" title="Bookmark" onclick="toggleBm()" style="width:24px;height:24px">☆</button>
   </div>
+  <button class="bm" id="rdBtn" title="Reader Mode (clean article view)" onclick="toggleReader()" style="font-weight:700;">Reader</button>
+  <button class="bm" id="incBtn" title="New Incognito Tab" onclick="addTab(true)" style="font-weight:700;">Incognito</button>
   <button class="bm" id="pxBtn" title="Toggle Proxy Mode (lets more sites load)" onclick="toggleProxy()" style="margin-right:2px;font-weight:700;">Proxy: ON</button>
   <button class="ibtn" title="Open Externally" onclick="popOut()">↗</button>
   <button class="ibtn" id="fsBtn" title="Full Screen (Shift+F)" onclick="toggleFs()">⛶</button>
@@ -55406,6 +55417,29 @@ let useProxy=localStorage.getItem("jarvis_chrome_proxy")!=="0";
 function toggleProxy(){useProxy=!useProxy;localStorage.setItem("jarvis_chrome_proxy",useProxy?"1":"0");document.getElementById("pxBtn").textContent="Proxy: "+(useProxy?"ON":"OFF");renderView();}
 let tabs=[{id:1,title:"CAHS News",url:"https://cahsnews.com"}], act=1;
 
+
+const SK_TABS="jarvis_chrome_session_v1";
+let closedStack=[];
+function saveSession(){
+  const clean=tabs.filter(t=>!t.incognito).map(t=>({id:t.id,title:t.title,url:t.url,pin:!!t.pin,reader:!!t.reader}));
+  localStorage.setItem(SK_TABS,JSON.stringify({tabs:clean,act}));
+}
+function loadSession(){
+  try{
+    const s=JSON.parse(localStorage.getItem(SK_TABS)||"null");
+    if(s&&Array.isArray(s.tabs)&&s.tabs.length){
+      tabs=s.tabs.map(t=>({...t,hist:[t.url],hidx:0}));
+      act=tabs.some(t=>t.id===s.act)?s.act:tabs[0].id;
+    }
+  }catch(_){}
+}
+function ensureHist(t){if(!Array.isArray(t.hist)){t.hist=[t.url||""];t.hidx=0;}}
+function goBack(){const t=cur();ensureHist(t);if(t.hidx>0){t.hidx--;t.url=t.hist[t.hidx];t.title=t.url?t.url.replace(/^https?:\/\//,"").split("/")[0]||t.url:"New Tab";renderView();}}
+function goFwd(){const t=cur();ensureHist(t);if(t.hidx<t.hist.length-1){t.hidx++;t.url=t.hist[t.hidx];t.title=t.url?t.url.replace(/^https?:\/\//,"").split("/")[0]||t.url:"New Tab";renderView();}}
+function reopenTab(){if(!closedStack.length)return;const t=closedStack.pop();tabs.push(t);act=t.id;renderView();}
+function togglePin(id){const t=tabs.find(x=>x.id===id);if(!t)return;t.pin=!t.pin;tabs.sort((a,b)=>(b.pin?1:0)-(a.pin?1:0));renderView();}
+function toggleReader(){const t=cur();t.reader=!t.reader;renderView();}
+
 function cur(){return tabs.find(t=>t.id===act)||tabs[0];}
 function norm(v){
   v=(v||"").trim(); if(!v)return "";
@@ -55417,7 +55451,7 @@ function norm(v){
 }
 function renderTabs(){
   const el=document.getElementById("tabs");
-  el.innerHTML=tabs.map(t=>`<div class="tab ${t.id===act?'act':''}" onclick="switchTab(${t.id})"><span>${t.title}</span><button onclick="event.stopPropagation();closeTab(${t.id})">✕</button></div>`).join("")+`<button class="newtab" onclick="addTab()">+</button>`;
+  el.innerHTML=tabs.map(t=>`<div class="tab ${t.id===act?'act':''} ${t.pin?'pin':''} ${t.incognito?'inc':''}" ondblclick="togglePin(${t.id})" onclick="switchTab(${t.id})" title="${t.title} (double-click to pin)"><span>${t.pin?(t.title[0]||'•'):(t.incognito?'🕶 ':'')+t.title}</span><button onclick="event.stopPropagation();closeTab(${t.id})">✕</button></div>`).join("")+`<button class="newtab" onclick="addTab()">+</button>`;
 }
 function renderBm(){
   document.getElementById("bmbar").innerHTML=bms.map(b=>`<button class="bm" onclick="nav('${b.url}')">${b.name}</button>`).join("");
@@ -55426,16 +55460,18 @@ function renderBm(){
 function renderView(){
   const t=cur(); omni.value=t.url;
   if(!t.url){ntp.style.display="flex";frm.src="about:blank";}
-  else{ntp.style.display="none";const isExt=/^https?:\/\//i.test(t.url);frm.src=(useProxy&&isExt)?"/api/browser-proxy?url="+encodeURIComponent(t.url):t.url;}
+  else{ntp.style.display="none";const isExt=/^https?:\/\//i.test(t.url);if(t.reader&&isExt)frm.src="/api/browser-reader?url="+encodeURIComponent(t.url);else frm.src=(useProxy&&isExt)?"/api/browser-proxy?url="+encodeURIComponent(t.url):t.url;}
+  const rb=document.getElementById("rdBtn");if(rb)rb.style.background=t.reader?"#8ab4f8":"rgba(255,255,255,.06)";if(rb)rb.style.color=t.reader?"#000":"#e8eaed";
+  saveSession();
   renderTabs();renderBm();
 }
-function addTab(){const id=Date.now();tabs.push({id,title:"New Tab",url:""});act=id;renderView();}
+function addTab(incognito=false){const id=Date.now();tabs.push({id,title:incognito?"Incognito":"New Tab",url:"",incognito,hist:[""],hidx:0});act=id;renderView();}
 function switchTab(id){act=id;renderView();}
-function closeTab(id){if(tabs.length===1){tabs[0]={id,title:"New Tab",url:""};}else{tabs=tabs.filter(t=>t.id!==id);if(act===id)act=tabs[0].id;}renderView();}
+function closeTab(id){const rem=tabs.find(t=>t.id===id);if(rem&&!rem.incognito&&rem.url)closedStack.push(rem);if(tabs.length===1){tabs[0]={id,title:"New Tab",url:"",hist:[""],hidx:0};}else{tabs=tabs.filter(t=>t.id!==id);if(act===id)act=tabs[0].id;}renderView();}
 function nav(raw){
-  const u=norm(raw), t=cur(); t.url=u;
+  const u=norm(raw), t=cur(); ensureHist(t); t.url=u; t.reader=false; if(t.hist[t.hidx]!==u){t.hist=t.hist.slice(0,t.hidx+1);t.hist.push(u);t.hidx=t.hist.length-1;}
   t.title=u?u.replace(/^https?:\/\//,"").split("/")[0]||u:"New Tab";
-  if(u){let h=[];try{h=JSON.parse(localStorage.getItem(HK)||"[]");}catch(_){}h.unshift({url:u,time:new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})});localStorage.setItem(HK,JSON.stringify(h.slice(0,40)));}
+  if(u&&!t.incognito){let h=[];try{h=JSON.parse(localStorage.getItem(HK)||"[]");}catch(_){}h.unshift({url:u,time:new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})});localStorage.setItem(HK,JSON.stringify(h.slice(0,40)));}
   renderView();
 }
 function reloadTab(){const u=cur().url;if(u){frm.src="about:blank";setTimeout(()=>renderView(),40);}}
@@ -55481,6 +55517,7 @@ window.addEventListener("keydown",e=>{
 });
 
 omni.addEventListener("keydown",e=>{if(e.key==="Enter")nav(omni.value);});
+loadSession();
 renderView();
 </script></body></html>""")
 
@@ -55590,4 +55627,73 @@ async def jarvis_browser_search(q: str = ""):
   {cards}
 </div></body></html>"""
     return HTMLResponse(content=page)
+
+
+
+@app.get("/api/browser-reader")
+async def jarvis_browser_reader(url: str = ""):
+    import re, html, urllib.request, urllib.parse, ipaddress, socket
+    from fastapi.responses import HTMLResponse
+    raw = (url or "").strip()
+    if not raw.startswith(("http://", "https://")):
+        return HTMLResponse("<h3>Invalid URL</h3>", status_code=400)
+    parsed = urllib.parse.urlparse(raw)
+    host = parsed.hostname or ""
+    if not host or host in ("localhost", "127.0.0.1", "0.0.0.0"):
+        return HTMLResponse("<h3>Blocked address</h3>", status_code=403)
+    try:
+        ip = ipaddress.ip_address(socket.gethostbyname(host))
+        if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved:
+            return HTMLResponse("<h3>Blocked private address</h3>", status_code=403)
+    except Exception:
+        return HTMLResponse("<h3>Could not resolve host</h3>", status_code=400)
+    try:
+        req = urllib.request.Request(raw, headers={"User-Agent": "Mozilla/5.0 (compatible; JARVISReader/1.0)"})
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            doc = resp.read().decode("utf-8", errors="replace")
+        tm = re.search(r'<title[^>]*>(.*?)</title>', doc, re.S | re.I)
+        title = html.unescape(re.sub(r'<[^>]+>', '', tm.group(1))).strip() if tm else host
+        # Strip scripts, styles, nav, footer, header, aside, forms
+        clean = re.sub(r'<(script|style|noscript|svg|nav|footer|aside|form|iframe)[^>]*>.*?</\1>', ' ', doc, flags=re.S | re.I)
+        # Prefer <article> or <main> if available
+        am = re.search(r'<(article|main)[^>]*>(.*?)</\1>', clean, re.S | re.I)
+        body = am.group(2) if am else clean
+        # Keep basic text blocks
+        blocks = re.findall(r'<(h1|h2|h3|p|li|blockquote)[^>]*>(.*?)</\1>', body, re.S | re.I)
+        out = []
+        for tag, inner in blocks:
+            txt = html.unescape(re.sub(r'<[^>]+>', ' ', inner))
+            txt = re.sub(r'\s+', ' ', txt).strip()
+            if len(txt) < 25 and tag.lower() == 'p':
+                continue
+            if txt:
+                out.append(f"<{tag.lower()}>{html.escape(txt)}</{tag.lower()}>")
+        content = "\n".join(out[:120]) or "<p>No readable article text found on this page.</p>"
+        page = f"""<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  body{{margin:0;padding:28px 18px 90px;background:#14151a;color:#e8eaed;font-family:Georgia,'Times New Roman',serif;line-height:1.72;font-size:18px;transition:.2s}}
+  body.light{{background:#f9f7f2;color:#1f2328}}
+  body.sepia{{background:#f4ecd8;color:#433422}}
+  .wrap{{max-width:680px;margin:0 auto}}
+  .ctrl{{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;font-family:-apple-system,sans-serif;font-size:13px}}
+  .ctrl button,.ctrl a{{border:1px solid rgba(128,128,128,.35);background:rgba(128,128,128,.12);color:inherit;border-radius:999px;padding:6px 12px;cursor:pointer;text-decoration:none;font-weight:700}}
+  h1,h2,h3{{font-family:-apple-system,sans-serif;line-height:1.25;margin:1.2em 0 .4em}}
+  p,li,blockquote{{margin:.8em 0}}
+  blockquote{{border-left:3px solid #8ab4f8;padding-left:14px;opacity:.85}}
+</style></head><body><div class="wrap">
+  <div class="ctrl">
+    <button onclick="document.body.className=''">Dark</button>
+    <button onclick="document.body.className='sepia'">Sepia</button>
+    <button onclick="document.body.className='light'">Light</button>
+    <button onclick="document.body.style.fontSize=(parseInt(getComputedStyle(document.body).fontSize)+2)+'px'">A+</button>
+    <button onclick="document.body.style.fontSize=Math.max(13,parseInt(getComputedStyle(document.body).fontSize)-2)+'px'">A-</button>
+    <a href="/api/browser-proxy?url={urllib.parse.quote(raw, safe='')}">Normal View</a>
+  </div>
+  <h1>{html.escape(title)}</h1>
+  <div style="font-family:-apple-system,sans-serif;font-size:12px;opacity:.6;margin-bottom:18px;">{html.escape(raw)}</div>
+  {content}
+</div></body></html>"""
+        return HTMLResponse(content=page)
+    except Exception as e:
+        return HTMLResponse(f"<h3>Reader mode failed</h3><p>{html.escape(str(e))}</p>", status_code=502)
 
