@@ -55360,6 +55360,11 @@ async def jarvis_browser_app():
   body.fs .view{position:fixed;inset:0;width:100vw;height:100vh;z-index:2147483640}
   #fsExit{position:fixed;top:12px;right:12px;z-index:2147483647;display:none;border:1px solid rgba(255,255,255,.22);background:rgba(16,18,24,.78);color:#fff;border-radius:999px;padding:7px 14px;font-size:.78rem;font-weight:700;cursor:pointer;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 8px 24px rgba(0,0,0,.45)}
   body.fs #fsExit{display:inline-flex;align-items:center;gap:6px}
+  body.dark-site iframe{filter:invert(.92) hue-rotate(180deg)}
+  #findBar{position:fixed;top:92px;right:16px;z-index:2147483645;display:none;align-items:center;gap:6px;padding:7px 10px;border-radius:14px;background:rgba(32,33,36,.96);border:1px solid rgba(255,255,255,.18);box-shadow:0 12px 30px rgba(0,0,0,.5)}
+  #findBar input{background:#17171a;border:1px solid rgba(255,255,255,.14);color:#fff;border-radius:8px;padding:5px 8px;font-size:.78rem;width:160px;outline:none}
+  #zoomPill{font-size:.7rem;font-weight:700;padding:3px 7px;border-radius:999px;background:rgba(255,255,255,.08);color:#e8eaed;cursor:pointer;border:none;white-space:nowrap}
+
 
 </style></head><body>
 <div class="tabs" id="tabs"></div>
@@ -55377,6 +55382,12 @@ async def jarvis_browser_app():
   <button class="bm" id="incBtn" title="New Incognito Tab" onclick="addTab(true)" style="font-weight:700;">Incognito</button>
   <button class="bm" id="pxBtn" title="Toggle Proxy Mode (lets more sites load)" onclick="toggleProxy()" style="margin-right:2px;font-weight:700;">Proxy: ON</button>
   <button class="ibtn" title="Open Externally" onclick="popOut()">↗</button>
+  <button class="ibtn" title="Zoom Out" onclick="setZoom(-10)">−</button>
+  <button id="zoomPill" title="Reset Zoom" onclick="setZoom(0)">100%</button>
+  <button class="ibtn" title="Zoom In" onclick="setZoom(10)">+</button>
+  <button class="ibtn" id="dkBtn" title="Force Dark Mode on Site" onclick="toggleSiteDark()">☾</button>
+  <button class="ibtn" title="Find in Page" onclick="toggleFind()">⌕</button>
+  <button class="bm" title="Save to Knowledge Vault" onclick="saveToVault()" style="font-weight:700;">+ Vault</button>
   <button class="ibtn" id="fsBtn" title="Full Screen (Shift+F)" onclick="toggleFs()">⛶</button>
   <button class="ibtn" title="History" onclick="hist.style.display=hist.style.display==='flex'?'none':'flex';renderHist()">☰</button>
 </div>
@@ -55391,6 +55402,7 @@ async def jarvis_browser_app():
   </div>
 </div>
 <button type="button" id="fsExit" onclick="toggleFs()">✕ Exit Full Screen</button>
+<div id="findBar"><input id="findIn" placeholder="Find in page..." onkeydown="if(event.key==='Enter')runFind()"><button class="bm" onclick="runFind()">Next</button><button class="ibtn" style="width:24px;height:24px" onclick="findBar.style.display='none'">✕</button></div>
 <div class="hist" id="hist">
   <div style="display:flex;justify-content:space-between;align-items:center;"><strong>History</strong><button class="ibtn" onclick="hist.style.display='none'">✕</button></div>
   <div id="hlist" style="display:flex;flex-direction:column;gap:6px;font-size:.8rem"></div>
@@ -55414,7 +55426,69 @@ const DEFS=[
 ];
 let bms=[];try{bms=JSON.parse(localStorage.getItem(BK)||"null")||DEFS.slice(0,5);}catch(_){bms=DEFS.slice(0,5);}
 let useProxy=localStorage.getItem("jarvis_chrome_proxy")!=="0";
-function toggleProxy(){useProxy=!useProxy;localStorage.setItem("jarvis_chrome_proxy",useProxy?"1":"0");document.getElementById("pxBtn").textContent="Proxy: "+(useProxy?"ON":"OFF");renderView();}
+function toggleProxy(){useProxy=!useProxy;localStorage.setItem("jarvis_chrome_proxy",useProxy?"1":"0");document.getElementById("pxBtn").textContent="Proxy: "+(useProxy?"ON":"OFF");
+let siteZoom=100;
+function applyZoom(){
+  const scale=siteZoom/100;
+  frm.style.width=(100/scale)+"%";
+  frm.style.height=(100/scale)+"%";
+  frm.style.transform=`scale(${scale})`;
+  frm.style.transformOrigin="0 0";
+  const zp=document.getElementById("zoomPill");
+  if(zp)zp.textContent=siteZoom+"%";
+}
+function setZoom(delta){
+  siteZoom=delta===0?100:Math.max(50,Math.min(200,siteZoom+delta));
+  applyZoom();
+}
+function toggleSiteDark(){
+  const on=document.body.classList.toggle("dark-site");
+  localStorage.setItem("jarvis_chrome_dark",on?"1":"0");
+  const b=document.getElementById("dkBtn");
+  if(b)b.style.color=on?"#8ab4f8":"#e8eaed";
+}
+if(localStorage.getItem("jarvis_chrome_dark")==="1"){
+  document.body.classList.add("dark-site");
+}
+function toggleFind(){
+  const el=document.getElementById("findBar");
+  const show=el.style.display!=="flex";
+  el.style.display=show?"flex":"none";
+  if(show)setTimeout(()=>document.getElementById("findIn").focus(),20);
+}
+function runFind(){
+  const q=(document.getElementById("findIn").value||"").trim();
+  if(!q)return;
+  try{
+    if(frm.contentWindow&&frm.contentWindow.find){
+      frm.contentWindow.find(q,false,false,true);
+    }
+  }catch(_){}
+}
+function saveToVault(){
+  const t=cur();
+  if(!t||!t.url){alert("Open a page first to save it to Vault.");return;}
+  const K="jarvis_v19_vault";
+  let notes=[];try{notes=JSON.parse(localStorage.getItem(K)||"[]");}catch(_){}
+  notes.unshift({
+    id:Date.now(),
+    title:"Web: "+(t.title||"Saved Page"),
+    body:`Saved from JARVIS Chrome (#web #bookmark)\nURL: ${t.url}\nSaved: ${new Date().toLocaleString()}`
+  });
+  localStorage.setItem(K,JSON.stringify(notes));
+  const btn=document.querySelector('[title="Save to Knowledge Vault"]');
+  if(btn){const old=btn.textContent;btn.textContent="Saved!";setTimeout(()=>btn.textContent=old,1200);}
+}
+window.addEventListener("keydown",e=>{
+  const mod=e.metaKey||e.ctrlKey;
+  if(mod&&e.key.toLowerCase()==="f"){e.preventDefault();toggleFind();}
+  else if(mod&&e.key.toLowerCase()==="t"){e.preventDefault();addTab();}
+  else if(mod&&e.key.toLowerCase()==="w"){e.preventDefault();closeTab(act);}
+  else if(e.shiftKey&&e.key.toLowerCase()==="r"&&!(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))){e.preventDefault();toggleReader();}
+});
+
+applyZoom();
+renderView();}
 let tabs=[{id:1,title:"CAHS News",url:"https://cahsnews.com"}], act=1;
 
 
