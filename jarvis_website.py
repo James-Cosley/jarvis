@@ -13762,6 +13762,8 @@ async def jarvis_web_console():
   {const v18=document.createElement("script");v18.src="/jarvis-v18.js";v18.defer=true;document.head.appendChild(v18);}
   
   {const v19=document.createElement("script");v19.src="/jarvis-v19.js";v19.defer=true;document.head.appendChild(v19);}
+  
+  {const v20=document.createElement("script");v20.src="/jarvis-v20.js";v20.defer=true;document.head.appendChild(v20);}
   if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(()=>{});}
   if(!document.querySelector('link[rel="apple-touch-icon"]')){const l=document.createElement("link");l.rel="apple-touch-icon";l.href="/icon.svg";document.head.appendChild(l);}
   const qa=document.createElement("button");qa.textContent="+";qa.title="Quick Add";
@@ -55120,6 +55122,320 @@ window.importAll=(f)=>{
 window.clearSw=async()=>{
   if("caches" in window){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)));}
   document.getElementById("msg").textContent="Offline cache cleared!";
+};
+</script></body></html>""")
+
+
+
+@app.get("/jarvis-v20.js")
+async def jarvis_v20_js():
+    from fastapi.responses import Response
+    js = r"""(function(){
+  if (window.__jarvisV20Loaded) return;
+  window.__jarvisV20Loaded = true;
+
+  const FONT = "-apple-system,BlinkMacSystemFont,'SF Pro Display',sans-serif";
+  const HK_KEY = "jarvis_v20_hotkeys";
+  const WS_KEY = "jarvis_v20_workspace";
+  const SK = "jarvis_saved_discover_v1";
+  const PK = "jarvis_custom_playlists_v1";
+
+  const DEFAULT_HK = {
+    terminal: "Shift+T",
+    split: "Shift+W",
+    alerts: "Shift+N",
+    lock: "Shift+L",
+    swipeLeft: "/music",
+    swipeRight: "/focus"
+  };
+  function getHk() {
+    try { return { ...DEFAULT_HK, ...JSON.parse(localStorage.getItem(HK_KEY) || "{}") }; }
+    catch (_) { return { ...DEFAULT_HK }; }
+  }
+  function comboMatch(e, combo) {
+    if (!combo) return false;
+    const parts = combo.toLowerCase().split("+");
+    const key = parts[parts.length - 1];
+    return e.key.toLowerCase() === key &&
+      e.shiftKey === parts.includes("shift") &&
+      (e.ctrlKey === parts.includes("ctrl") || e.metaKey === parts.includes("cmd"));
+  }
+
+  // ---- Workspaces Config ----
+  const WORKSPACES = {
+    work:    { label: "Work",    theme: "cobalt",   wp: "aurora",    apps: ["/focus", "/vault", "/system", "/tools"] },
+    chill:   { label: "Chill",   theme: "amethyst", wp: "starfield", apps: ["/music", "/beats", "/dj", "/sketch"] },
+    fitness: { label: "Fitness", theme: "emerald",  wp: "bars",      apps: ["/fitness", "/music", "/focus", "/dashboard"] },
+    arcade:  { label: "Arcade",  theme: "sunset",   wp: "bars",      apps: ["/games", "/cards", "/appstore", "/sketch"] }
+  };
+  function applyWorkspace(name) {
+    const ws = WORKSPACES[name]; if (!ws) return;
+    localStorage.setItem(WS_KEY, name);
+    if (window.jarvisSetTheme) window.jarvisSetTheme(ws.theme);
+    else localStorage.setItem("jarvis_v18_theme", ws.theme);
+    if (window.jarvisSetWallpaper) window.jarvisSetWallpaper(ws.wp);
+    else localStorage.setItem("jarvis_v18_wallpaper", ws.wp);
+    renderWsBar();
+  }
+
+  // ---- 1. Interactive Terminal / Dev Console (Shift+T) ----
+  const term = document.createElement("div");
+  term.id = "j-term-overlay";
+  term.style.cssText = `position:fixed;inset:0;z-index:2147483646;display:none;align-items:flex-end;justify-content:center;padding:12px;background:rgba(0,0,0,.55);backdrop-filter:blur(12px);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;`;
+  term.innerHTML = `
+    <div style="width:100%;max-width:760px;height:min(58vh,420px);background:rgba(10,14,18,.96);border:1px solid rgba(48,209,88,.35);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:8px;color:#d6ffe0;box-shadow:0 24px 70px rgba(0,0,0,.7);">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:.76rem;opacity:.8;">
+        <span>JARVIS TERMINAL v20 • type 'help'</span>
+        <button type="button" id="j-term-close" style="border:none;border-radius:999px;padding:3px 10px;background:rgba(255,255,255,.12);color:#fff;cursor:pointer;font-size:.72rem;">X</button>
+      </div>
+      <div id="j-term-out" style="flex:1;overflow-y:auto;font-size:.82rem;line-height:1.5;white-space:pre-wrap;"></div>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <span style="color:#30d158;font-weight:800;">$</span>
+        <input id="j-term-in" type="text" autocomplete="off" placeholder="ls | open music | weather | ping | theme emerald | backup | clear"
+          style="flex:1;background:transparent;border:none;color:#fff;font-family:inherit;font-size:.84rem;outline:none;">
+      </div>
+    </div>`;
+  term.onclick = (e) => { if (e.target === term) term.style.display = "none"; };
+  document.body.appendChild(term);
+
+  const termOut = term.querySelector("#j-term-out");
+  const termIn = term.querySelector("#j-term-in");
+  function printTerm(txt) {
+    termOut.textContent += (termOut.textContent ? "\n" : "") + txt;
+    termOut.scrollTop = termOut.scrollHeight;
+  }
+  function toggleTerm() {
+    const show = term.style.display !== "flex";
+    term.style.display = show ? "flex" : "none";
+    if (show) {
+      if (!termOut.textContent) printTerm("Welcome to JARVIS Terminal. Type 'help' for commands.");
+      setTimeout(() => termIn.focus(), 20);
+    }
+  }
+  term.querySelector("#j-term-close").onclick = () => { term.style.display = "none"; };
+
+  const ROUTES = ["/","/music","/games","/fitness","/appstore","/focus","/vault","/system","/hotkeys","/sketch","/cards","/tools","/beats","/dj","/dashboard","/settings"];
+  termIn.addEventListener("keydown", async (e) => {
+    if (e.key !== "Enter") return;
+    const raw = termIn.value.trim(); termIn.value = "";
+    if (!raw) return;
+    printTerm(`$ ${raw}`);
+    const [cmd, ...rest] = raw.toLowerCase().split(/\s+/);
+    const arg = rest.join(" ");
+    if (cmd === "help") {
+      printTerm("Commands: ls | open <app> | weather | ping | theme <emerald|cobalt|amethyst|sunset|rose> | wallpaper <aurora|starfield|bars|off> | workspace <work|chill|fitness|arcade> | clear-cache | backup | clear");
+    } else if (cmd === "ls") {
+      printTerm(ROUTES.join("  "));
+    } else if (cmd === "open") {
+      const target = ROUTES.find(r => r === "/" + arg || r.includes(arg));
+      if (target) { printTerm(`Opening ${target}...`); location.href = target; }
+      else printTerm(`Route not found: ${arg}`);
+    } else if (cmd === "weather") {
+      printTerm("Fetching Ramona, CA weather...");
+      try {
+        const d = await (await fetch("https://api.open-meteo.com/v1/forecast?latitude=33.0417&longitude=-116.8681&current_weather=true&temperature_unit=fahrenheit")).json();
+        printTerm(d.current_weather ? `Ramona, CA: ${Math.round(d.current_weather.temperature)}°F, wind ${d.current_weather.windspeed} mph` : "Unavailable.");
+      } catch (_) { printTerm("Network error."); }
+    } else if (cmd === "ping") {
+      const t0 = performance.now();
+      try { await fetch("/sw.js", { cache: "no-store" }); printTerm(`pong in ${Math.round(performance.now() - t0)} ms`); }
+      catch (_) { printTerm("offline or unreachable"); }
+    } else if (cmd === "theme") {
+      if (window.jarvisSetTheme) window.jarvisSetTheme(arg);
+      else localStorage.setItem("jarvis_v18_theme", arg);
+      printTerm(`Theme set to ${arg}`);
+    } else if (cmd === "wallpaper") {
+      if (window.jarvisSetWallpaper) window.jarvisSetWallpaper(arg);
+      else localStorage.setItem("jarvis_v18_wallpaper", arg);
+      printTerm(`Wallpaper set to ${arg}`);
+    } else if (cmd === "workspace") {
+      if (WORKSPACES[arg]) { applyWorkspace(arg); printTerm(`Switched to workspace: ${arg}`); }
+      else printTerm("Workspaces: work, chill, fitness, arcade");
+    } else if (cmd === "clear-cache") {
+      if ("caches" in window) { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); }
+      printTerm("Offline cache cleared.");
+    } else if (cmd === "backup") {
+      const data = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); data[k] = localStorage.getItem(k); }
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+      a.download = `jarvis-backup-${new Date().toISOString().slice(0,10)}.json`; a.click();
+      printTerm("Backup JSON downloaded.");
+    } else if (cmd === "clear") {
+      termOut.textContent = "";
+    } else {
+      printTerm(`Unknown command: ${cmd} (type 'help')`);
+    }
+  });
+
+  // ---- 2. Global Mini-Player Bar + Audio Visualizer + Workspace Bar ----
+  function getTracks() {
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem(SK) || "[]"); } catch (_) {}
+    if (!list.length) {
+      try {
+        const pls = JSON.parse(localStorage.getItem(PK) || "{}");
+        Object.values(pls).forEach(arr => { if (Array.isArray(arr)) list = list.concat(arr); });
+      } catch (_) {}
+    }
+    return list;
+  }
+
+  const mini = document.createElement("div");
+  mini.id = "j-mini-player";
+  mini.style.cssText = `position:fixed;bottom:10px;left:50%;transform:translateX(-50%);z-index:2147483639;width:min(96vw,740px);background:rgba(14,16,24,.88);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:6px 12px;display:flex;align-items:center;gap:10px;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);color:#fff;font-family:${FONT};box-shadow:0 12px 32px rgba(0,0,0,.5);`;
+  mini.innerHTML = `
+    <button type="button" id="j-mp-prev" style="border:none;background:none;color:#fff;opacity:.75;cursor:pointer;font-size:.8rem;">&#9664;&#9664;</button>
+    <button type="button" id="j-mp-play" style="border:none;border-radius:999px;width:28px;height:28px;background:var(--j-accent,#1db954);color:#000;font-weight:800;font-size:.78rem;cursor:pointer;flex-shrink:0;">&#9654;</button>
+    <button type="button" id="j-mp-next" style="border:none;background:none;color:#fff;opacity:.75;cursor:pointer;font-size:.8rem;">&#9654;&#9654;</button>
+    <div style="flex:1;min-width:0;">
+      <div id="j-mp-title" style="font-size:.76rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Mini Player</div>
+    </div>
+    <canvas id="j-mp-viz" width="60" height="20" style="flex-shrink:0;opacity:.9;"></canvas>
+    <div id="j-ws-pills" style="display:flex;gap:4px;flex-shrink:0;"></div>
+    <button type="button" id="j-mp-term" title="Terminal (Shift+T)" style="border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);color:#30d158;border-radius:999px;padding:3px 8px;font-size:.68rem;font-weight:800;cursor:pointer;">&gt;_</button>
+  `;
+  document.body.appendChild(mini);
+
+  const mpAudio = new Audio();
+  let mpIdx = 0, mpPlaying = false;
+  function loadTrack(i) {
+    const tr = getTracks();
+    if (!tr.length) {
+      mini.querySelector("#j-mp-title").textContent = "Save a song on /music";
+      return false;
+    }
+    mpIdx = (i + tr.length) % tr.length;
+    const t = tr[mpIdx];
+    mini.querySelector("#j-mp-title").textContent = `${t.title} — ${t.artist}`;
+    if (t.preview) mpAudio.src = t.preview;
+    return !!t.preview;
+  }
+  loadTrack(0);
+
+  mini.querySelector("#j-mp-play").onclick = () => {
+    if (!mpAudio.src && !loadTrack(mpIdx)) { location.href = "/music"; return; }
+    if (mpAudio.paused) { mpAudio.play().catch(() => {}); mpPlaying = true; mini.querySelector("#j-mp-play").innerHTML = "&#10074;&#10074;"; }
+    else { mpAudio.pause(); mpPlaying = false; mini.querySelector("#j-mp-play").innerHTML = "&#9654;"; }
+  };
+  mini.querySelector("#j-mp-prev").onclick = () => { if (loadTrack(mpIdx - 1)) { mpAudio.play().catch(()=>{}); mpPlaying = true; mini.querySelector("#j-mp-play").innerHTML = "&#10074;&#10074;"; } };
+  mini.querySelector("#j-mp-next").onclick = () => { if (loadTrack(mpIdx + 1)) { mpAudio.play().catch(()=>{}); mpPlaying = true; mini.querySelector("#j-mp-play").innerHTML = "&#10074;&#10074;"; } };
+  mini.querySelector("#j-mp-term").onclick = toggleTerm;
+  mpAudio.onended = () => mini.querySelector("#j-mp-next").click();
+
+  // Visualizer Canvas
+  const vizCvs = mini.querySelector("#j-mp-viz"), vctx = vizCvs.getContext("2d");
+  let vTick = 0;
+  function drawViz() {
+    vTick += 0.14;
+    vctx.clearRect(0, 0, 60, 20);
+    const col = getComputedStyle(document.documentElement).getPropertyValue("--j-accent").trim() || "#1db954";
+    vctx.fillStyle = col;
+    for (let i = 0; i < 10; i++) {
+      const h = mpPlaying ? (Math.sin(vTick + i * 0.8) * 0.5 + 0.5) * 16 + 3 : 3;
+      vctx.fillRect(i * 6, 20 - h, 4, h);
+    }
+    requestAnimationFrame(drawViz);
+  }
+  drawViz();
+
+  // Workspace Switcher Pills
+  function renderWsBar() {
+    const cur = localStorage.getItem(WS_KEY) || "work";
+    const box = mini.querySelector("#j-ws-pills");
+    box.innerHTML = Object.entries(WORKSPACES).map(([k, v]) =>
+      `<button type="button" data-ws="${k}" style="border:none;border-radius:999px;padding:3px 7px;font-size:.66rem;font-weight:700;cursor:pointer;background:${k===cur?'rgba(255,255,255,.22)':'rgba(255,255,255,.06)'};color:#fff;">${v.label[0]}</button>`
+    ).join("");
+    box.querySelectorAll("[data-ws]").forEach(b => { b.onclick = () => applyWorkspace(b.dataset.ws); });
+  }
+  renderWsBar();
+
+  // ---- 3. GitHub-Style Streak Heatmap on /dashboard & /fitness ----
+  if (location.pathname === "/dashboard" || location.pathname === "/fitness") {
+    const hm = document.createElement("section");
+    hm.id = "j-streak-heatmap";
+    hm.style.cssText = `max-width:720px;margin:18px auto 96px;padding:14px;border-radius:20px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(20px);font-family:${FONT};color:#fff;position:relative;z-index:5;`;
+    const counts = {};
+    try {
+      const runs = JSON.parse(localStorage.getItem("jarvis_runs_v1") || "[]");
+      runs.forEach(r => { const d = (r.date || "").slice(0, 10); if (d) counts[d] = (counts[d] || 0) + 1; });
+    } catch (_) {}
+    const today = new Date();
+    const cells = [];
+    for (let i = 111; i >= 0; i--) {
+      const d = new Date(today.getTime() - i * 86400000);
+      const key = d.toISOString().slice(0, 10);
+      const c = counts[key] || 0;
+      const bg = c === 0 ? "rgba(255,255,255,.08)" : c === 1 ? "rgba(48,209,88,.45)" : "#30d158";
+      cells.push(`<div title="${key}: ${c} logged" style="width:11px;height:11px;border-radius:3px;background:${bg};"></div>`);
+    }
+    hm.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <strong style="font-size:.82rem;">Activity &amp; Run Streak (Last 16 Weeks)</strong>
+      <a href="/hotkeys" style="color:#64d2ff;font-size:.72rem;text-decoration:none;font-weight:700;">Hotkeys Studio</a>
+    </div>
+    <div style="display:grid;grid-template-rows:repeat(7,11px);grid-auto-flow:column;gap:3px;overflow-x:auto;padding-bottom:4px;">${cells.join("")}</div>`;
+    document.body.appendChild(hm);
+  }
+
+  // ---- 4. Custom Hotkeys & Touch Swipe Gestures ----
+  window.addEventListener("keydown", e => {
+    if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    const hk = getHk();
+    if (comboMatch(e, hk.terminal)) { e.preventDefault(); toggleTerm(); }
+  });
+  let sx = 0, sy = 0;
+  window.addEventListener("touchstart", e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+  window.addEventListener("touchend", e => {
+    const dx = e.changedTouches[0].clientX - sx, dy = Math.abs(e.changedTouches[0].clientY - sy);
+    if (Math.abs(dx) > 110 && dy < 50) {
+      const hk = getHk();
+      if (dx < 0 && hk.swipeLeft) location.href = hk.swipeLeft;
+      if (dx > 0 && hk.swipeRight) location.href = hk.swipeRight;
+    }
+  }, { passive: true });
+})();"""
+    return Response(content=js, media_type="application/javascript")
+
+
+@app.get("/hotkeys")
+async def jarvis_hotkeys_page():
+    from fastapi.responses import HTMLResponse
+    return HTMLResponse(r"""<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Hotkey Studio • JARVIS</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{min-height:100vh;background:radial-gradient(circle at 20% 10%,#1a1f36 0%,#080a10 60%,#000 100%);color:#f5f5f7;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;padding:64px 14px 110px;display:flex;justify-content:center}
+  .wrap{width:100%;max-width:620px;display:flex;flex-direction:column;gap:14px}
+  .card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:22px;padding:16px;backdrop-filter:blur(22px);display:flex;flex-direction:column;gap:10px}
+  .row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+  .row:last-child{border-bottom:none}
+  input,select{background:rgba(0,0,0,.38);border:1px solid rgba(255,255,255,.16);color:#fff;border-radius:10px;padding:7px 10px;font-size:.84rem;width:170px}
+  .btn{border:none;border-radius:999px;padding:10px 18px;background:var(--j-accent,#0a84ff);color:#fff;font-weight:800;font-size:.84rem;cursor:pointer;align-self:flex-start}
+</style></head><body>
+<div class="wrap">
+  <h1 style="font-size:1.65rem;font-weight:800;">Gesture &amp; Hotkey Studio</h1>
+  <div class="card">
+    <div class="row"><span>Terminal Drawer</span><input id="terminal"></div>
+    <div class="row"><span>Split-Screen WM</span><input id="split"></div>
+    <div class="row"><span>Notification Center</span><input id="alerts"></div>
+    <div class="row"><span>Lock Screen</span><input id="lock"></div>
+    <div class="row"><span>Phone Swipe Left</span><select id="swipeLeft"><option value="/music">/music</option><option value="/focus">/focus</option><option value="/fitness">/fitness</option><option value="/vault">/vault</option><option value="/games">/games</option><option value="">Disabled</option></select></div>
+    <div class="row"><span>Phone Swipe Right</span><select id="swipeRight"><option value="/focus">/focus</option><option value="/music">/music</option><option value="/dashboard">/dashboard</option><option value="/vault">/vault</option><option value="/">Home (/)</option><option value="">Disabled</option></select></div>
+    <div style="display:flex;gap:10px;align-items:center;margin-top:6px;">
+      <button class="btn" onclick="save()">Save Hotkeys</button>
+      <span id="msg" style="font-size:.8rem;opacity:.75;"></span>
+    </div>
+  </div>
+</div>
+<script>
+const K="jarvis_v20_hotkeys";
+const DEF={terminal:"Shift+T",split:"Shift+W",alerts:"Shift+N",lock:"Shift+L",swipeLeft:"/music",swipeRight:"/focus"};
+let hk={...DEF}; try{hk={...DEF,...JSON.parse(localStorage.getItem(K)||"{}")};}catch(_){}
+Object.keys(DEF).forEach(k=>{const el=document.getElementById(k);if(el)el.value=hk[k];});
+window.save=()=>{
+  Object.keys(DEF).forEach(k=>{const el=document.getElementById(k);if(el)hk[k]=el.value.trim();});
+  localStorage.setItem(K,JSON.stringify(hk));
+  document.getElementById("msg").textContent="Saved!";
 };
 </script></body></html>""")
 
