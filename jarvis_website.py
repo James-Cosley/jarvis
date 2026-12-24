@@ -55680,7 +55680,7 @@ window.addEventListener("keydown",e=>{
 omni.addEventListener("keydown",e=>{if(e.key==="Enter")nav(omni.value);});
 loadSession();
 renderView();
-</script><script src="/browser-v5.js" defer></script></body></html>""")
+</script><script src="/browser-v5.js" defer></script><script src="/browser-v6.js" defer></script></body></html>""")
 
 
 
@@ -56188,6 +56188,225 @@ async def jarvis_browser_v5_js():
   });
 
   applyCfg();
+})();"""
+    return Response(content=js, media_type="application/javascript")
+
+
+
+@app.get("/browser-v6.js")
+async def jarvis_browser_v6_js():
+    from fastapi.responses import Response
+    js = r"""(function(){
+  if(window.__jcV6)return; window.__jcV6=true;
+  const PROF_KEY="jarvis_chrome_v6_profile";
+  const SNAP_KEY="jarvis_chrome_v6_snaps";
+  const NOTE_KEY="jarvis_chrome_v6_notes";
+  const CSS_KEY="jarvis_chrome_v6_usercss";
+
+  const PROFILES=[
+    {id:"personal",label:"Personal",col:"#8ab4f8"},
+    {id:"school",label:"School",col:"#34a853"},
+    {id:"dev",label:"Dev",col:"#bf5af2"},
+    {id:"guest",label:"Guest",col:"#9aa0a6"}
+  ];
+  let prof=localStorage.getItem(PROF_KEY)||"personal";
+  let snaps=(()=>{try{return JSON.parse(localStorage.getItem(SNAP_KEY)||"{}");}catch(_){return{};}})();
+  let notes=(()=>{try{return JSON.parse(localStorage.getItem(NOTE_KEY)||"{}");}catch(_){return{};}})();
+  let refTimer=null, refLeft=0, refSec=0;
+  let pomoTimer=null, pomoLeft=0;
+
+  // --- Shared Toast ---
+  const toast=document.createElement("div");
+  toast.style.cssText="position:fixed;bottom:48px;left:50%;transform:translateX(-50%);z-index:2147483647;background:rgba(32,33,36,.95);color:#fff;border:1px solid rgba(255,255,255,.18);padding:8px 14px;border-radius:999px;font-size:.8rem;font-weight:700;display:none;box-shadow:0 10px 28px rgba(0,0,0,.5);";
+  document.body.appendChild(toast);
+  function showToast(msg,ms=2200){
+    toast.textContent=msg; toast.style.display="block";
+    clearTimeout(toast._t); toast._t=setTimeout(()=>toast.style.display="none",ms);
+  }
+
+  // --- Modal Helper ---
+  const bg=document.createElement("div");
+  bg.style.cssText="position:fixed;inset:0;z-index:2147483646;background:rgba(0,0,0,.58);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:14px;";
+  bg.innerHTML=`<div style="width:min(95vw,480px);max-height:82vh;overflow-y:auto;background:#202124;color:#e8eaed;border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 24px 60px rgba(0,0,0,.65);">
+    <div style="display:flex;justify-content:space-between;align-items:center;"><strong id="v6-mt"></strong><button id="v6-mc" class="jc-chip">✕</button></div>
+    <div id="v6-mb" style="display:flex;flex-direction:column;gap:8px;"></div>
+  </div>`;
+  document.body.appendChild(bg);
+  bg.querySelector("#v6-mc").onclick=()=>bg.style.display="none";
+  bg.onclick=e=>{if(e.target===bg)bg.style.display="none";};
+  const openM=(t,h)=>{bg.querySelector("#v6-mt").textContent=t;bg.querySelector("#v6-mb").innerHTML=h;bg.style.display="flex";};
+
+  // --- Inject v6 Chips into Chrome v5 Strip (or create one if missing) ---
+  let strip=document.getElementById("jc-v5-strip");
+  if(!strip){
+    strip=document.createElement("div");
+    strip.id="jc-v5-strip";
+    strip.style.cssText="display:flex;align-items:center;gap:4px;padding:2px 8px;background:#202124;border-bottom:1px solid rgba(255,255,255,.06);overflow-x:auto;font-size:.72rem;";
+    const bm=document.getElementById("bmbar");
+    if(bm)bm.after(strip); else document.body.prepend(strip);
+  }
+
+  const mkChip=(id,text,title)=>{
+    const b=document.createElement("button");
+    b.id=id; b.className="jc-chip"; b.textContent=text; b.title=title;
+    b.style.cssText="border:none;background:rgba(255,255,255,.07);color:#e8eaed;border-radius:999px;padding:3px 9px;cursor:pointer;white-space:nowrap;font-weight:600;font-size:.72rem;";
+    strip.appendChild(b);
+    return b;
+  };
+
+  // 1. Profile Switcher
+  const pBtn=mkChip("v6-prof","Profile","Switch Browser Profile");
+  function paintProf(){
+    const p=PROFILES.find(x=>x.id===prof)||PROFILES[0];
+    pBtn.textContent="● "+p.label;
+    pBtn.style.color=p.col;
+  }
+  paintProf();
+  pBtn.onclick=()=>{
+    openM("Browser Profiles",PROFILES.map(p=>
+      `<button class="jc-chip" data-p="${p.id}" style="padding:10px 12px;text-align:left;display:flex;justify-content:space-between;background:${p.id===prof?'rgba(138,180,248,.22)':'rgba(255,255,255,.06)'};color:${p.col};border:none;border-radius:10px;cursor:pointer;font-weight:700;"><span>● ${p.label}</span><span>${p.id===prof?'Active':'Switch'}</span></button>`
+    ).join(""));
+    bg.querySelectorAll("[data-p]").forEach(el=>{
+      el.onclick=()=>{prof=el.dataset.p;localStorage.setItem(PROF_KEY,prof);paintProf();bg.style.display="none";showToast("Profile: "+prof);};
+    });
+  };
+
+  // 2. Named Session Snapshots
+  const sBtn=mkChip("v6-snaps","Sessions","Save or Restore Named Tab Sessions");
+  sBtn.onclick=()=>{
+    const draw=()=>{
+      const keys=Object.keys(snaps);
+      openM("Session Snapshots",`
+        <div style="display:flex;gap:6px;">
+          <input id="v6-sn-name" placeholder="Session name (e.g. Morning News)" style="flex:1;background:#17171a;border:1px solid rgba(255,255,255,.16);color:#fff;border-radius:9px;padding:6px 9px;font-size:.8rem;outline:none;">
+          <button id="v6-sn-save" style="border:none;border-radius:9px;padding:6px 12px;background:#8ab4f8;color:#000;font-weight:800;cursor:pointer;">Save</button>
+        </div>
+        ${keys.map(k=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.06);font-size:.8rem;">
+          <span><strong>${k}</strong> <small style="opacity:.55">(${snaps[k].length} tabs)</small></span>
+          <span style="display:flex;gap:6px;">
+            <button data-sr="${k}" style="border:none;border-radius:8px;padding:4px 8px;background:#34a853;color:#000;font-weight:700;cursor:pointer;">Restore</button>
+            <button data-sd="${k}" style="border:none;border-radius:8px;padding:4px 8px;background:rgba(255,255,255,.12);color:#fff;cursor:pointer;">✕</button>
+          </span>
+        </div>`).join("")||`<div style="opacity:.6;font-size:.8rem;">No saved sessions yet.</div>`}
+      `);
+      bg.querySelector("#v6-sn-save").onclick=()=>{
+        const nm=(bg.querySelector("#v6-sn-name").value||"").trim();
+        if(!nm||typeof tabs==="undefined")return;
+        snaps[nm]=tabs.filter(t=>!t.incognito).map(t=>({id:t.id,title:t.title,url:t.url,pin:!!t.pin,grp:t.grp||""}));
+        localStorage.setItem(SNAP_KEY,JSON.stringify(snaps));
+        showToast("Saved session: "+nm); draw();
+      };
+      bg.querySelectorAll("[data-sr]").forEach(b=>{
+        b.onclick=()=>{
+          const arr=snaps[b.dataset.sr];
+          if(arr&&arr.length&&typeof renderView==="function"){
+            tabs=arr.map(t=>({...t,hist:[t.url],hidx:0}));
+            act=tabs[0].id; renderView(); bg.style.display="none"; showToast("Restored: "+b.dataset.sr);
+          }
+        };
+      });
+      bg.querySelectorAll("[data-sd]").forEach(b=>{
+        b.onclick=()=>{delete snaps[b.dataset.sd];localStorage.setItem(SNAP_KEY,JSON.stringify(snaps));draw();};
+      });
+    };
+    draw();
+  };
+
+  // 3. Per-URL Sticky Notes
+  const nBtn=mkChip("v6-notes","Notes","Sticky Note for Current URL");
+  nBtn.onclick=()=>{
+    const t=typeof cur==="function"?cur():{url:"",title:""};
+    const key=t.url||"newtab";
+    openM("Page Note",`
+      <div style="font-size:.72rem;opacity:.6;word-break:break-all">${key}</div>
+      <textarea id="v6-nt" rows="6" placeholder="Write notes for this page..." style="width:100%;background:#17171a;border:1px solid rgba(255,255,255,.16);color:#fff;border-radius:10px;padding:9px;font-size:.82rem;outline:none;font-family:inherit;">${notes[key]||""}</textarea>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button id="v6-nc" style="border:none;border-radius:9px;padding:6px 12px;background:rgba(255,255,255,.12);color:#fff;cursor:pointer;">Clear</button>
+        <button id="v6-ns" style="border:none;border-radius:9px;padding:6px 12px;background:#8ab4f8;color:#000;font-weight:800;cursor:pointer;">Save Note</button>
+      </div>
+    `);
+    bg.querySelector("#v6-ns").onclick=()=>{notes[key]=bg.querySelector("#v6-nt").value;localStorage.setItem(NOTE_KEY,JSON.stringify(notes));bg.style.display="none";showToast("Note saved for page");};
+    bg.querySelector("#v6-nc").onclick=()=>{delete notes[key];localStorage.setItem(NOTE_KEY,JSON.stringify(notes));bg.style.display="none";showToast("Note cleared");};
+  };
+
+  // 4. Auto-Refresh Timer
+  const rBtn=mkChip("v6-ref","Auto-Reload: OFF","Cycle Auto-Refresh Interval");
+  const MODES=[0,15,30,60,300];
+  rBtn.onclick=()=>{
+    const i=MODES.indexOf(refSec);
+    refSec=MODES[(i+1)%MODES.length];
+    clearInterval(refTimer);
+    if(!refSec){rBtn.textContent="Auto-Reload: OFF";return;}
+    refLeft=refSec;
+    rBtn.textContent=`Reload: ${refLeft}s`;
+    refTimer=setInterval(()=>{
+      refLeft--;
+      if(refLeft<=0){if(typeof reloadTab==="function")reloadTab();refLeft=refSec;}
+      rBtn.textContent=`Reload: ${refLeft}s`;
+    },1000);
+    showToast(`Auto-reload every ${refSec}s`);
+  };
+
+  // 5. Built-in 25m Focus Timer
+  const fBtn=mkChip("v6-pomo","Focus 25m","Start/Stop 25-minute Focus Timer");
+  fBtn.onclick=()=>{
+    if(pomoTimer){clearInterval(pomoTimer);pomoTimer=null;fBtn.textContent="Focus 25m";showToast("Focus timer stopped");return;}
+    pomoLeft=25*60;
+    const fmt=s=>`${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`;
+    fBtn.textContent="● "+fmt(pomoLeft);
+    pomoTimer=setInterval(()=>{
+      pomoLeft--;
+      fBtn.textContent="● "+fmt(Math.max(0,pomoLeft));
+      if(pomoLeft<=0){clearInterval(pomoTimer);pomoTimer=null;fBtn.textContent="Focus 25m";showToast("Focus session complete!",4000);}
+    },1000);
+  };
+
+  // 6. Custom User CSS Injector (applies to same-origin / proxied iframe)
+  const cBtn=mkChip("v6-css","User CSS","Inject Custom CSS into Pages");
+  function applyUserCss(){
+    const css=localStorage.getItem(CSS_KEY)||"";
+    if(!css)return;
+    try{
+      const f=document.getElementById("frm");
+      const d=f&&f.contentDocument;
+      if(!d)return;
+      let el=d.getElementById("jc-user-css");
+      if(!el){el=d.createElement("style");el.id="jc-user-css";d.head&&d.head.appendChild(el);}
+      el.textContent=css;
+    }catch(_){}
+  }
+  const frm=document.getElementById("frm");
+  if(frm)frm.addEventListener("load",applyUserCss);
+  cBtn.onclick=()=>{
+    openM("Custom User CSS",`
+      <div style="font-size:.74rem;opacity:.65;">Injected automatically into Reader Mode, Search Console, and proxied pages.</div>
+      <textarea id="v6-css-in" rows="6" placeholder="body { font-size: 18px !important; }" style="width:100%;background:#17171a;border:1px solid rgba(255,255,255,.16);color:#8ab4f8;border-radius:10px;padding:9px;font-family:ui-monospace,Menlo,monospace;font-size:.78rem;outline:none;">${localStorage.getItem(CSS_KEY)||""}</textarea>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button id="v6-css-clr" style="border:none;border-radius:9px;padding:6px 12px;background:rgba(255,255,255,.12);color:#fff;cursor:pointer;">Reset</button>
+        <button id="v6-css-sv" style="border:none;border-radius:9px;padding:6px 12px;background:#8ab4f8;color:#000;font-weight:800;cursor:pointer;">Apply CSS</button>
+      </div>
+    `);
+    bg.querySelector("#v6-css-sv").onclick=()=>{localStorage.setItem(CSS_KEY,bg.querySelector("#v6-css-in").value);applyUserCss();bg.style.display="none";showToast("User CSS applied");};
+    bg.querySelector("#v6-css-clr").onclick=()=>{localStorage.removeItem(CSS_KEY);bg.style.display="none";showToast("User CSS cleared");};
+  };
+
+  // 7. Omnibox Quick Calculator (e.g. "=12*8+4")
+  const omniIn=document.getElementById("omni");
+  if(omniIn){
+    omniIn.addEventListener("keydown",e=>{
+      if(e.key!=="Enter")return;
+      const v=(omniIn.value||"").trim();
+      if(v.startsWith("=")&&/^[=0-9+\-*/().\s%^]+$/.test(v)){
+        e.stopImmediatePropagation(); e.preventDefault();
+        try{
+          const expr=v.slice(1).replace(/\^/g,"**");
+          const ans=Function(`"use strict";return (${expr})`)();
+          showToast(`${expr} = ${ans}`,4000);
+          omniIn.value=String(ans);
+        }catch(_){showToast("Invalid math expression");}
+      }
+    },true);
+  }
 })();"""
     return Response(content=js, media_type="application/javascript")
 
