@@ -56473,18 +56473,15 @@ async def jarvis_mega_launcher_js():
     {id:"novacorp-ctf",name:"NovaCorp CTF",href:"/ctf",icon:"🛡️",bg:"linear-gradient(135deg,#065f46,#30d158)"}
   ];
 
-  function addBar(){
-    if(document.getElementById("jarvis-quick-mega-orbit")) return;
-    const bar = document.createElement("div");
-    bar.id = "jarvis-quick-mega-orbit";
-    bar.style.cssText = "position:fixed;bottom:14px;right:14px;z-index:2147483000;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;";
-    bar.innerHTML = APPS.map(a=>`<a href="${a.href}" style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;background:${a.bg};color:#fff;font-size:12px;font-weight:800;text-decoration:none;box-shadow:0 10px 24px rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.22);font-family:-apple-system,BlinkMacSystemFont,sans-serif;">${a.icon} ${a.name}</a>`).join("");
-    document.body.appendChild(bar);
+  function removeOldBar(){
+    const oldBar = document.getElementById("jarvis-quick-mega-orbit");
+    if(oldBar) oldBar.remove();
   }
 
   function addTiles(){
+    removeOldBar();
     const text = (document.body && document.body.innerText) || "";
-    const isHome = location.pathname === "/" || text.includes("HOME SCREEN") || text.includes("All Apps");
+    const isHome = location.pathname === "/" || location.pathname === "/launcher" || text.includes("HOME SCREEN") || text.includes("All Apps");
     if(!isHome) return;
 
     const candidates = Array.from(document.querySelectorAll("main div, section div, div")).filter(el=>{
@@ -56498,23 +56495,26 @@ async def jarvis_mega_launcher_js():
     });
 
     const target = candidates[0];
-    if(target){
-      APPS.forEach(app=>{
-        if(document.getElementById("tile-"+app.id)) return;
-        const already = Array.from(target.querySelectorAll("a")).some(a=>a.getAttribute("href")===app.href);
-        if(already) return;
-        const a = document.createElement("a");
-        a.id = "tile-"+app.id;
-        a.href = app.href;
-        a.style.cssText = "display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px 8px;border-radius:16px;text-decoration:none;color:#fff;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);backdrop-filter:blur(10px);transition:transform .14s ease,border-color .14s ease;cursor:pointer;";
-        a.innerHTML = `<div style="width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:${app.bg};box-shadow:0 8px 20px rgba(0,0,0,.35);">${app.icon}</div><span style="font-size:12px;font-weight:700;letter-spacing:.01em;">${app.name}</span>`;
-        a.onmouseenter=()=>{a.style.transform="translateY(-3px) scale(1.03)";a.style.borderColor="rgba(10,132,255,.7)";};
-        a.onmouseleave=()=>{a.style.transform="";a.style.borderColor="rgba(255,255,255,0.14)";};
-        target.appendChild(a);
-      });
-    }
-    // Always keep quick-launch pills visible as backup if page 2 hides/re-renders tiles
-    addBar();
+    if(!target) return;
+
+    // Match existing tile class & rough shape if available
+    const sample = Array.from(target.children).find(el => (el.tagName === "A" || el.tagName === "BUTTON") && !el.id.startsWith("tile-"));
+
+    APPS.forEach(app=>{
+      if(document.getElementById("tile-"+app.id)) return;
+      const already = Array.from(target.querySelectorAll("a")).some(a=>a.getAttribute("href")===app.href);
+      if(already) return;
+
+      const a = document.createElement("a");
+      a.id = "tile-"+app.id;
+      a.href = app.href;
+      if(sample && sample.className) a.className = sample.className;
+      a.style.cssText = "display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px 8px;border-radius:16px;text-decoration:none;color:#fff;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);backdrop-filter:blur(10px);transition:transform .14s ease,border-color .14s ease;cursor:pointer;";
+      a.innerHTML = `<div style="width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:${app.bg};box-shadow:0 8px 20px rgba(0,0,0,.35);">${app.icon}</div><span style="font-size:12px;font-weight:700;letter-spacing:.01em;text-align:center;">${app.name}</span>`;
+      a.onmouseenter=()=>{a.style.transform="translateY(-3px) scale(1.03)";a.style.borderColor="rgba(10,132,255,.7)";};
+      a.onmouseleave=()=>{a.style.transform="";a.style.borderColor="rgba(255,255,255,0.14)";};
+      target.appendChild(a);
+    });
   }
 
   if(document.readyState === "loading"){
