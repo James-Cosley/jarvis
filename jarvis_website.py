@@ -55360,6 +55360,11 @@ async def jarvis_browser_app():
   body.fs .view{position:fixed;inset:0;width:100vw;height:100vh;z-index:2147483640}
   #fsExit{position:fixed;top:12px;right:12px;z-index:2147483647;display:none;border:1px solid rgba(255,255,255,.22);background:rgba(16,18,24,.78);color:#fff;border-radius:999px;padding:7px 14px;font-size:.78rem;font-weight:700;cursor:pointer;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 8px 24px rgba(0,0,0,.45)}
   body.fs #fsExit{display:inline-flex;align-items:center;gap:6px}
+  .grp-dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex-shrink:0}
+  #rlPanel{position:fixed;top:0;right:0;bottom:0;width:min(90vw,330px);background:#202124;border-left:1px solid rgba(255,255,255,.12);padding:14px;display:none;flex-direction:column;gap:8px;z-index:25;overflow-y:auto}
+  .rl-item{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.06);font-size:.78rem}
+  .rl-item a,.rl-item span{color:#e8eaed;cursor:pointer;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
   body.dark-site iframe{filter:invert(.92) hue-rotate(180deg)}
   #findBar{position:fixed;top:92px;right:16px;z-index:2147483645;display:none;align-items:center;gap:6px;padding:7px 10px;border-radius:14px;background:rgba(32,33,36,.96);border:1px solid rgba(255,255,255,.18);box-shadow:0 12px 30px rgba(0,0,0,.5)}
   #findBar input{background:#17171a;border:1px solid rgba(255,255,255,.14);color:#fff;border-radius:8px;padding:5px 8px;font-size:.78rem;width:160px;outline:none}
@@ -55387,6 +55392,11 @@ async def jarvis_browser_app():
   <button class="ibtn" title="Zoom In" onclick="setZoom(10)">+</button>
   <button class="ibtn" id="dkBtn" title="Force Dark Mode on Site" onclick="toggleSiteDark()">☾</button>
   <button class="ibtn" title="Find in Page" onclick="toggleFind()">⌕</button>
+  <button class="bm" id="grpBtn" title="Cycle Tab Group (School/Dev/News/Fun)" onclick="cycleGroup()" style="font-weight:700;">Group</button>
+  <button class="bm" id="rlBtn" title="Reading List" onclick="toggleRl()" style="font-weight:700;">Later</button>
+  <button class="ibtn" title="Read Aloud" onclick="speakTab()">🔊</button>
+  <button class="ibtn" title="Translate Page" onclick="translateTab()">あ</button>
+  <button class="ibtn" title="Save Offline Snapshot" onclick="exportTab()">⬇</button>
   <button class="bm" title="Save to Knowledge Vault" onclick="saveToVault()" style="font-weight:700;">+ Vault</button>
   <button class="ibtn" id="fsBtn" title="Full Screen (Shift+F)" onclick="toggleFs()">⛶</button>
   <button class="ibtn" title="History" onclick="hist.style.display=hist.style.display==='flex'?'none':'flex';renderHist()">☰</button>
@@ -55403,6 +55413,7 @@ async def jarvis_browser_app():
 </div>
 <button type="button" id="fsExit" onclick="toggleFs()">✕ Exit Full Screen</button>
 <div id="findBar"><input id="findIn" placeholder="Find in page..." onkeydown="if(event.key==='Enter')runFind()"><button class="bm" onclick="runFind()">Next</button><button class="ibtn" style="width:24px;height:24px" onclick="findBar.style.display='none'">✕</button></div>
+<div id="rlPanel"><div style="display:flex;justify-content:space-between;align-items:center;"><strong>Reading List</strong><button class="ibtn" onclick="rlPanel.style.display='none'">✕</button></div><button class="bm" onclick="addRl()">+ Save Current Tab</button><div id="rlList" style="display:flex;flex-direction:column;gap:6px;"></div><button class="bm" onclick="exportBrowserData()" style="margin-top:auto;">Export Bookmarks &amp; List (JSON)</button></div>
 <div class="hist" id="hist">
   <div style="display:flex;justify-content:space-between;align-items:center;"><strong>History</strong><button class="ibtn" onclick="hist.style.display='none'">✕</button></div>
   <div id="hlist" style="display:flex;flex-direction:column;gap:6px;font-size:.8rem"></div>
@@ -55487,6 +55498,82 @@ window.addEventListener("keydown",e=>{
   else if(e.shiftKey&&e.key.toLowerCase()==="r"&&!(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))){e.preventDefault();toggleReader();}
 });
 
+
+const GROUPS=[
+  {id:"",name:"None",col:"transparent"},
+  {id:"school",name:"School",col:"#34a853"},
+  {id:"dev",name:"Dev",col:"#4285f4"},
+  {id:"news",name:"News",col:"#ea4335"},
+  {id:"fun",name:"Fun",col:"#fbbc05"}
+];
+const RL_KEY="jarvis_chrome_reading_list_v1";
+function getRl(){try{return JSON.parse(localStorage.getItem(RL_KEY)||"[]");}catch(_){return [];}}
+function saveRl(a){localStorage.setItem(RL_KEY,JSON.stringify(a));}
+function cycleGroup(){
+  const t=cur();
+  const idx=GROUPS.findIndex(g=>g.id===(t.grp||""));
+  const next=GROUPS[(idx+1)%GROUPS.length];
+  t.grp=next.id;
+  document.getElementById("grpBtn").textContent=next.id?next.name:"Group";
+  document.getElementById("grpBtn").style.borderBottom=next.id?("2px solid "+next.col):"none";
+  renderTabs();
+  saveSession();
+}
+function toggleRl(){
+  const el=document.getElementById("rlPanel");
+  el.style.display=el.style.display==="flex"?"none":"flex";
+  renderRl();
+}
+function addRl(){
+  const t=cur();
+  if(!t||!t.url)return;
+  const list=getRl();
+  if(!list.some(x=>x.url===t.url))list.unshift({title:t.title||t.url,url:t.url,time:new Date().toLocaleDateString()});
+  saveRl(list);renderRl();
+}
+function removeRl(i){const list=getRl();list.splice(i,1);saveRl(list);renderRl();}
+function renderRl(){
+  const list=getRl();
+  const btn=document.getElementById("rlBtn");
+  if(btn)btn.textContent=list.length?`Later (${list.length})`:"Later";
+  const box=document.getElementById("rlList");
+  if(!box)return;
+  box.innerHTML=list.map((x,i)=>`<div class="rl-item"><span onclick="nav('${x.url}');rlPanel.style.display='none'">${x.title}</span><button class="ibtn" style="width:22px;height:22px;font-size:.7rem" onclick="removeRl(${i})">✕</button></div>`).join("")||`<div style="opacity:.6;font-size:.78rem;">Nothing saved yet.</div>`;
+}
+function speakTab(){
+  if(!("speechSynthesis" in window))return alert("Speech synthesis unavailable.");
+  if(speechSynthesis.speaking){speechSynthesis.cancel();return;}
+  let text=cur().title||"JARVIS Chrome";
+  try{
+    const docTxt=frm.contentDocument&&frm.contentDocument.body?frm.contentDocument.body.innerText:"";
+    if(docTxt)text=docTxt.slice(0,800);
+  }catch(_){}
+  speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+}
+function translateTab(){
+  const u=cur().url;
+  if(!u||!/^https?:\/\//i.test(u))return;
+  nav("https://translate.google.com/translate?sl=auto&tl=en&u="+encodeURIComponent(u));
+}
+function exportTab(){
+  const t=cur();
+  if(!t||!t.url)return;
+  let body="";
+  try{body=frm.contentDocument?frm.contentDocument.documentElement.outerHTML:"";}catch(_){}
+  if(!body)body=`<!DOCTYPE html><html><body><h1>${t.title}</h1><p><a href="${t.url}">${t.url}</a></p></body></html>`;
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([body],{type:"text/html"}));
+  a.download=(t.title||"page").replace(/[^a-z0-9]+/gi,"-").toLowerCase()+".html";
+  a.click();
+}
+function exportBrowserData(){
+  const data={bookmarks:bms,readingList:getRl()};
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
+  a.download="jarvis-chrome-data.json";a.click();
+}
+
+renderRl();
 applyZoom();
 renderView();}
 let tabs=[{id:1,title:"CAHS News",url:"https://cahsnews.com"}], act=1;
@@ -55495,7 +55582,7 @@ let tabs=[{id:1,title:"CAHS News",url:"https://cahsnews.com"}], act=1;
 const SK_TABS="jarvis_chrome_session_v1";
 let closedStack=[];
 function saveSession(){
-  const clean=tabs.filter(t=>!t.incognito).map(t=>({id:t.id,title:t.title,url:t.url,pin:!!t.pin,reader:!!t.reader}));
+  const clean=tabs.filter(t=>!t.incognito).map(t=>({id:t.id,title:t.title,url:t.url,pin:!!t.pin,reader:!!t.reader,grp:t.grp||""}));
   localStorage.setItem(SK_TABS,JSON.stringify({tabs:clean,act}));
 }
 function loadSession(){
@@ -55525,7 +55612,7 @@ function norm(v){
 }
 function renderTabs(){
   const el=document.getElementById("tabs");
-  el.innerHTML=tabs.map(t=>`<div class="tab ${t.id===act?'act':''} ${t.pin?'pin':''} ${t.incognito?'inc':''}" ondblclick="togglePin(${t.id})" onclick="switchTab(${t.id})" title="${t.title} (double-click to pin)"><span>${t.pin?(t.title[0]||'•'):(t.incognito?'🕶 ':'')+t.title}</span><button onclick="event.stopPropagation();closeTab(${t.id})">✕</button></div>`).join("")+`<button class="newtab" onclick="addTab()">+</button>`;
+  el.innerHTML=tabs.map(t=>`<div class="tab ${t.id===act?'act':''} ${t.pin?'pin':''} ${t.incognito?'inc':''}" ondblclick="togglePin(${t.id})" onclick="switchTab(${t.id})" title="${t.title} (double-click to pin)"><i class="grp-dot" style="background:${(GROUPS.find(g=>g.id===(t.grp||""))||{col:"transparent"}).col};display:${t.grp?"inline-block":"none"}"></i><span>${t.pin?(t.title[0]||'•'):(t.incognito?'🕶 ':'')+t.title}</span><button onclick="event.stopPropagation();closeTab(${t.id})">✕</button></div>`).join("")+`<button class="newtab" onclick="addTab()">+</button>`;
 }
 function renderBm(){
   document.getElementById("bmbar").innerHTML=bms.map(b=>`<button class="bm" onclick="nav('${b.url}')">${b.name}</button>`).join("");
