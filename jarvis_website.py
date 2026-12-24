@@ -14560,7 +14560,7 @@ async def jarvis_web_console():
 </script>
 
 
-<script src="/mega-launcher.js" defer></script></body>
+</body>
 </html>"""
     return HTMLResponse(html)
 
@@ -56440,11 +56440,20 @@ async def jarvis_mega_launcher_js():
     {id:"novacorp-ctf",name:"NovaCorp CTF",href:"/ctf",icon:"🛡️",bg:"linear-gradient(135deg,#065f46,#30d158)"}
   ];
 
+  function addBar(){
+    if(document.getElementById("jarvis-quick-mega-orbit")) return;
+    const bar = document.createElement("div");
+    bar.id = "jarvis-quick-mega-orbit";
+    bar.style.cssText = "position:fixed;bottom:14px;right:14px;z-index:2147483000;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;";
+    bar.innerHTML = APPS.map(a=>`<a href="${a.href}" style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;background:${a.bg};color:#fff;font-size:12px;font-weight:800;text-decoration:none;box-shadow:0 10px 24px rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.22);font-family:-apple-system,BlinkMacSystemFont,sans-serif;">${a.icon} ${a.name}</a>`).join("");
+    document.body.appendChild(bar);
+  }
+
   function addTiles(){
-    const isHome = location.pathname === "/" || document.body.innerText.includes("HOME SCREEN");
+    const text = (document.body && document.body.innerText) || "";
+    const isHome = location.pathname === "/" || text.includes("HOME SCREEN") || text.includes("All Apps");
     if(!isHome) return;
 
-    // Find the main grid container holding existing app tiles on the Home Screen
     const candidates = Array.from(document.querySelectorAll("main div, section div, div")).filter(el=>{
       const r = el.getBoundingClientRect();
       if(r.width < 220 || r.height < 60) return false;
@@ -56470,27 +56479,20 @@ async def jarvis_mega_launcher_js():
         a.onmouseleave=()=>{a.style.transform="";a.style.borderColor="rgba(255,255,255,0.14)";};
         target.appendChild(a);
       });
-      return;
     }
-
-    // Fallback floating pill bar if grid isn't detected on this view
-    if(!document.getElementById("jarvis-quick-mega-orbit")){
-      const bar = document.createElement("div");
-      bar.id = "jarvis-quick-mega-orbit";
-      bar.style.cssText = "position:fixed;bottom:14px;right:14px;z-index:9999;display:flex;gap:8px;";
-      bar.innerHTML = APPS.map(a=>`<a href="${a.href}" style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;background:${a.bg};color:#fff;font-size:12px;font-weight:800;text-decoration:none;box-shadow:0 10px 24px rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.22);">${a.icon} ${a.name}</a>`).join("");
-      document.body.appendChild(bar);
-    }
+    // Always keep quick-launch pills visible as backup if page 2 hides/re-renders tiles
+    addBar();
   }
 
-  // Re-check gently when switching Home Screen pages or opening All Apps
-  addTiles();
-  setTimeout(addTiles, 400);
+  if(document.readyState === "loading"){
+    document.addEventListener("DOMContentLoaded", ()=>{ addTiles(); setTimeout(addTiles, 450); });
+  } else {
+    addTiles();
+    setTimeout(addTiles, 450);
+  }
   document.addEventListener("click", ()=>setTimeout(addTiles, 120));
 })();"""
     return Response(content=js, media_type="application/javascript")
-
-
 
 @app.get("/orbit")
 async def jarvis_orbit_app():
@@ -56617,3 +56619,24 @@ try:
     app.include_router(ctf_core_router)
 except Exception as _ctf_err:
     print("CTF router warning:", _ctf_err)
+
+@app.middleware("http")
+async def _inject_mega_launcher(request, call_next):
+    response = await call_next(request)
+    try:
+        path = request.url.path
+        if path in ("/", "/home", "/hud", "/apps", "/all-apps"):
+            ctype = response.headers.get("content-type", "")
+            if "text/html" in ctype and hasattr(response, "body_iterator"):
+                chunks = [chunk async for chunk in response.body_iterator]
+                body = b"".join(chunks)
+                tag = b'<script src="/mega-launcher.js" defer></script>'
+                if tag not in body and b"</body>" in body:
+                    body = body.replace(b"</body>", tag + b"</body>", 1)
+                from starlette.responses import Response as _Resp
+                headers = dict(response.headers)
+                headers.pop("content-length", None)
+                return _Resp(content=body, status_code=response.status_code, headers=headers, media_type="text/html")
+    except Exception:
+        pass
+    return response
