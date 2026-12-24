@@ -9705,7 +9705,10 @@ async def jarvis_ios_launcher_page():
       { title: "Workbench", href: "/workbench", grad: "linear-gradient(135deg, #14b8a6, #0f766e)" },
       { title: "Page Forge", href: "/builder", grad: "linear-gradient(135deg, #ec4899, #be185d)" },
       { title: "Self-Upgrade", href: "/upgrade", grad: "linear-gradient(135deg, #eab308, #ca8a04)" },
-      { title: "Game Builder", href: "/game-builder", grad: "linear-gradient(135deg, #00e5ff, #0284c7)" }
+      { title: "Game Builder", href: "/game-builder", grad: "linear-gradient(135deg, #00e5ff, #0284c7)" },
+      { title: "Mega OS", href: "/mega", grad: "linear-gradient(135deg, #0a84ff, #5e5ce6)" },
+      { title: "Orbit", href: "/orbit", grad: "linear-gradient(135deg, #1d2671, #c33764)" },
+      { title: "NovaCorp CTF", href: "/ctf", grad: "linear-gradient(135deg, #065f46, #30d158)" }
     ];
 
     let orderedGridApps = [];
@@ -14560,7 +14563,7 @@ async def jarvis_web_console():
 </script>
 
 
-<script src="/mega-launcher.js" defer></script></body>
+</body>
 </html>"""
     return HTMLResponse(html)
 
@@ -53757,38 +53760,6 @@ Rules: Clean, concise, fast to load. Crisp visuals, smooth controls, and a resta
     except Exception as e:
         return JSONResponse({"error": str(e)}, status_code=500)
 
-@app.middleware("http")
-async def _inject_mega_launcher(request, call_next):
-    response = await call_next(request)
-    try:
-        path = request.url.path.rstrip("/") or "/"
-        if path in ("/", "/launcher", "/home", "/hud", "/apps", "/all-apps"):
-            ctype = response.headers.get("content-type", "")
-            if "text/html" in ctype.lower():
-                if hasattr(response, "body") and response.body:
-                    body = response.body
-                elif hasattr(response, "body_iterator"):
-                    chunks = [c async for c in response.body_iterator]
-                    body = b"".join(chunks)
-                else:
-                    return response
-
-                tag = b'<script src="/mega-launcher.js" defer></script>'
-                if tag not in body:
-                    if b"</body>" in body:
-                        body = body.replace(b"</body>", tag + b"</body>", 1)
-                    elif b"</BODY>" in body:
-                        body = body.replace(b"</BODY>", tag + b"</BODY>", 1)
-                    else:
-                        body = body + tag
-
-                from starlette.responses import Response as _Resp
-                headers = dict(response.headers)
-                headers.pop("content-length", None)
-                return _Resp(content=body, status_code=response.status_code, headers=headers, media_type="text/html")
-    except Exception as _e:
-        print("MEGA LAUNCHER MW ERROR:", _e)
-    return response
 
 if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=int(os.environ.get("PORT", 8090)))
@@ -56463,69 +56434,7 @@ except Exception as _mega_err:
 @app.get("/mega-launcher.js")
 async def jarvis_mega_launcher_js():
     from fastapi.responses import Response
-    js = r"""(function(){
-  if(window.__jarvisMegaOrbit)return;
-  window.__jarvisMegaOrbit=true;
-
-  const APPS=[
-    {id:"mega-os",name:"Mega OS",href:"/mega",icon:"🖥️",bg:"linear-gradient(135deg,#0a84ff,#5e5ce6)"},
-    {id:"orbit-app",name:"Orbit",href:"/orbit",icon:"🪐",bg:"linear-gradient(135deg,#1d2671,#c33764)"},
-    {id:"novacorp-ctf",name:"NovaCorp CTF",href:"/ctf",icon:"🛡️",bg:"linear-gradient(135deg,#065f46,#30d158)"}
-  ];
-
-  function removeOldBar(){
-    const oldBar = document.getElementById("jarvis-quick-mega-orbit");
-    if(oldBar) oldBar.remove();
-  }
-
-  function addTiles(){
-    removeOldBar();
-    const text = (document.body && document.body.innerText) || "";
-    const isHome = location.pathname === "/" || location.pathname === "/launcher" || text.includes("HOME SCREEN") || text.includes("All Apps");
-    if(!isHome) return;
-
-    const candidates = Array.from(document.querySelectorAll("main div, section div, div")).filter(el=>{
-      const r = el.getBoundingClientRect();
-      if(r.width < 220 || r.height < 60) return false;
-      const cls = (el.className || "").toString().toLowerCase();
-      const cs = getComputedStyle(el);
-      const isGrid = cs.display === "grid" || cls.includes("grid") || cls.includes("apps");
-      if(!isGrid) return false;
-      return el.querySelectorAll("a, button").length >= 3;
-    });
-
-    const target = candidates[0];
-    if(!target) return;
-
-    // Match existing tile class & rough shape if available
-    const sample = Array.from(target.children).find(el => (el.tagName === "A" || el.tagName === "BUTTON") && !el.id.startsWith("tile-"));
-
-    APPS.forEach(app=>{
-      if(document.getElementById("tile-"+app.id)) return;
-      const already = Array.from(target.querySelectorAll("a")).some(a=>a.getAttribute("href")===app.href);
-      if(already) return;
-
-      const a = document.createElement("a");
-      a.id = "tile-"+app.id;
-      a.href = app.href;
-      if(sample && sample.className) a.className = sample.className;
-      a.style.cssText = "display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px 8px;border-radius:16px;text-decoration:none;color:#fff;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);backdrop-filter:blur(10px);transition:transform .14s ease,border-color .14s ease;cursor:pointer;";
-      a.innerHTML = `<div style="width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:${app.bg};box-shadow:0 8px 20px rgba(0,0,0,.35);">${app.icon}</div><span style="font-size:12px;font-weight:700;letter-spacing:.01em;text-align:center;">${app.name}</span>`;
-      a.onmouseenter=()=>{a.style.transform="translateY(-3px) scale(1.03)";a.style.borderColor="rgba(10,132,255,.7)";};
-      a.onmouseleave=()=>{a.style.transform="";a.style.borderColor="rgba(255,255,255,0.14)";};
-      target.appendChild(a);
-    });
-  }
-
-  if(document.readyState === "loading"){
-    document.addEventListener("DOMContentLoaded", ()=>{ addTiles(); setTimeout(addTiles, 450); });
-  } else {
-    addTiles();
-    setTimeout(addTiles, 450);
-  }
-  document.addEventListener("click", ()=>setTimeout(addTiles, 120));
-})();"""
-    return Response(content=js, media_type="application/javascript")
+    return Response(content="/* Mega OS, Orbit & NovaCorp CTF are now native in CORE_APPS */", media_type="application/javascript")
 
 @app.get("/orbit")
 async def jarvis_orbit_app():
