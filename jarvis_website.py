@@ -9712,7 +9712,8 @@ async def jarvis_ios_launcher_page():
       { title: "Console", href: "/console", grad: "linear-gradient(135deg, #1e293b, #0f172a)" },
       { title: "Mini-City", href: "/city", grad: "linear-gradient(135deg, #10b981, #0ea5e9)" },
       { title: "Flight Deck", href: "/flight", grad: "linear-gradient(135deg, #0ea5e9, #1d4ed8)" },
-      { title: "Markdown Vault", href: "/notes", grad: "linear-gradient(135deg, #34d399, #0f766e)" }
+      { title: "Markdown Vault", href: "/notes", grad: "linear-gradient(135deg, #34d399, #0f766e)" },
+      { title: "Focus HQ", href: "/hq", grad: "linear-gradient(135deg, #a78bfa, #6366f1)" }
     ];
 
     let orderedGridApps = [];
@@ -53771,6 +53772,9 @@ from routers.flight_core import router as flight_router
 app.include_router(flight_router)
 from routers.notes_core import router as notes_router
 app.include_router(notes_router)
+from routers.hq_core import router as hq_router
+app.include_router(hq_router)
+
 
 
 
