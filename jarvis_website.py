@@ -55350,6 +55350,11 @@ async def jarvis_browser_app():
   .dot{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:1rem;background:#3c4043}
   .hist{position:fixed;top:0;right:0;bottom:0;width:min(90vw,320px);background:#202124;border-left:1px solid rgba(255,255,255,.12);padding:14px;display:none;flex-direction:column;gap:8px;z-index:20;overflow-y:auto}
   .note{font-size:.7rem;color:#9aa0a6;text-align:center;max-width:460px}
+  body.fs .tabs, body.fs .bar, body.fs .bmbar{display:none!important}
+  body.fs .view{position:fixed;inset:0;width:100vw;height:100vh;z-index:2147483640}
+  #fsExit{position:fixed;top:12px;right:12px;z-index:2147483647;display:none;border:1px solid rgba(255,255,255,.22);background:rgba(16,18,24,.78);color:#fff;border-radius:999px;padding:7px 14px;font-size:.78rem;font-weight:700;cursor:pointer;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 8px 24px rgba(0,0,0,.45)}
+  body.fs #fsExit{display:inline-flex;align-items:center;gap:6px}
+
 </style></head><body>
 <div class="tabs" id="tabs"></div>
 <div class="bar">
@@ -55361,6 +55366,7 @@ async def jarvis_browser_app():
   </div>
   <button class="bm" id="pxBtn" title="Toggle Proxy Mode (lets more sites load)" onclick="toggleProxy()" style="margin-right:2px;font-weight:700;">Proxy: ON</button>
   <button class="ibtn" title="Open Externally" onclick="popOut()">↗</button>
+  <button class="ibtn" id="fsBtn" title="Full Screen (Shift+F)" onclick="toggleFs()">⛶</button>
   <button class="ibtn" title="History" onclick="hist.style.display=hist.style.display==='flex'?'none':'flex';renderHist()">☰</button>
 </div>
 <div class="bmbar" id="bmbar"></div>
@@ -55373,6 +55379,7 @@ async def jarvis_browser_app():
     <p class="note">Some major sites block iframe previews for security. If a page looks blank, tap <strong>↗</strong> in the toolbar to open it in a full browser tab.</p>
   </div>
 </div>
+<button type="button" id="fsExit" onclick="toggleFs()">✕ Exit Full Screen</button>
 <div class="hist" id="hist">
   <div style="display:flex;justify-content:space-between;align-items:center;"><strong>History</strong><button class="ibtn" onclick="hist.style.display='none'">✕</button></div>
   <div id="hlist" style="display:flex;flex-direction:column;gap:6px;font-size:.8rem"></div>
@@ -55405,7 +55412,8 @@ function norm(v){
   if(v.startsWith("/"))return v;
   if(/^https?:\/\//i.test(v))return v;
   if(v.includes(".")&&!v.includes(" "))return "https://"+v;
-  return "https://en.wikipedia.org/wiki/Special:Search?search="+encodeURIComponent(v);
+  if(v.startsWith(">")){const c=v.slice(1).trim().toLowerCase();const map={music:"/music",focus:"/focus",lab:"/lab",vault:"/vault",games:"/games",arcade:"/arcade-pro",studio:"/studio",fitness:"/fitness",system:"/system",cahs:"https://cahsnews.com",home:"/"};return map[c]||("/"+c);}
+  return "/api/browser-search?q="+encodeURIComponent(v);
 }
 function renderTabs(){
   const el=document.getElementById("tabs");
@@ -55443,6 +55451,35 @@ function renderHist(){
   hlist.innerHTML=h.map(x=>`<button class="bm" style="text-align:left;overflow:hidden;text-overflow:ellipsis" onclick="nav('${x.url}');hist.style.display='none'">${x.time} • ${x.url}</button>`).join("")||`<div style="opacity:.6">No history yet.</div>`;
 }
 scGrid.innerHTML=DEFS.map(s=>`<button class="sc" onclick="nav('${s.url}')"><div class="dot" style="background:${s.c}">${s.name[0]}</div><span>${s.name}</span></button>`).join("");
+
+function setGlobalChromeHidden(hide){
+  ["j-island","j-v19-bar","j-mini-player"].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el)el.style.display=hide?"none":"";
+  });
+}
+function toggleFs(){
+  const entering=!document.body.classList.contains("fs");
+  document.body.classList.toggle("fs",entering);
+  setGlobalChromeHidden(entering);
+  if(entering){
+    if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});
+  }else{
+    if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});
+  }
+}
+document.addEventListener("fullscreenchange",()=>{
+  if(!document.fullscreenElement&&document.body.classList.contains("fs")){
+    document.body.classList.remove("fs");
+    setGlobalChromeHidden(false);
+  }
+});
+window.addEventListener("keydown",e=>{
+  if(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+  if(e.shiftKey&&e.key.toLowerCase()==="f"){e.preventDefault();toggleFs();}
+  if(e.key==="Escape"&&document.body.classList.contains("fs"))toggleFs();
+});
+
 omni.addEventListener("keydown",e=>{if(e.key==="Enter")nav(omni.value);});
 renderView();
 </script></body></html>""")
@@ -55485,4 +55522,72 @@ async def jarvis_browser_proxy(url: str = ""):
         return Response(content=body, media_type=ctype.split(";")[0])
     except Exception as e:
         return HTMLResponse(f"<div style='font-family:sans-serif;padding:24px;'><h3>Could not load page</h3><p>{e}</p><p><a href='{raw}' target='_blank' rel='noopener'>Open directly in a new tab</a></p></div>", status_code=502)
+
+
+
+@app.get("/api/browser-search")
+async def jarvis_browser_search(q: str = ""):
+    import re, html, urllib.request, urllib.parse
+    from fastapi.responses import HTMLResponse
+    query = (q or "").strip()
+    if not query:
+        return HTMLResponse("<body style='font-family:-apple-system,sans-serif;background:#17171a;color:#fff;padding:24px;'>Type a search query above.</body>")
+    items = []
+    err = ""
+    try:
+        url = "https://html.duckduckgo.com/html/?q=" + urllib.parse.quote(query)
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; JARVISBrowser/1.0)"})
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            raw = resp.read().decode("utf-8", errors="replace")
+        # Extract result links and snippets
+        for m in re.finditer(r'<a[^>]*class="result__a"[^>]*href="([^"]+)"[^>]*>(.*?)</a>', raw, re.S):
+            href = html.unescape(m.group(1))
+            # Unwrap DuckDuckGo redirect URLs if present
+            if "uddg=" in href:
+                qs = urllib.parse.parse_qs(urllib.parse.urlparse(href).query)
+                href = qs.get("uddg", [href])[0]
+            title = re.sub(r'<[^>]+>', '', html.unescape(m.group(2))).strip()
+            if title and href.startswith(("http://", "https://")):
+                items.append((title, href))
+            if len(items) >= 12:
+                break
+    except Exception as e:
+        err = str(e)
+
+    safe_q = html.escape(query)
+    if items:
+        cards = "".join(
+            f'<a href="/api/browser-proxy?url={urllib.parse.quote(u, safe="")}" '
+            f'style="display:block;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.06);'
+            f'border:1px solid rgba(255,255,255,.1);text-decoration:none;color:#fff;transition:.15s;">'
+            f'<div style="font-size:.98rem;font-weight:700;color:#8ab4f8;margin-bottom:4px;">{html.escape(t)}</div>'
+            f'<div style="font-size:.76rem;color:#9aa0a6;word-break:break-all;">{html.escape(u)}</div></a>'
+            for t, u in items
+        )
+    else:
+        fallback = f"https://en.wikipedia.org/wiki/Special:Search?search={urllib.parse.quote(query)}"
+        cards = (
+            f'<div style="padding:16px;border-radius:14px;background:rgba(255,255,255,.06);font-size:.9rem;">'
+            f'No live results returned{(" (" + html.escape(err) + ")") if err else ""}. '
+            f'<a href="/api/browser-proxy?url={urllib.parse.quote(fallback, safe="")}" style="color:#8ab4f8;">Try Wikipedia search</a></div>'
+        )
+
+    page = f"""<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  *{{box-sizing:border-box;margin:0;padding:0}}
+  body{{background:#17171a;color:#e8eaed;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',sans-serif;padding:22px 16px 80px}}
+  .wrap{{max-width:740px;margin:0 auto;display:flex;flex-direction:column;gap:12px}}
+  form{{display:flex;gap:8px}}
+  input{{flex:1;padding:11px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:#242529;color:#fff;font-size:.92rem;outline:none}}
+  button{{border:none;border-radius:999px;padding:11px 18px;background:#8ab4f8;color:#000;font-weight:800;font-size:.86rem;cursor:pointer}}
+  a:hover{{background:rgba(255,255,255,.12)!important}}
+</style></head><body><div class="wrap">
+  <form action="/api/browser-search" method="get">
+    <input name="q" value="{safe_q}" placeholder="Search the web...">
+    <button type="submit">Search</button>
+  </form>
+  <div style="font-size:.78rem;color:#9aa0a6;padding:0 4px;">Results for <strong style="color:#fff;">{safe_q}</strong></div>
+  {cards}
+</div></body></html>"""
+    return HTMLResponse(content=page)
 
