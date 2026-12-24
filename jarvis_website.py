@@ -55359,6 +55359,7 @@ async def jarvis_browser_app():
     <input id="omni" type="text" placeholder="Search or enter URL (e.g. wikipedia.org or /music)" autocomplete="off">
     <button class="ibtn" id="star" title="Bookmark" onclick="toggleBm()" style="width:24px;height:24px">☆</button>
   </div>
+  <button class="bm" id="pxBtn" title="Toggle Proxy Mode (lets more sites load)" onclick="toggleProxy()" style="margin-right:2px;font-weight:700;">Proxy: ON</button>
   <button class="ibtn" title="Open Externally" onclick="popOut()">↗</button>
   <button class="ibtn" title="History" onclick="hist.style.display=hist.style.display==='flex'?'none':'flex';renderHist()">☰</button>
 </div>
@@ -55388,9 +55389,14 @@ const DEFS=[
   {name:"Super Lab",url:"/lab",c:"#bf5af2"},
   {name:"Arcade Pro",url:"/arcade-pro",c:"#ff375f"},
   {name:"Vault",url:"/vault",c:"#0a84ff"},
+  {name:"Archive",url:"https://archive.org",c:"#9aa0a6"},
+  {name:"Gutenberg",url:"https://www.gutenberg.org",c:"#fbbc05"},
+  {name:"MDN Docs",url:"https://developer.mozilla.org",c:"#4285f4"},
   {name:"System",url:"/system",c:"#64d2ff"}
 ];
 let bms=[];try{bms=JSON.parse(localStorage.getItem(BK)||"null")||DEFS.slice(0,5);}catch(_){bms=DEFS.slice(0,5);}
+let useProxy=localStorage.getItem("jarvis_chrome_proxy")!=="0";
+function toggleProxy(){useProxy=!useProxy;localStorage.setItem("jarvis_chrome_proxy",useProxy?"1":"0");document.getElementById("pxBtn").textContent="Proxy: "+(useProxy?"ON":"OFF");renderView();}
 let tabs=[{id:1,title:"CAHS News",url:"https://cahsnews.com"}], act=1;
 
 function cur(){return tabs.find(t=>t.id===act)||tabs[0];}
@@ -55412,7 +55418,7 @@ function renderBm(){
 function renderView(){
   const t=cur(); omni.value=t.url;
   if(!t.url){ntp.style.display="flex";frm.src="about:blank";}
-  else{ntp.style.display="none";frm.src=t.url;}
+  else{ntp.style.display="none";const isExt=/^https?:\/\//i.test(t.url);frm.src=(useProxy&&isExt)?"/api/browser-proxy?url="+encodeURIComponent(t.url):t.url;}
   renderTabs();renderBm();
 }
 function addTab(){const id=Date.now();tabs.push({id,title:"New Tab",url:""});act=id;renderView();}
@@ -55424,7 +55430,7 @@ function nav(raw){
   if(u){let h=[];try{h=JSON.parse(localStorage.getItem(HK)||"[]");}catch(_){}h.unshift({url:u,time:new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})});localStorage.setItem(HK,JSON.stringify(h.slice(0,40)));}
   renderView();
 }
-function reloadTab(){const u=cur().url;if(u){frm.src="about:blank";setTimeout(()=>frm.src=u,40);}}
+function reloadTab(){const u=cur().url;if(u){frm.src="about:blank";setTimeout(()=>renderView(),40);}}
 function popOut(){const u=cur().url;if(u)window.open(u,"_blank","noopener");}
 function toggleBm(){
   const u=cur().url;if(!u)return;
@@ -55440,4 +55446,43 @@ scGrid.innerHTML=DEFS.map(s=>`<button class="sc" onclick="nav('${s.url}')"><div 
 omni.addEventListener("keydown",e=>{if(e.key==="Enter")nav(omni.value);});
 renderView();
 </script></body></html>""")
+
+
+
+@app.get("/api/browser-proxy")
+async def jarvis_browser_proxy(url: str = ""):
+    import re, urllib.request, urllib.parse, ipaddress, socket
+    from fastapi.responses import HTMLResponse, Response
+    raw = (url or "").strip()
+    if not raw.startswith(("http://", "https://")):
+        return HTMLResponse("<h3>Invalid URL (must start with http:// or https://)</h3>", status_code=400)
+    parsed = urllib.parse.urlparse(raw)
+    host = parsed.hostname or ""
+    if not host or host in ("localhost", "127.0.0.1", "0.0.0.0"):
+        return HTMLResponse("<h3>Blocked address</h3>", status_code=403)
+    try:
+        ip = ipaddress.ip_address(socket.gethostbyname(host))
+        if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved:
+            return HTMLResponse("<h3>Blocked private address</h3>", status_code=403)
+    except Exception:
+        return HTMLResponse("<h3>Could not resolve host</h3>", status_code=400)
+    try:
+        req = urllib.request.Request(raw, headers={"User-Agent": "Mozilla/5.0 (compatible; JARVISBrowser/1.0)"})
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            ctype = resp.headers.get("Content-Type", "text/html; charset=utf-8")
+            body = resp.read()
+        if "text/html" in ctype.lower():
+            html = body.decode("utf-8", errors="replace")
+            base = f"{parsed.scheme}://{parsed.netloc}/"
+            inject = f'<base href="{base}">'
+            if "<head" in html.lower():
+                html = re.sub(r'(<head[^>]*>)', r'\1' + inject, html, count=1, flags=re.I)
+            else:
+                html = inject + html
+            # Strip meta X-Frame/CSP tags that might block rendering
+            html = re.sub(r'<meta[^>]+http-equiv=["\']?(?:Content-Security-Policy|X-Frame-Options)["\']?[^>]*>', '', html, flags=re.I)
+            return HTMLResponse(content=html, headers={"X-Frame-Options": "SAMEORIGIN"})
+        return Response(content=body, media_type=ctype.split(";")[0])
+    except Exception as e:
+        return HTMLResponse(f"<div style='font-family:sans-serif;padding:24px;'><h3>Could not load page</h3><p>{e}</p><p><a href='{raw}' target='_blank' rel='noopener'>Open directly in a new tab</a></p></div>", status_code=502)
 
