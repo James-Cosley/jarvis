@@ -5,7 +5,9 @@ import ipaddress
 import json
 import re
 import socket
+import ssl
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -106,17 +108,36 @@ def _validate_public_url(raw_url: str) -> urllib.parse.ParseResult:
 
 
 def _fetch_url(raw_url: str, timeout: int = 10, max_bytes: int = 2_500_000) -> tuple[bytes, str]:
-    req = urllib.request.Request(
-        raw_url,
-        headers={
-            "User-Agent": "Mozilla/5.0 (compatible; JARVISMegaOS/1.0)",
-            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-        },
-    )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
+    headers = {
+        "User-Agent": (
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+            "AppleWebKit/537.36 (KHTML, like Gecko) "
+            "Chrome/131.0.0.0 Safari/537.36"
+        ),
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+        "Accept-Language": "en-US,en;q=0.9",
+    }
+    req = urllib.request.Request(raw_url, headers=headers)
+
+    # First try: standard verified SSL context
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            ctype = resp.headers.get("Content-Type", "text/html; charset=utf-8")
+            return resp.read(max_bytes), ctype
+    except urllib.error.URLError as exc:
+        if "SSLV3_ALERT_HANDSHAKE_FAILURE" not in str(exc) and "SSL" not in str(exc):
+            raise
+
+    # Fallback: broader TLS cipher compatibility for OpenSSL 3.x
+    ctx = ssl.create_default_context()
+    try:
+        ctx.set_ciphers("DEFAULT@SECLEVEL=1")
+    except ssl.SSLError:
+        pass
+    ctx.minimum_version = ssl.TLSVersion.TLSv1_2
+    with urllib.request.urlopen(req, timeout=timeout, context=ctx) as resp:
         ctype = resp.headers.get("Content-Type", "text/html; charset=utf-8")
-        body = resp.read(max_bytes)
-    return body, ctype
+        return resp.read(max_bytes), ctype
 
 
 class BookmarkIn(BaseModel):
