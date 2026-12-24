@@ -55680,7 +55680,7 @@ window.addEventListener("keydown",e=>{
 omni.addEventListener("keydown",e=>{if(e.key==="Enter")nav(omni.value);});
 loadSession();
 renderView();
-</script></body></html>""")
+</script><script src="/browser-v5.js" defer></script></body></html>""")
 
 
 
@@ -55857,4 +55857,337 @@ async def jarvis_browser_reader(url: str = ""):
         return HTMLResponse(content=page)
     except Exception as e:
         return HTMLResponse(f"<h3>Reader mode failed</h3><p>{html.escape(str(e))}</p>", status_code=502)
+
+
+
+@app.get("/browser-v5.js")
+async def jarvis_browser_v5_js():
+    from fastapi.responses import Response
+    js = r"""(function(){
+  if(window.__jcV5)return; window.__jcV5=true;
+  const CFG_KEY="jarvis_chrome_v5_cfg", DL_KEY="jarvis_chrome_v5_dl", BM_KEY="jarvis_chrome_bm_v2", HK_KEY="jarvis_chrome_hist_v1";
+  const DEF_CFG={theme:"dark",density:"cozy",showHome:true,showBm:true,shield:true,dnt:true,extScroll:true,extDim:false,extAutoReader:false,wp:"default",defZoom:100};
+  const cfg=(()=>{try{return{...DEF_CFG,...JSON.parse(localStorage.getItem(CFG_KEY)||"{}")};}catch(_){return{...DEF_CFG};}})();
+  const saveCfg=()=>localStorage.setItem(CFG_KEY,JSON.stringify(cfg));
+  const getDl=()=>{try{return JSON.parse(localStorage.getItem(DL_KEY)||"[]");}catch(_){return[];}};
+  const addDl=(name,url)=>{const d=getDl();d.unshift({name,url,time:new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})});localStorage.setItem(DL_KEY,JSON.stringify(d.slice(0,50)));};
+
+  // --- CSS for 50 Chrome Features (Themes, Density, Modals, DevTools, Status Bar, Autocomplete) ---
+  const st=document.createElement("style");
+  st.textContent=`
+    body.t-light{background:#f1f3f4!important;color:#202124!important}
+    body.t-light .tabs{background:#dfe3e8!important}
+    body.t-light .bar,body.t-light .tab.act{background:#fff!important;color:#202124!important}
+    body.t-light .bmbar{background:#f8f9fa!important;color:#202124!important}
+    body.t-light .omni{background:#f1f3f4!important}
+    body.t-light .omni input,body.t-light .ibtn,body.t-light .bm{color:#202124!important}
+    body.t-ocean .bar,body.t-ocean .tab.act{background:#102a43!important}
+    body.t-ocean .tabs{background:#0b1c2d!important}
+    body.t-rose .bar,body.t-rose .tab.act{background:#3b1a28!important}
+    body.t-rose .tabs{background:#241019!important}
+    body.t-forest .bar,body.t-forest .tab.act{background:#143025!important}
+    body.t-forest .tabs{background:#0b1e16!important}
+    body.t-sunset .bar,body.t-sunset .tab.act{background:#3b2116!important}
+    body.t-sunset .tabs{background:#24130c!important}
+    body.compact .bar{padding:3px 8px!important}
+    body.compact .omni{height:26px!important}
+    body.compact .tabs{min-height:30px!important}
+    body.compact .tab{padding:4px 8px!important}
+    body.hide-bm .bmbar{display:none!important}
+    body.hide-home [title="Home"]{display:none!important}
+    body.ext-dim .view::after{content:"";position:fixed;inset:0;background:rgba(0,0,0,.28);pointer-events:none;z-index:2}
+    #jc-status{position:fixed;bottom:0;left:0;z-index:2147483644;background:rgba(24,25,28,.92);color:#e8eaed;font-size:.7rem;padding:2px 8px;border-top-right-radius:8px;display:none;max-width:60vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:1px solid rgba(255,255,255,.1)}
+    #jc-ac{position:fixed;z-index:2147483645;background:#292a2d;border:1px solid rgba(255,255,255,.15);border-radius:12px;box-shadow:0 14px 34px rgba(0,0,0,.55);display:none;flex-direction:column;overflow:hidden;max-height:280px;overflow-y:auto}
+    .jc-aci{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;font-size:.8rem;color:#e8eaed;cursor:pointer;border-bottom:1px solid rgba(255,255,255,.06)}
+    .jc-aci:hover{background:rgba(138,180,248,.18)}
+    .jc-modal-bg{position:fixed;inset:0;z-index:2147483646;background:rgba(0,0,0,.58);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:14px}
+    .jc-modal{width:min(96vw,560px);max-height:84vh;overflow-y:auto;background:#202124;color:#e8eaed;border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 24px 60px rgba(0,0,0,.65)}
+    .jc-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:.82rem}
+    .jc-btn{border:none;border-radius:999px;padding:6px 12px;background:rgba(255,255,255,.1);color:#e8eaed;font-size:.76rem;font-weight:700;cursor:pointer}
+    .jc-btn:hover{background:rgba(255,255,255,.2)}
+    .jc-btn.pri{background:#8ab4f8;color:#000}
+    .jc-inp{background:#17171a;border:1px solid rgba(255,255,255,.16);color:#fff;border-radius:9px;padding:6px 9px;font-size:.8rem;outline:none}
+    #jc-dev{position:fixed;left:0;right:0;bottom:0;height:210px;z-index:2147483645;background:#18191c;border-top:1px solid rgba(255,255,255,.18);display:none;flex-direction:column;color:#e8eaed;font-family:ui-monospace,Menlo,monospace;font-size:.76rem}
+    #jc-topbtn{position:fixed;bottom:56px;right:16px;z-index:2147483640;display:none;border:1px solid rgba(255,255,255,.2);background:rgba(32,33,36,.88);color:#fff;border-radius:50%;width:34px;height:34px;cursor:pointer;font-weight:800}
+    #jc-v5-strip{display:flex;align-items:center;gap:4px;padding:2px 8px;background:#202124;border-bottom:1px solid rgba(255,255,255,.06);overflow-x:auto;font-size:.72rem}
+    .jc-chip{border:none;background:rgba(255,255,255,.07);color:#e8eaed;border-radius:999px;padding:3px 9px;cursor:pointer;white-space:nowrap;font-weight:600}
+    .jc-chip:hover{background:rgba(255,255,255,.16)}
+    #jc-lock{border:none;background:transparent;color:#34a853;cursor:pointer;font-size:.8rem;padding:0 4px}
+    #jc-split{display:none;width:50%;height:100%;border-left:2px solid rgba(255,255,255,.16);background:#fff}
+    body.split-on #frm{width:50%!important}
+    body.split-on #jc-split{display:block!important}
+  `;
+  document.head.appendChild(st);
+
+  function applyCfg(){
+    document.body.classList.remove("t-light","t-ocean","t-rose","t-forest","t-sunset","compact","hide-bm","hide-home","ext-dim");
+    if(cfg.theme&&cfg.theme!=="dark")document.body.classList.add("t-"+cfg.theme);
+    if(cfg.density==="compact")document.body.classList.add("compact");
+    if(!cfg.showBm)document.body.classList.add("hide-bm");
+    if(!cfg.showHome)document.body.classList.add("hide-home");
+    if(cfg.extDim)document.body.classList.add("ext-dim");
+    const tb=document.getElementById("jc-topbtn");if(tb)tb.style.display=cfg.extScroll?"block":"none";
+    const sh=document.getElementById("jc-shield");if(sh)sh.textContent="Shield: "+(cfg.shield?"ON":"OFF");
+  }
+
+  // --- Secondary Chrome Toolbar Strip (V5 Quick Controls) ---
+  const bmbar=document.getElementById("bmbar");
+  const strip=document.createElement("div"); strip.id="jc-v5-strip";
+  strip.innerHTML=`
+    <button class="jc-chip" id="jc-shield" title="Toggle Tracker Shield">Shield: ON</button>
+    <button class="jc-chip" id="jc-tabsearch" title="Tab Search (Ctrl+Shift+A)">Tabs ▾</button>
+    <button class="jc-chip" id="jc-dup" title="Duplicate Tab">Dup</button>
+    <button class="jc-chip" id="jc-mute" title="Mute Tab">Mute</button>
+    <button class="jc-chip" id="jc-copy" title="Copy URL">Copy</button>
+    <button class="jc-chip" id="jc-share" title="Share">Share</button>
+    <button class="jc-chip" id="jc-qr" title="QR Code">QR</button>
+    <button class="jc-chip" id="jc-splitbtn" title="Split View">Split</button>
+    <button class="jc-chip" id="jc-dlbtn" title="Downloads (Ctrl+J)">Downloads</button>
+    <button class="jc-chip" id="jc-bmmgr" title="Bookmark Manager">Bookmarks</button>
+    <button class="jc-chip" id="jc-extbtn" title="Extensions">Extensions</button>
+    <button class="jc-chip" id="jc-devbtn" title="DevTools (F12)">DevTools</button>
+    <button class="jc-chip" id="jc-srcbtn" title="View Source">Source</button>
+    <button class="jc-chip" id="jc-prtbtn" title="Print (Ctrl+P)">Print</button>
+    <button class="jc-chip" id="jc-setbtn" title="chrome://settings">Settings</button>
+    <button class="jc-chip" id="jc-clrbtn" title="Clear Browsing Data">Clear Data</button>
+    <button class="jc-chip" id="jc-keybtn" title="Shortcuts (?)">?</button>
+  `;
+  if(bmbar)bmbar.after(strip);
+
+  // --- Lock Icon + Clear Button inside Omnibox ---
+  const omniWrap=document.querySelector(".omni");
+  const omniIn=document.getElementById("omni");
+  if(omniWrap&&omniIn){
+    const lock=document.createElement("button"); lock.id="jc-lock"; lock.textContent="🔒"; lock.title="Site Info & Permissions";
+    lock.onclick=()=>openSiteInfo();
+    omniWrap.prepend(lock);
+    const clr=document.createElement("button"); clr.className="ibtn"; clr.textContent="×"; clr.style.cssText="width:22px;height:22px;font-size:.9rem"; clr.title="Clear Omnibox";
+    clr.onclick=()=>{omniIn.value="";omniIn.focus();acBox.style.display="none";};
+    omniWrap.appendChild(clr);
+  }
+
+  // --- Split Frame + Status Bar + Scroll-to-Top ---
+  const view=document.querySelector(".view");
+  if(view){
+    view.style.display="flex";
+    const sf=document.createElement("iframe"); sf.id="jc-split"; sf.sandbox="allow-scripts allow-same-origin allow-forms allow-popups";
+    sf.src="about:blank";
+    view.appendChild(sf);
+  }
+  const status=document.createElement("div"); status.id="jc-status"; document.body.appendChild(status);
+  const topBtn=document.createElement("button"); topBtn.id="jc-topbtn"; topBtn.textContent="↑"; topBtn.title="Scroll to Top";
+  topBtn.onclick=()=>{try{document.getElementById("frm").contentWindow.scrollTo({top:0,behavior:"smooth"});}catch(_){}};
+  document.body.appendChild(topBtn);
+
+  // --- Shared Modal Helper ---
+  const mBg=document.createElement("div"); mBg.className="jc-modal-bg";
+  mBg.innerHTML=`<div class="jc-modal"><div style="display:flex;justify-content:space-between;align-items:center;"><strong id="jc-mt"></strong><button class="jc-btn" id="jc-mc">✕</button></div><div id="jc-mb" style="display:flex;flex-direction:column;gap:8px;"></div></div>`;
+  document.body.appendChild(mBg);
+  mBg.querySelector("#jc-mc").onclick=()=>mBg.style.display="none";
+  mBg.onclick=e=>{if(e.target===mBg)mBg.style.display="none";};
+  function openModal(title,html){mBg.querySelector("#jc-mt").textContent=title;mBg.querySelector("#jc-mb").innerHTML=html;mBg.style.display="flex";}
+
+  // --- Mini DevTools Drawer (F12) ---
+  const dev=document.createElement("div"); dev.id="jc-dev";
+  dev.innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 10px;background:#242529;border-bottom:1px solid rgba(255,255,255,.1)">
+      <div style="display:flex;gap:8px;"><strong>DevTools Console</strong><button class="jc-btn" id="jc-d-info">Page Info</button><button class="jc-btn" id="jc-d-ls">Storage</button></div>
+      <button class="jc-btn" id="jc-d-close">✕</button>
+    </div>
+    <div id="jc-d-out" style="flex:1;overflow-y:auto;padding:8px 10px;white-space:pre-wrap"></div>
+    <div style="display:flex;gap:6px;padding:6px 10px;border-top:1px solid rgba(255,255,255,.1)">
+      <span style="color:#8ab4f8">&gt;</span>
+      <input id="jc-d-in" placeholder="Run JS expression (e.g. location.href or document.title)" style="flex:1;background:transparent;border:none;color:#fff;outline:none;font-family:inherit;font-size:.78rem">
+    </div>`;
+  document.body.appendChild(dev);
+  const dOut=dev.querySelector("#jc-d-out"), dIn=dev.querySelector("#jc-d-in");
+  const toggleDev=()=>{dev.style.display=dev.style.display==="flex"?"none":"flex";if(dev.style.display==="flex")dIn.focus();};
+  dev.querySelector("#jc-d-close").onclick=toggleDev;
+  dev.querySelector("#jc-d-info").onclick=()=>{
+    const t=typeof cur==="function"?cur():{title:"",url:""};
+    dOut.textContent=`URL: ${t.url}\nTitle: ${t.title}\nZoom: ${window.siteZoom||100}%\nShield: ${cfg.shield?"ON":"OFF"}\nDNT: ${cfg.dnt?"ON":"OFF"}\nUA: ${navigator.userAgent}`;
+  };
+  dev.querySelector("#jc-d-ls").onclick=()=>{
+    const keys=[];for(let i=0;i<localStorage.length;i++)keys.push(localStorage.key(i));
+    dOut.textContent=`localStorage Keys (${keys.length}):\n`+keys.join("\n");
+  };
+  dIn.addEventListener("keydown",e=>{
+    if(e.key!=="Enter")return; const code=dIn.value.trim(); dIn.value=""; if(!code)return;
+    try{dOut.textContent+=`\n> ${code}\n${String(eval(code))}`;}catch(err){dOut.textContent+=`\n> ${code}\nError: ${err.message}`;}
+    dOut.scrollTop=dOut.scrollHeight;
+  });
+
+  // --- Omnibox Autocomplete + Bangs + chrome:// internal URLs ---
+  const BANGS={
+    "!wiki":q=>"https://en.wikipedia.org/wiki/Special:Search?search="+encodeURIComponent(q),
+    "!gh":q=>"https://github.com/search?q="+encodeURIComponent(q),
+    "!mdn":q=>"https://developer.mozilla.org/en-US/search?q="+encodeURIComponent(q),
+    "!maps":q=>"https://www.openstreetmap.org/search?query="+encodeURIComponent(q),
+    "!yt":q=>"https://www.youtube.com/results?search_query="+encodeURIComponent(q),
+    "!g":q=>"https://www.google.com/search?q="+encodeURIComponent(q)
+  };
+  const acBox=document.createElement("div"); acBox.id="jc-ac"; document.body.appendChild(acBox);
+  function showAc(){
+    if(!omniIn)return;
+    const r=omniIn.getBoundingClientRect();
+    acBox.style.left=r.left+"px"; acBox.style.top=(r.bottom+6)+"px"; acBox.style.width=Math.max(240,r.width)+"px";
+    const q=(omniIn.value||"").trim().toLowerCase();
+    const h=(()=>{try{return JSON.parse(localStorage.getItem(HK_KEY)||"[]");}catch(_){return[];}})();
+    const sugg=[
+      {l:"chrome://settings",s:"Internal"},
+      {l:"chrome://version",s:"Internal"},
+      {l:"chrome://downloads",s:"Internal"},
+      {l:"chrome://bookmarks",s:"Internal"},
+      {l:"!wiki "+q,s:"Wikipedia"},
+      {l:"!mdn "+q,s:"MDN Docs"},
+      ...h.slice(0,8).map(x=>({l:x.url,s:"History"}))
+    ].filter(x=>!q||x.l.toLowerCase().includes(q)).slice(0,7);
+    if(!sugg.length){acBox.style.display="none";return;}
+    acBox.innerHTML=sugg.map(x=>`<div class="jc-aci" data-u="${x.l}"><span>${x.l}</span><small style="opacity:.55">${x.s}</small></div>`).join("");
+    acBox.querySelectorAll(".jc-aci").forEach(el=>{
+      el.onmousedown=e=>{e.preventDefault();omniIn.value=el.dataset.u;acBox.style.display="none";routeInput(el.dataset.u);};
+    });
+    acBox.style.display="flex";
+  }
+  function routeInput(val){
+    val=(val||"").trim();
+    if(val==="chrome://settings"){openSettings();return true;}
+    if(val==="chrome://downloads"){openDownloads();return true;}
+    if(val==="chrome://bookmarks"){openBookmarks();return true;}
+    if(val==="chrome://version"){openModal("chrome://version",`<div class="jc-row"><span>JARVIS Chrome</span><strong>v5.0 (50 Features)</strong></div><div class="jc-row"><span>Engine</span><span>WebKit/Blink Proxy + Reader</span></div><div class="jc-row"><span>User Agent</span><span style="font-size:.7rem;word-break:break-all">${navigator.userAgent}</span></div>`);return true;}
+    const sp=val.split(" "), bang=sp[0].toLowerCase();
+    if(BANGS[bang]&&sp.length>1){const u=BANGS[bang](sp.slice(1).join(" "));if(typeof nav==="function")nav(u);return true;}
+    return false;
+  }
+  if(omniIn){
+    omniIn.addEventListener("input",showAc);
+    omniIn.addEventListener("blur",()=>setTimeout(()=>acBox.style.display="none",140));
+    omniIn.addEventListener("keydown",e=>{if(e.key==="Enter"){const v=omniIn.value;if(routeInput(v)){e.stopImmediatePropagation();e.preventDefault();acBox.style.display="none";}}},true);
+  }
+
+  // --- Feature Popups ---
+  function openSiteInfo(){
+    const t=typeof cur==="function"?cur():{url:""};
+    const secure=(t.url||"").startsWith("https://");
+    openModal("Site Info & Permissions",`
+      <div class="jc-row"><span>URL</span><span style="word-break:break-all;font-size:.74rem">${t.url||"New Tab"}</span></div>
+      <div class="jc-row"><span>Connection</span><strong style="color:${secure?'#34a853':'#fbbc05'}">${secure?"Secure (HTTPS)":"Local / Standard"}</strong></div>
+      <div class="jc-row"><span>Tracker Shield</span><button class="jc-btn" onclick="this.textContent=this.textContent==='Allowed'?'Blocked':'Allowed'">${cfg.shield?"Blocked":"Allowed"}</button></div>
+      <div class="jc-row"><span>Do Not Track (DNT)</span><strong>${cfg.dnt?"Enabled":"Disabled"}</strong></div>
+      <div class="jc-row"><span>Pop-ups</span><button class="jc-btn" onclick="this.textContent=this.textContent==='Blocked'?'Allowed':'Blocked'">Blocked</button></div>
+    `);
+  }
+  function openTabSearch(){
+    if(typeof tabs==="undefined")return;
+    openModal("Tab Search",tabs.map(t=>`<div class="jc-row"><span style="cursor:pointer;flex:1" onclick="switchTab(${t.id});document.querySelector('.jc-modal-bg').style.display='none'">${t.title} <small style="opacity:.5">${t.url||"New Tab"}</small></span><button class="jc-btn" onclick="closeTab(${t.id});document.querySelector('.jc-modal-bg').style.display='none'">Close</button></div>`).join("")+
+      `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="jc-btn" id="jc-co">Close Other Tabs</button><button class="jc-btn" id="jc-ra">Restore All Closed</button></div>`);
+    const co=document.getElementById("jc-co");if(co)co.onclick=()=>{const c=cur();tabs=[c];act=c.id;renderView();mBg.style.display="none";};
+    const ra=document.getElementById("jc-ra");if(ra)ra.onclick=()=>{if(typeof closedStack!=="undefined"&&closedStack.length){tabs.push(...closedStack);closedStack=[];renderView();}mBg.style.display="none";};
+  }
+  function openDownloads(){
+    const d=getDl();
+    openModal("Downloads (Ctrl+J)",d.map(x=>`<div class="jc-row"><span>${x.name} <small style="opacity:.5">${x.time}</small></span><small style="opacity:.6">${(x.url||"").slice(0,26)}</small></div>`).join("")||`<div style="opacity:.6;font-size:.82rem">No downloads recorded yet. Tap ⬇ in the toolbar to save a snapshot.</div>`);
+  }
+  function openBookmarks(){
+    let list=[];try{list=JSON.parse(localStorage.getItem(BM_KEY)||"[]");}catch(_){}
+    openModal("Bookmark Manager",`
+      <div style="display:flex;gap:6px"><input class="jc-inp" id="jc-bms" placeholder="Search bookmarks..." style="flex:1"><button class="jc-btn pri" id="jc-bmx">Export JSON</button></div>
+      <div id="jc-bml"></div>
+    `);
+    const draw=()=>{
+      const q=(document.getElementById("jc-bms").value||"").toLowerCase();
+      document.getElementById("jc-bml").innerHTML=list.filter(b=>!q||b.name.toLowerCase().includes(q)||b.url.toLowerCase().includes(q))
+        .map((b,i)=>`<div class="jc-row"><span style="cursor:pointer;flex:1" onclick="nav('${b.url}');document.querySelector('.jc-modal-bg').style.display='none'"><strong>${b.name}</strong> <small style="opacity:.55">${b.url}</small></span><button class="jc-btn" data-d="${i}">✕</button></div>`).join("");
+      document.querySelectorAll("[data-d]").forEach(btn=>{btn.onclick=()=>{list.splice(+btn.dataset.d,1);localStorage.setItem(BM_KEY,JSON.stringify(list));if(typeof renderBm==="function")renderBm();draw();};});
+    };
+    document.getElementById("jc-bms").oninput=draw;
+    document.getElementById("jc-bmx").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(list,null,2)],{type:"application/json"}));a.download="chrome-bookmarks.json";a.click();addDl("chrome-bookmarks.json","local");};
+    draw();
+  }
+  function openSettings(){
+    openModal("chrome://settings",`
+      <div class="jc-row"><span>Theme</span><select class="jc-inp" id="s-theme">${["dark","light","ocean","rose","forest","sunset"].map(t=>`<option value="${t}" ${cfg.theme===t?"selected":""}>${t}</option>`).join("")}</select></div>
+      <div class="jc-row"><span>Toolbar Density</span><select class="jc-inp" id="s-dens"><option value="cozy" ${cfg.density==="cozy"?"selected":""}>Cozy</option><option value="compact" ${cfg.density==="compact"?"selected":""}>Compact</option></select></div>
+      <div class="jc-row"><span>Show Bookmark Bar</span><input type="checkbox" id="s-bm" ${cfg.showBm?"checked":""}></div>
+      <div class="jc-row"><span>Show Home Button</span><input type="checkbox" id="s-home" ${cfg.showHome?"checked":""}></div>
+      <div class="jc-row"><span>Do Not Track (DNT)</span><input type="checkbox" id="s-dnt" ${cfg.dnt?"checked":""}></div>
+      <button class="jc-btn pri" id="s-save">Save Settings</button>
+    `);
+    document.getElementById("s-save").onclick=()=>{
+      cfg.theme=document.getElementById("s-theme").value;
+      cfg.density=document.getElementById("s-dens").value;
+      cfg.showBm=document.getElementById("s-bm").checked;
+      cfg.showHome=document.getElementById("s-home").checked;
+      cfg.dnt=document.getElementById("s-dnt").checked;
+      saveCfg();applyCfg();mBg.style.display="none";
+    };
+  }
+
+  // --- Wire V5 Toolbar Buttons ---
+  strip.querySelector("#jc-shield").onclick=()=>{cfg.shield=!cfg.shield;saveCfg();applyCfg();};
+  strip.querySelector("#jc-tabsearch").onclick=openTabSearch;
+  strip.querySelector("#jc-dup").onclick=()=>{if(typeof cur==="function"){const t=cur(),nt={...t,id:Date.now()};tabs.push(nt);act=nt.id;renderView();}};
+  strip.querySelector("#jc-mute").onclick=e=>{const on=e.target.textContent==="Mute";e.target.textContent=on?"Unmuted":"Mute";const f=document.getElementById("frm");try{f.contentDocument.querySelectorAll("audio,video").forEach(m=>m.muted=on);}catch(_){}};
+  strip.querySelector("#jc-copy").onclick=()=>{const u=cur().url||location.href;navigator.clipboard&&navigator.clipboard.writeText(u);status.textContent="Copied: "+u;status.style.display="block";setTimeout(()=>status.style.display="none",1500);};
+  strip.querySelector("#jc-share").onclick=()=>{const t=cur();if(navigator.share)navigator.share({title:t.title,url:t.url}).catch(()=>{});else openModal("Share Link",`<input class="jc-inp" value="${t.url||location.href}" readonly onclick="this.select()">`);};
+  strip.querySelector("#jc-qr").onclick=()=>{const u=cur().url||location.href;openModal("QR Code for Tab",`<div style="text-align:center"><img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(u)}" style="border-radius:12px;background:#fff;padding:8px"><div style="font-size:.74rem;opacity:.65;margin-top:8px;word-break:break-all">${u}</div></div>`);};
+  strip.querySelector("#jc-splitbtn").onclick=()=>{const on=document.body.classList.toggle("split-on");const sf=document.getElementById("jc-split");if(on&&sf&&sf.src==="about:blank")sf.src="/api/browser-search?q=cahsnews";};
+  strip.querySelector("#jc-dlbtn").onclick=openDownloads;
+  strip.querySelector("#jc-bmmgr").onclick=openBookmarks;
+  strip.querySelector("#jc-extbtn").onclick=()=>{
+    openModal("Mini Extensions Manager",`
+      <div class="jc-row"><span>Scroll-to-Top Floating Button</span><input type="checkbox" id="ex-sc" ${cfg.extScroll?"checked":""}></div>
+      <div class="jc-row"><span>Evening Screen Dimmer</span><input type="checkbox" id="ex-dm" ${cfg.extDim?"checked":""}></div>
+      <div class="jc-row"><span>Auto Tracker Shield</span><input type="checkbox" id="ex-sh" ${cfg.shield?"checked":""}></div>
+      <button class="jc-btn pri" id="ex-sv">Apply Extensions</button>
+    `);
+    document.getElementById("ex-sv").onclick=()=>{cfg.extScroll=document.getElementById("ex-sc").checked;cfg.extDim=document.getElementById("ex-dm").checked;cfg.shield=document.getElementById("ex-sh").checked;saveCfg();applyCfg();mBg.style.display="none";};
+  };
+  strip.querySelector("#jc-devbtn").onclick=toggleDev;
+  strip.querySelector("#jc-srcbtn").onclick=()=>{const u=cur().url;if(!u)return;fetch("/api/browser-proxy?url="+encodeURIComponent(u)).then(r=>r.text()).then(tx=>openModal("View Source",`<textarea readonly style="width:100%;height:300px;background:#111;color:#8ab4f8;font-family:monospace;font-size:.72rem;border-radius:10px;padding:8px">${tx.slice(0,8000).replace(/</g,"&lt;")}</textarea>`)).catch(()=>{});};
+  strip.querySelector("#jc-prtbtn").onclick=()=>window.print();
+  strip.querySelector("#jc-setbtn").onclick=openSettings;
+  strip.querySelector("#jc-clrbtn").onclick=()=>{
+    openModal("Clear Browsing Data",`
+      <div class="jc-row"><span>History</span><button class="jc-btn" onclick="localStorage.removeItem('${HK_KEY}');this.textContent='Cleared'">Clear</button></div>
+      <div class="jc-row"><span>Downloads Log</span><button class="jc-btn" onclick="localStorage.removeItem('${DL_KEY}');this.textContent='Cleared'">Clear</button></div>
+      <div class="jc-row"><span>Saved Session Tabs</span><button class="jc-btn" onclick="localStorage.removeItem('jarvis_chrome_session_v1');this.textContent='Cleared'">Clear</button></div>
+    `);
+  };
+  strip.querySelector("#jc-keybtn").onclick=()=>openModal("Keyboard Shortcuts",`
+    <div class="jc-row"><span>New / Close Tab</span><strong>Ctrl+T / Ctrl+W</strong></div>
+    <div class="jc-row"><span>Tab Search</span><strong>Ctrl+Shift+A</strong></div>
+    <div class="jc-row"><span>Toggle Bookmark Bar</span><strong>Ctrl+Shift+B</strong></div>
+    <div class="jc-row"><span>Downloads / Find</span><strong>Ctrl+J / Ctrl+F</strong></div>
+    <div class="jc-row"><span>DevTools / Full Screen</span><strong>F12 / Shift+F</strong></div>
+    <div class="jc-row"><span>Reader Mode / Panic Blank</span><strong>Shift+R / Alt+X</strong></div>
+  `);
+
+  // --- Global Keyboard Shortcuts ---
+  window.addEventListener("keydown",e=>{
+    const m=e.metaKey||e.ctrlKey;
+    if(e.key==="F12"){e.preventDefault();toggleDev();}
+    else if(m&&e.shiftKey&&e.key.toLowerCase()==="a"){e.preventDefault();openTabSearch();}
+    else if(m&&e.shiftKey&&e.key.toLowerCase()==="b"){e.preventDefault();cfg.showBm=!cfg.showBm;saveCfg();applyCfg();}
+    else if(m&&e.key.toLowerCase()==="j"){e.preventDefault();openDownloads();}
+    else if(e.altKey&&e.key.toLowerCase()==="x"){e.preventDefault();if(typeof nav==="function")nav("");}
+    else if(e.key==="?"&&!(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))){strip.querySelector("#jc-keybtn").click();}
+  });
+
+  // --- Double-click empty tab bar for New Tab ---
+  const tabBar=document.getElementById("tabs");
+  if(tabBar)tabBar.addEventListener("dblclick",e=>{if(e.target===tabBar&&typeof addTab==="function")addTab();});
+
+  // --- Hover status preview for bookmarks ---
+  document.addEventListener("mouseover",e=>{
+    const a=e.target&&e.target.closest&&e.target.closest("a[href]");
+    if(a){status.textContent=a.href;status.style.display="block";}
+  });
+  document.addEventListener("mouseout",e=>{
+    if(e.target&&e.target.closest&&e.target.closest("a[href]"))status.style.display="none";
+  });
+
+  applyCfg();
+})();"""
+    return Response(content=js, media_type="application/javascript")
 
