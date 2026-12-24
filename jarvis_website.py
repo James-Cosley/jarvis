@@ -8692,98 +8692,6 @@ async def jarvis_hoops_random_page():
     return HTMLResponse(html)
 
 
-@app.get("/focus")
-async def arc_focus_timer_page():
-    from fastapi.responses import HTMLResponse
-    html = """<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>jarvis // ARC FOCUS TIMER</title>
-  <style>
-    :root { --bg:#040914; --panel:rgba(10,22,42,0.94); --border:rgba(0,243,255,0.28); --cyan:#00f3ff; --text:#e2f1ff; --muted:#7aa2c4; }
-    * { box-sizing:border-box; margin:0; padding:0; }
-    body { font-family:"Segoe UI",system-ui,sans-serif; background:radial-gradient(circle at 50% 10%,#0b1f3a 0%,var(--bg) 72%); color:var(--text); min-height:100vh; }
-    .wrap { max-width:760px; margin:0 auto; padding:26px 18px 48px; display:flex; flex-direction:column; gap:18px; }
-    .card { background:var(--panel); border:1px solid var(--border); border-radius:18px; padding:24px; text-align:center; }
-    .ring { width:230px; height:230px; border-radius:50%; border:6px solid var(--cyan); box-shadow:0 0 34px rgba(0,243,255,0.28), inset 0 0 24px rgba(0,243,255,0.2); margin:18px auto; display:flex; flex-direction:column; justify-content:center; align-items:center; }
-    .btn { background:rgba(0,243,255,0.12); border:1px solid var(--border); color:var(--cyan); padding:9px 16px; border-radius:9px; font-weight:700; cursor:pointer; margin:4px; }
-    .btn:hover { background:rgba(0,243,255,0.25); }
-    input { width:100%; background:#020711; border:1px solid var(--border); color:var(--text); padding:10px 12px; border-radius:9px; margin-bottom:12px; }
-  </style>
-<style id='jarvis-ios-theme'>:root{--ios-bg:radial-gradient(circle at 18% 12%,#1c2538 0%,#0b101b 48%,#000 100%);--ios-glass:rgba(255,255,255,.09);--ios-glass-strong:rgba(255,255,255,.14);--ios-border:rgba(255,255,255,.16);--ios-blue:#0a84ff;--ios-green:#30d158;--ios-pink:#ff375f;--ios-text:#f5f5f7;--ios-muted:rgba(235,235,245,.65)}html,body{background:var(--ios-bg) fixed!important;color:var(--ios-text)!important;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text','Segoe UI',sans-serif!important;-webkit-font-smoothing:antialiased}.card,.panel,.hud-card,.box,.container,.chat-container,.messages,#chat-box,main{backdrop-filter:blur(22px) saturate(150%);-webkit-backdrop-filter:blur(22px) saturate(150%);border-radius:24px!important}.card,.panel,.hud-card,.box{background:var(--ios-glass)!important;border:1px solid var(--ios-border)!important;box-shadow:0 10px 30px rgba(0,0,0,.35)!important}.toolbar,.actions,.btn-row,.quick-actions{display:flex!important;flex-wrap:wrap!important;gap:8px!important;align-items:center!important}button,.btn,.btn-outline,a.btn-outline{background:var(--ios-glass-strong)!important;border:1px solid var(--ios-border)!important;color:var(--ios-text)!important;border-radius:999px!important;padding:8px 14px!important;font-weight:600!important;font-size:.85rem!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);transition:transform .12s ease,background .15s ease!important;display:inline-flex!important;align-items:center!important;gap:6px!important}button:active,.btn:active,.btn-outline:active,a.btn-outline:active{transform:scale(.95)!important;background:rgba(255,255,255,.24)!important}button[type='submit'],#send-btn,.btn-primary{background:var(--ios-blue)!important;border-color:rgba(255,255,255,.2)!important;color:#fff!important}input[type='text'],input[type='search'],textarea,select{background:rgba(118,118,128,.24)!important;border:1px solid rgba(255,255,255,.14)!important;color:#fff!important;border-radius:18px!important;padding:10px 14px!important;outline:none!important}input::placeholder,textarea::placeholder{color:var(--ios-muted)!important}.user-msg{background:var(--ios-blue)!important;color:#fff!important;border-radius:20px 20px 6px 20px!important;border:none!important}.bot-msg{background:rgba(58,58,60,.78)!important;color:var(--ios-text)!important;border-radius:20px 20px 20px 6px!important;border:1px solid rgba(255,255,255,.08)!important}#jarvis-player-bar{background:rgba(20,20,24,.78)!important;backdrop-filter:blur(26px) saturate(180%)!important;-webkit-backdrop-filter:blur(26px) saturate(180%)!important;border-top:1px solid rgba(255,255,255,.16)!important;border-radius:22px 22px 0 0!important}</style><link rel='manifest' href='/manifest.json'><meta name='apple-mobile-web-app-capable' content='yes'><meta name='apple-mobile-web-app-status-bar-style' content='black-translucent'><meta name='apple-mobile-web-app-title' content='JARVIS'><meta name='theme-color' content='#0b101b'><meta name='viewport' content='width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover'><meta name='mobile-web-app-capable' content='yes'><meta name='apple-mobile-web-app-capable' content='yes'><meta name='apple-mobile-web-app-status-bar-style' content='black-translucent'><link rel='apple-touch-icon' href='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22%3E%3Crect width=%22512%22 height=%22512%22 rx=%22112%22 fill=%22%230a84ff%22/%3E%3Ctext x=%2250%25%22 y=%2256%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22white%22 font-size=%22260%22 font-family=%22-apple-system,sans-serif%22 font-weight=%22700%22%3EJ%3C/text%3E%3C/svg%3E'></head>
-<body>
-  <div class="wrap">
-    <div class="card">
-      <div style="font-size:0.74rem; letter-spacing:2px; color:var(--cyan); font-weight:700;">jarvis OPS // DEEP WORK REACTOR</div>
-      <h1 style="font-size:1.55rem; margin-top:4px;">Arc Focus &amp; Pomodoro Timer</h1>
-      <div style="margin-top:12px;">
-        <button class="btn" onclick="setPreset(25, 'DEEP FOCUS')">25m Focus</button>
-        <button class="btn" onclick="setPreset(5, 'COOLANT BREAK')">5m Break</button>
-        <button class="btn" onclick="setPreset(15, 'LONG RECHARGE')">15m Recharge</button>
-      </div>
-      <div class="ring">
-        <div id="phase-lbl" style="font-size:0.74rem; letter-spacing:1.8px; color:var(--cyan); font-weight:700;">DEEP FOCUS</div>
-        <div id="clock" style="font-size:3.1rem; font-weight:800; font-variant-numeric:tabular-nums;">25:00</div>
-        <div style="font-size:0.78rem; color:var(--muted);">Cycles Today: <span id="cycles">0</span></div>
-      </div>
-      <div>
-        <button class="btn" id="toggle-btn" onclick="toggleTimer()">Start Reactor</button>
-        <button class="btn" onclick="resetTimer()">Reset</button>
-      </div>
-    </div>
-
-    <div class="card" style="text-align:left;">
-      <div style="font-size:0.78rem; letter-spacing:1.6px; color:var(--muted); font-weight:700; margin-bottom:8px;">ACTIVE MISSION OBJECTIVE</div>
-      <input id="obj-input" placeholder="What are you building or studying during this cycle?" oninput="localStorage.setItem('jarvis_focus_obj', this.value)" />
-    </div>
-  </div>
-  <script>
-    let durationSec = 25 * 60, remaining = durationSec, timerId = null;
-    let cycles = parseInt(localStorage.getItem("jarvis_focus_cycles") || "0", 10);
-    document.getElementById("cycles").textContent = cycles;
-    document.getElementById("obj-input").value = localStorage.getItem("jarvis_focus_obj") || "";
-
-    function renderClock() {
-      const m = String(Math.floor(remaining / 60)).padStart(2, "0");
-      const s = String(remaining % 60).padStart(2, "0");
-      document.getElementById("clock").textContent = `${m}:${s}`;
-    }
-    function setPreset(mins, label) {
-      clearInterval(timerId); timerId = null;
-      document.getElementById("toggle-btn").textContent = "Start Reactor";
-      document.getElementById("phase-lbl").textContent = label;
-      durationSec = mins * 60; remaining = durationSec; renderClock();
-    }
-    function toggleTimer() {
-      if (timerId) {
-        clearInterval(timerId); timerId = null;
-        document.getElementById("toggle-btn").textContent = "Resume Reactor";
-        return;
-      }
-      document.getElementById("toggle-btn").textContent = "Pause";
-      timerId = setInterval(() => {
-        if (remaining > 0) { remaining--; renderClock(); }
-        else {
-          clearInterval(timerId); timerId = null;
-          cycles++; localStorage.setItem("jarvis_focus_cycles", String(cycles));
-          document.getElementById("cycles").textContent = cycles;
-          document.getElementById("toggle-btn").textContent = "Start Reactor";
-          try { const ac = new AudioContext(); const o = ac.createOscillator(); o.frequency.value = 880; o.connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.35); } catch(e){}
-        }
-      }, 1000);
-    }
-    function resetTimer() {
-      clearInterval(timerId); timerId = null;
-      remaining = durationSec; renderClock();
-      document.getElementById("toggle-btn").textContent = "Start Reactor";
-    }
-  </script>
-
-</html>"""
-    return HTMLResponse(html)
-
 
 @app.get("/sketch")
 async def holo_sketchpad_page():
@@ -14070,6 +13978,8 @@ async def jarvis_web_console():
   if(window.__jarvisV3)return;window.__jarvisV3=true;
   
   if(location.pathname==="/music"){const s=document.createElement("script");s.src="/music-extras.js";s.defer=true;document.head.appendChild(s);}
+  
+  {const v18=document.createElement("script");v18.src="/jarvis-v18.js";v18.defer=true;document.head.appendChild(v18);}
   if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(()=>{});}
   if(!document.querySelector('link[rel="apple-touch-icon"]')){const l=document.createElement("link");l.rel="apple-touch-icon";l.href="/icon.svg";document.head.appendChild(l);}
   const qa=document.createElement("button");qa.textContent="+";qa.title="Quick Add";
@@ -24309,1952 +24219,6 @@ async def jarvis_maps_page():
 </html>"""
     return HTMLResponse(html)
 
-@app.get("/focus")
-async def jarvis_focus_page():
-    from fastapi.responses import HTMLResponse
-    html = """<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>JARVIS — Focus Timer</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      min-height: 100vh;
-      background: radial-gradient(circle at 18% 12%, #1c2538 0%, #0b101b 48%, #000000 100%);
-      color: #f5f5f7; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
-      display: flex; align-items: center; justify-content: center; padding: 20px 14px 104px;
-    }
-    .card {
-      width: 100%; max-width: 420px; text-align: center;
-      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16);
-      border-radius: 32px; padding: 28px 22px; backdrop-filter: blur(22px);
-      display: flex; flex-direction: column; gap: 18px;
-    }
-    .timer { font-size: 4.5rem; font-weight: 700; letter-spacing: 2px; font-variant-numeric: tabular-nums; }
-    .row { display: flex; gap: 8px; justify-content: center; }
-    button {
-      border: none; border-radius: 16px; padding: 12px 18px; font-size: 0.92rem;
-      font-weight: 700; color: #fff; background: rgba(255,255,255,0.14); cursor: pointer;
-    }
-    button.primary { background: #0a84ff; flex: 1; }
-    button.danger { background: #ff3b30; }
-  </style>
-</head>
-<body>
-  <div class="card">
-    <div style="font-size:1.1rem;font-weight:700;color:rgba(235,235,245,0.75);">&#9201;&#65039; Focus Timer</div>
-    <div class="timer" id="f-disp">25:00</div>
-    <div class="row">
-      <button onclick="setMins(25)">25m</button>
-      <button onclick="setMins(15)">15m</button>
-      <button onclick="setMins(5)">5m</button>
-    </div>
-    <div class="row">
-      <button class="primary" id="f-toggle" onclick="toggleTimer()">Start</button>
-      <button class="danger" onclick="resetTimer()">Reset</button>
-    </div>
-  </div>
-  <script>
-    let totalSec = 25 * 60, left = totalSec, iv = null;
-    const disp = document.getElementById("f-disp");
-    const tBtn = document.getElementById("f-toggle");
-    function render() {
-      const m = String(Math.floor(left / 60)).padStart(2, "0");
-      const s = String(left % 60).padStart(2, "0");
-      disp.textContent = m + ":" + s;
-    }
-    function chime() {
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const o = ctx.createOscillator(), g = ctx.createGain();
-        o.type = "sine"; o.frequency.value = 880;
-        g.gain.setValueAtTime(0.15, ctx.currentTime);
-        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.8);
-        o.connect(g); g.connect(ctx.destination);
-        o.start(); o.stop(ctx.currentTime + 0.85);
-      } catch (_) {}
-    }
-    function setMins(m) { pause(); totalSec = m * 60; left = totalSec; render(); }
-    function pause() { if (iv) { clearInterval(iv); iv = null; } tBtn.textContent = "Start"; }
-    function toggleTimer() {
-      if (iv) { pause(); return; }
-      tBtn.textContent = "Pause";
-      iv = setInterval(() => {
-        if (left > 0) { left--; render(); }
-        else { pause(); chime(); }
-      }, 1000);
-    }
-    function resetTimer() { pause(); left = totalSec; render(); }
-    render();
-  </script>
-<script id='jarvis-cc-splash'>
-(function () {
-  if (window.__jarvisCCLoaded) return;
-  window.__jarvisCCLoaded = true;
-
-  // Quick 0.8s splash fade-in
-  if (!sessionStorage.getItem('jarvis_splashed')) {
-    sessionStorage.setItem('jarvis_splashed', '1');
-    const sp = document.createElement('div');
-    sp.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#05070d;display:flex;align-items:center;justify-content:center;color:#fff;font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:2rem;font-weight:800;letter-spacing:4px;transition:opacity 0.5s ease;';
-    sp.textContent = 'JARVIS';
-    document.body.appendChild(sp);
-    setTimeout(() => { sp.style.opacity = '0'; setTimeout(() => sp.remove(), 520); }, 450);
-  }
-
-  // Night dimmer overlay
-  const dim = document.createElement('div');
-  dim.id = 'jarvis-dim-overlay';
-  dim.style.cssText = 'position:fixed;inset:0;z-index:9997;background:#000;pointer-events:none;opacity:0;';
-  document.body.appendChild(dim);
-
-  // Control Center toggle button
-  const btn = document.createElement('button');
-  btn.type = 'button';
-  btn.title = 'Control Center';
-  btn.textContent = '🎛️';
-  btn.style.cssText = 'position:fixed;top:max(12px,env(safe-area-inset-top,12px));left:12px;z-index:9998;width:38px;height:38px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(18,22,32,.78);backdrop-filter:blur(20px);color:#fff;font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;';
-  const panel = document.createElement('div');
-  panel.style.cssText = 'position:fixed;top:max(58px,calc(env(safe-area-inset-top,12px)+46px));left:12px;z-index:9999;width:230px;background:rgba(18,22,32,0.92);backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,0.18);border-radius:22px;padding:14px;color:#fff;font-family:-apple-system,BlinkMacSystemFont,sans-serif;display:none;flex-direction:column;gap:10px;';
-  panel.innerHTML = `
-    <div style="font-size:0.78rem;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;color:rgba(235,235,245,0.65);">Control Center</div>
-    <label style="font-size:0.82rem;display:flex;justify-content:space-between;align-items:center;">
-      <span>Night Dim</span>
-      <input id="cc-dim" type="range" min="0" max="0.7" step="0.05" value="0" style="width:100px;" />
-    </label>
-    <div style="display:flex;gap:6px;">
-      <a href="/maps" style="flex:1;text-align:center;text-decoration:none;color:#fff;background:rgba(255,255,255,0.12);padding:8px;border-radius:12px;font-size:0.8rem;font-weight:600;">Maps</a>
-      <a href="/focus" style="flex:1;text-align:center;text-decoration:none;color:#fff;background:rgba(255,255,255,0.12);padding:8px;border-radius:12px;font-size:0.8rem;font-weight:600;">Focus</a>
-      <a href="/calc" style="flex:1;text-align:center;text-decoration:none;color:#fff;background:rgba(255,255,255,0.12);padding:8px;border-radius:12px;font-size:0.8rem;font-weight:600;">Calc</a>
-    </div>
-  `;
-  btn.onclick = () => { panel.style.display = panel.style.display === 'flex' ? 'none' : 'flex'; };
-  document.body.appendChild(btn);
-  document.body.appendChild(panel);
-  const slider = document.getElementById('cc-dim');
-  if (slider) {
-    slider.value = localStorage.getItem('jarvis_dim') || '0';
-    dim.style.opacity = slider.value;
-    slider.oninput = () => { dim.style.opacity = slider.value; localStorage.setItem('jarvis_dim', slider.value); };
-  }
-})();
-</script><script id="jarvis-global-music-v1">
-(function () {
-  if (window.__jarvisGlobalMusicLoaded) return;
-  window.__jarvisGlobalMusicLoaded = true;
-
-  const STATE_KEY = "jarvis_bg_music_state_v1";
-
-  function loadState() {
-    try { return JSON.parse(localStorage.getItem(STATE_KEY) || "{}"); }
-    catch (_) { return {}; }
-  }
-  function saveState(st) {
-    try { localStorage.setItem(STATE_KEY, JSON.stringify(st)); } catch (_) {}
-  }
-
-  // Create or reuse a persistent <audio> element
-  let audio = document.getElementById("jarvis-global-audio");
-  if (!audio) {
-    audio = document.createElement("audio");
-    audio.id = "jarvis-global-audio";
-    audio.preload = "auto";
-    audio.playsInline = true;
-    document.body.appendChild(audio);
-  }
-
-  // Floating Mini-Player bar right above the bottom dock
-  const bar = document.createElement("div");
-  bar.id = "jarvis-mini-player";
-  bar.style.cssText = [
-    "position:fixed",
-    "bottom:calc(74px + env(safe-area-inset-bottom,0px))",
-    "left:50%",
-    "transform:translateX(-50%)",
-    "z-index:9998",
-    "width:calc(100vw - 24px)",
-    "max-width:460px",
-    "padding:8px 12px",
-    "border-radius:18px",
-    "background:rgba(20,24,36,0.9)",
-    "backdrop-filter:blur(24px)",
-    "-webkit-backdrop-filter:blur(24px)",
-    "border:1px solid rgba(255,255,255,0.16)",
-    "box-shadow:0 8px 24px rgba(0,0,0,0.45)",
-    "display:none",
-    "align-items:center",
-    "gap:10px",
-    "color:#fff",
-    "font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',sans-serif"
-  ].join(";");
-
-  bar.innerHTML = `
-    <span style="font-size:1.2rem;">🎵</span>
-    <div style="flex:1;min-width:0;">
-      <div id="jmp-title" style="font-size:0.82rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Not Playing</div>
-      <div style="font-size:0.68rem;color:rgba(235,235,245,0.65);">Background Audio</div>
-    </div>
-    <button id="jmp-prev" type="button" style="border:none;background:none;color:#fff;font-size:1rem;cursor:pointer;padding:4px;">⏮</button>
-    <button id="jmp-toggle" type="button" style="border:none;background:#0a84ff;color:#fff;border-radius:999px;width:32px;height:32px;font-size:0.85rem;cursor:pointer;font-weight:700;">▶</button>
-    <button id="jmp-next" type="button" style="border:none;background:none;color:#fff;font-size:1rem;cursor:pointer;padding:4px;">⏭</button>
-  `;
-  document.body.appendChild(bar);
-
-  const titleEl = document.getElementById("jmp-title");
-  const toggleBtn = document.getElementById("jmp-toggle");
-
-  function updateMediaSession(title) {
-    if (!("mediaSession" in navigator)) return;
-    try {
-      navigator.mediaSession.metadata = new MediaMetadata({
-        title: title || "JARVIS Music",
-        artist: "JARVIS",
-        album: "Now Playing"
-      });
-      navigator.mediaSession.setActionHandler("play", () => { audio.play().catch(()=>{}); });
-      navigator.mediaSession.setActionHandler("pause", () => { audio.pause(); });
-      navigator.mediaSession.setActionHandler("nexttrack", () => {
-        fetch("/music/control", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({action:"next"}) }).catch(()=>{});
-      });
-      navigator.mediaSession.setActionHandler("previoustrack", () => {
-        fetch("/music/control", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({action:"prev"}) }).catch(()=>{});
-      });
-    } catch (_) {}
-  }
-
-  function renderUI(st) {
-    if (st && st.title) {
-      titleEl.textContent = st.title;
-      bar.style.display = "flex";
-    }
-    toggleBtn.textContent = audio.paused ? "▶" : "⏸";
-  }
-
-  // Sync with any existing <audio> on /music so its src & position carry over everywhere
-  function hookPageAudio() {
-    const pageAudio = Array.from(document.querySelectorAll("audio")).find(a => a.id !== "jarvis-global-audio");
-    if (!pageAudio) return;
-    const sync = () => {
-      if (!pageAudio.currentSrc && !pageAudio.src) return;
-      const st = loadState();
-      st.src = pageAudio.currentSrc || pageAudio.src;
-      st.time = pageAudio.currentTime || 0;
-      st.playing = !pageAudio.paused;
-      saveState(st);
-      updateMediaSession(st.title);
-    };
-    ["play", "pause", "timeupdate", "ended"].forEach(ev => pageAudio.addEventListener(ev, sync));
-  }
-
-  // Poll /music/state for the current song title & resume audio on other pages
-  async function init() {
-    hookPageAudio();
-    const st = loadState();
-    try {
-      const r = await fetch("/music/state");
-      const d = await r.json();
-      if (d && d.now_playing) {
-        st.title = d.now_playing;
-        if (d.stream_url) st.src = d.stream_url;
-        saveState(st);
-      }
-    } catch (_) {}
-
-    if (st.title) {
-      updateMediaSession(st.title);
-      renderUI(st);
-    }
-
-    // If we're NOT on /music and we have a saved stream URL, resume seamlessly
-    if (!location.pathname.startsWith("/music") && st.src) {
-      audio.src = st.src;
-      audio.currentTime = st.time || 0;
-      if (st.playing) {
-        audio.play().catch(() => {});
-      }
-      renderUI(st);
-    }
-
-    audio.addEventListener("timeupdate", () => {
-      const cur = loadState();
-      cur.time = audio.currentTime || 0;
-      cur.playing = !audio.paused;
-      saveState(cur);
-    });
-    audio.addEventListener("play", () => renderUI(loadState()));
-    audio.addEventListener("pause", () => renderUI(loadState()));
-
-    toggleBtn.onclick = () => {
-      if (audio.src) {
-        if (audio.paused) audio.play().catch(()=>{});
-        else audio.pause();
-      } else {
-        fetch("/music/control", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({action:"toggle"}) }).catch(()=>{});
-      }
-    };
-    document.getElementById("jmp-next").onclick = () => {
-      fetch("/music/control", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({action:"next"}) }).catch(()=>{});
-    };
-    document.getElementById("jmp-prev").onclick = () => {
-      fetch("/music/control", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({action:"prev"}) }).catch(()=>{});
-    };
-  }
-
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
-  else init();
-})();
-</script>
-<script id="jarvis-nighttime-protocol-v1">
-(function () {
-  if (window.__jarvisNighttimeLoaded) return;
-  window.__jarvisNighttimeLoaded = true;
-
-  const KEY = "jarvis_nighttime_cfg_v1";
-  const defaultCfg = { enabled: false, start: "21:45", end: "06:45", pin: "" };
-
-  function loadCfg() {
-    try { return Object.assign({}, defaultCfg, JSON.parse(localStorage.getItem(KEY) || "{}")); }
-    catch (_) { return Object.assign({}, defaultCfg); }
-  }
-  function saveCfg(c) {
-    try { localStorage.setItem(KEY, JSON.stringify(c)); } catch (_) {}
-  }
-
-  function inWindow(startStr, endStr) {
-    const now = new Date();
-    const cur = now.getHours() * 60 + now.getMinutes();
-    const [sh, sm] = startStr.split(":").map(Number);
-    const [eh, em] = endStr.split(":").map(Number);
-    const s = sh * 60 + sm;
-    const e = eh * 60 + em;
-    if (s <= e) return cur >= s && cur < e;
-    return cur >= s || cur < e; // crosses midnight (e.g. 21:45 -> 06:45)
-  }
-
-  // Fullscreen blackout overlay
-  const overlay = document.createElement("div");
-  overlay.id = "jarvis-nighttime-overlay";
-  overlay.style.cssText = [
-    "position:fixed",
-    "inset:0",
-    "z-index:2147483647",
-    "background:#000000",
-    "display:none",
-    "flex-direction:column",
-    "align-items:center",
-    "justify-content:center",
-    "gap:14px",
-    "color:rgba(255,255,255,0.22)",
-    "font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',sans-serif",
-    "user-select:none",
-    "touch-action:none"
-  ].join(";");
-  overlay.innerHTML = `
-    <div id="jnp-clock" style="font-size:3.2rem;font-weight:700;letter-spacing:2px;">--:--</div>
-    <div style="font-size:0.78rem;letter-spacing:1.4px;text-transform:uppercase;">Nighttime Protocol Active</div>
-    <div style="display:flex;align-items:center;gap:18px;margin-top:12px;">
-      <button id="jnp-prev" type="button" style="border:1px solid rgba(255,255,255,0.12);background:transparent;color:rgba(255,255,255,0.28);width:42px;height:42px;border-radius:999px;font-size:1rem;cursor:pointer;">⏮</button>
-      <button id="jnp-toggle" type="button" style="border:1px solid rgba(255,255,255,0.18);background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.38);width:50px;height:50px;border-radius:999px;font-size:1.15rem;cursor:pointer;">⏯</button>
-      <button id="jnp-next" type="button" style="border:1px solid rgba(255,255,255,0.12);background:transparent;color:rgba(255,255,255,0.28);width:42px;height:42px;border-radius:999px;font-size:1rem;cursor:pointer;">⏭</button>
-    </div>
-    <button id="jnp-unlock-btn" type="button" style="margin-top:20px;border:1px solid rgba(255,255,255,0.1);background:transparent;color:rgba(255,255,255,0.18);padding:8px 16px;border-radius:999px;font-size:0.75rem;cursor:pointer;">Hold / Tap to Unlock</button>
-  `;
-  document.body.appendChild(overlay);
-
-  // Small floating settings button (top-left next to Control Center)
-  const btn = document.createElement("button");
-  btn.id = "jarvis-nighttime-btn";
-  btn.type = "button";
-  btn.title = "Nighttime Protocol";
-  btn.textContent = "🌙";
-  btn.style.cssText = "position:fixed;top:max(12px,env(safe-area-inset-top,12px));left:58px;z-index:9998;width:38px;height:38px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(18,22,32,.78);backdrop-filter:blur(20px);color:#fff;font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;";
-  document.body.appendChild(btn);
-
-  // Settings panel
-  const panel = document.createElement("div");
-  panel.id = "jarvis-nighttime-panel";
-  panel.style.cssText = "position:fixed;top:max(58px,calc(env(safe-area-inset-top,12px)+46px));left:58px;z-index:9999;width:240px;background:rgba(18,22,32,0.95);backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,0.18);border-radius:20px;padding:14px;color:#fff;font-family:-apple-system,BlinkMacSystemFont,sans-serif;display:none;flex-direction:column;gap:10px;font-size:0.84rem;";
-  panel.innerHTML = `
-    <div style="font-size:0.76rem;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;color:rgba(235,235,245,0.65);">Nighttime Protocol</div>
-    <label style="display:flex;justify-content:space-between;align-items:center;">
-      <span>Enabled</span>
-      <input id="jnp-en" type="checkbox" />
-    </label>
-    <label style="display:flex;justify-content:space-between;align-items:center;">
-      <span>Start</span>
-      <input id="jnp-start" type="time" style="background:rgba(0,0,0,0.45);color:#fff;border:1px solid rgba(255,255,255,0.18);border-radius:8px;padding:4px 6px;" />
-    </label>
-    <label style="display:flex;justify-content:space-between;align-items:center;">
-      <span>End</span>
-      <input id="jnp-end" type="time" style="background:rgba(0,0,0,0.45);color:#fff;border:1px solid rgba(255,255,255,0.18);border-radius:8px;padding:4px 6px;" />
-    </label>
-    <button id="jnp-save" type="button" style="border:none;border-radius:10px;padding:8px;background:#0a84ff;color:#fff;font-weight:700;cursor:pointer;">Save Schedule</button>
-    <button id="jnp-test" type="button" style="border:none;border-radius:10px;padding:7px;background:rgba(255,255,255,0.14);color:#fff;font-size:0.78rem;cursor:pointer;">Test Blackout Now</button>
-  `;
-  document.body.appendChild(panel);
-
-  let forceActive = false;
-
-  function checkState() {
-    const cfg = loadCfg();
-    const active = forceActive || (cfg.enabled && inWindow(cfg.start, cfg.end));
-    overlay.style.display = active ? "flex" : "none";
-    const now = new Date();
-    document.getElementById("jnp-clock").textContent = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-    window.__jarvisNighttimeActive = active;
-  }
-
-  // Warn if trying to close/leave tab while active
-  window.addEventListener("beforeunload", (e) => {
-    if (window.__jarvisNighttimeActive) {
-      e.preventDefault();
-      e.returnValue = "Nighttime Protocol is active.";
-      return e.returnValue;
-    }
-  });
-
-  btn.onclick = () => {
-    const cfg = loadCfg();
-    document.getElementById("jnp-en").checked = !!cfg.enabled;
-    document.getElementById("jnp-start").value = cfg.start;
-    document.getElementById("jnp-end").value = cfg.end;
-    panel.style.display = panel.style.display === "flex" ? "none" : "flex";
-  };
-
-  document.getElementById("jnp-save").onclick = () => {
-    const cfg = loadCfg();
-    cfg.enabled = document.getElementById("jnp-en").checked;
-    cfg.start = document.getElementById("jnp-start").value || "21:45";
-    cfg.end = document.getElementById("jnp-end").value || "06:45";
-    saveCfg(cfg);
-    panel.style.display = "none";
-    checkState();
-  };
-
-  document.getElementById("jnp-test").onclick = () => {
-    forceActive = true;
-    panel.style.display = "none";
-    checkState();
-  };
-
-  document.getElementById("jnp-prev").onclick = () => {
-    fetch("/music/control", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({action:"prev"}) }).catch(()=>{});
-  };
-  document.getElementById("jnp-next").onclick = () => {
-    fetch("/music/control", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({action:"next"}) }).catch(()=>{});
-  };
-  document.getElementById("jnp-toggle").onclick = () => {
-    const a = document.getElementById("jarvis-global-audio") || document.querySelector("audio");
-    if (a && a.src) {
-      if (a.paused) a.play().catch(()=>{});
-      else a.pause();
-    } else {
-      fetch("/music/control", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({action:"toggle"}) }).catch(()=>{});
-    }
-  };
-
-  document.getElementById("jnp-unlock-btn").onclick = () => {
-    forceActive = false;
-    const cfg = loadCfg();
-    cfg.enabled = false;
-    saveCfg(cfg);
-    checkState();
-  };
-
-  checkState();
-  setInterval(checkState, 15000);
-})();
-</script>
-<script id="jarvis-os-polish-v1">
-(function () {
-  if (window.__jarvisOSPolishLoaded) return;
-  window.__jarvisOSPolishLoaded = true;
-
-  // --- PWA Meta Tags ---
-  const ensureMeta = (name, content) => {
-    if (document.querySelector(`meta[name="${name}"]`)) return;
-    const m = document.createElement("meta");
-    m.name = name; m.content = content;
-    document.head.appendChild(m);
-  };
-  ensureMeta("apple-mobile-web-app-capable", "yes");
-  ensureMeta("apple-mobile-web-app-status-bar-style", "black-translucent");
-  ensureMeta("apple-mobile-web-app-title", "JARVIS");
-  if (!document.querySelector('link[rel="manifest"]')) {
-    const l = document.createElement("link");
-    l.rel = "manifest"; l.href = "/manifest.json";
-    document.head.appendChild(l);
-  }
-
-  // --- 1. Unified iOS-Style Toast Banner ---
-  const toast = document.createElement("div");
-  toast.id = "jarvis-toast";
-  toast.style.cssText = "position:fixed;top:-80px;left:50%;transform:translateX(-50%);z-index:2147483646;padding:10px 18px;border-radius:999px;background:rgba(28,34,48,0.94);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border:1px solid rgba(255,255,255,0.2);color:#fff;font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:0.84rem;font-weight:600;box-shadow:0 10px 28px rgba(0,0,0,0.45);transition:top 0.3s cubic-bezier(.2,.9,.3,1);pointer-events:none;white-space:nowrap;";
-  document.body.appendChild(toast);
-  let toastTimer = null;
-  window.jarvisToast = (msg) => {
-    toast.textContent = msg;
-    toast.style.top = "max(14px, env(safe-area-inset-top, 14px))";
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { toast.style.top = "-80px"; }, 2600);
-  };
-
-  // --- 2. Backup & Restore Settings Button (⚙️) ---
-  const gear = document.createElement("button");
-  gear.id = "jarvis-settings-btn";
-  gear.type = "button";
-  gear.title = "JARVIS Settings & Backup";
-  gear.textContent = "⚙️";
-  gear.style.cssText = "position:fixed;top:max(12px,env(safe-area-inset-top,12px));right:104px;z-index:9998;width:38px;height:38px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(18,22,32,.78);backdrop-filter:blur(20px);color:#fff;font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;";
-  document.body.appendChild(gear);
-
-  const sPanel = document.createElement("div");
-  sPanel.style.cssText = "position:fixed;top:max(58px,calc(env(safe-area-inset-top,12px)+46px));right:12px;z-index:9999;width:250px;background:rgba(18,22,32,0.95);backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,0.18);border-radius:20px;padding:14px;color:#fff;font-family:-apple-system,BlinkMacSystemFont,sans-serif;display:none;flex-direction:column;gap:10px;font-size:0.84rem;";
-  sPanel.innerHTML = `
-    <div style="font-size:0.75rem;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;color:rgba(235,235,245,0.65);">Backup &amp; Settings</div>
-    <button id="j-export-btn" type="button" style="border:none;border-radius:12px;padding:9px;background:#0a84ff;color:#fff;font-weight:700;cursor:pointer;">Export Data (.json)</button>
-    <label style="display:block;text-align:center;border-radius:12px;padding:9px;background:rgba(255,255,255,0.14);color:#fff;font-weight:600;cursor:pointer;">
-      Import Backup (.json)
-      <input id="j-import-inp" type="file" accept=".json" style="display:none;" />
-    </label>
-    <button id="j-sleep-15" type="button" style="border:none;border-radius:12px;padding:8px;background:rgba(255,159,10,0.22);color:#ff9f0a;font-weight:700;cursor:pointer;">Sleep Timer: 15 min</button>
-    <button id="j-sleep-30" type="button" style="border:none;border-radius:12px;padding:8px;background:rgba(255,159,10,0.22);color:#ff9f0a;font-weight:700;cursor:pointer;">Sleep Timer: 30 min</button>
-    <button id="j-unhide-all" type="button" style="border:none;border-radius:12px;padding:8px;background:rgba(48,209,88,0.2);color:#30d158;font-weight:700;cursor:pointer;">Restore Hidden Apps</button>
-  `;
-  document.body.appendChild(sPanel);
-
-  gear.onclick = () => { sPanel.style.display = sPanel.style.display === "flex" ? "none" : "flex"; };
-
-  document.getElementById("j-export-btn").onclick = () => {
-    const data = {};
-    for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i);
-      data[k] = localStorage.getItem(k);
-    }
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "jarvis-backup.json";
-    a.click();
-    window.jarvisToast("Backup downloaded!");
-  };
-
-  document.getElementById("j-import-inp").onchange = (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      try {
-        const obj = JSON.parse(reader.result);
-        Object.keys(obj).forEach(k => localStorage.setItem(k, obj[k]));
-        window.jarvisToast("Backup restored! Refreshing...");
-        setTimeout(() => location.reload(), 900);
-      } catch (_) { window.jarvisToast("Invalid backup file."); }
-    };
-    reader.readAsText(file);
-  };
-
-  let sleepTimerId = null;
-  const setSleep = (mins) => {
-    clearTimeout(sleepTimerId);
-    window.jarvisToast(`Music sleep timer: ${mins} min`);
-    sPanel.style.display = "none";
-    sleepTimerId = setTimeout(() => {
-      const a = document.getElementById("jarvis-global-audio") || document.querySelector("audio");
-      if (a) a.pause();
-      fetch("/music/control", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({action:"pause"}) }).catch(()=>{});
-      window.jarvisToast("Sleep timer finished — music paused.");
-    }, mins * 60000);
-  };
-  document.getElementById("j-sleep-15").onclick = () => setSleep(15);
-  document.getElementById("j-sleep-30").onclick = () => setSleep(30);
-
-  document.getElementById("j-unhide-all").onclick = () => {
-    localStorage.removeItem("jarvis_hidden_apps");
-    window.jarvisToast("All apps restored!");
-    setTimeout(() => location.reload(), 600);
-  };
-
-  // --- 3. Home Widget Strip + Edit/Hide Mode ---
-  if (location.pathname === "/") {
-    const mountHomePolish = () => {
-      if (document.getElementById("jarvis-widget-strip")) return;
-      const strip = document.createElement("div");
-      strip.id = "jarvis-widget-strip";
-      strip.style.cssText = "width:min(94vw,720px);margin:66px auto 12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;font-family:-apple-system,BlinkMacSystemFont,sans-serif;position:relative;z-index:20;";
-
-      let habitsTxt = "0/0 done";
-      try {
-        const h = JSON.parse(localStorage.getItem("jarvis_habits_v1") || "[]");
-        const t = new Date().toISOString().slice(0, 10);
-        const done = h.filter(x => x.last === t).length;
-        habitsTxt = `${done}/${h.length} done`;
-      } catch (_) {}
-
-      let cdTxt = "No event set";
-      try {
-        const cd = JSON.parse(localStorage.getItem("jarvis_cd") || "null");
-        if (cd && cd.date) {
-          const diff = Math.ceil((new Date(cd.date + "T00:00:00") - new Date()) / 86400000);
-          cdTxt = diff >= 0 ? `${cd.name}: ${diff}d` : `${cd.name}: done`;
-        }
-      } catch (_) {}
-
-      let favCount = 0;
-      try { favCount = JSON.parse(localStorage.getItem("jarvis_favs") || "[]").length; } catch (_) {}
-
-      const cardCss = "background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:18px;padding:12px 14px;backdrop-filter:blur(20px);color:#fff;text-decoration:none;display:flex;flex-direction:column;gap:4px;";
-      strip.innerHTML = `
-        <a href="/habits" style="${cardCss}"><span style="font-size:0.7rem;color:rgba(235,235,245,0.65);text-transform:uppercase;font-weight:700;">Habits</span><strong style="font-size:1.05rem;">${habitsTxt}</strong></a>
-        <a href="/clock" style="${cardCss}"><span style="font-size:0.7rem;color:rgba(235,235,245,0.65);text-transform:uppercase;font-weight:700;">Countdown</span><strong style="font-size:1.05rem;">${cdTxt}</strong></a>
-        <a href="/music" style="${cardCss}"><span style="font-size:0.7rem;color:rgba(235,235,245,0.65);text-transform:uppercase;font-weight:700;">Favorites</span><strong style="font-size:1.05rem;">${favCount} songs</strong></a>
-      `;
-
-      const gridBox = document.getElementById("jarvis-home-grid-direct-box") || document.getElementById("jarvis-home-grid-v2-box") || document.getElementById("jarvis-app-springboard");
-      if (gridBox && gridBox.parentNode) {
-        gridBox.style.marginTop = "12px";
-        gridBox.parentNode.insertBefore(strip, gridBox);
-      } else {
-        document.body.insertBefore(strip, document.body.firstChild);
-      }
-
-      // Apply hidden apps preference
-      const applyHidden = () => {
-        const hidden = (() => { try { return JSON.parse(localStorage.getItem("jarvis_hidden_apps") || "[]"); } catch (_) { return []; } })();
-        document.querySelectorAll(".j-d-tile, .j-v2-tile").forEach(el => {
-          const nm = el.dataset.name || "";
-          if (hidden.includes(nm)) el.style.display = "none";
-        });
-      };
-      setTimeout(applyHidden, 120);
-    };
-    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mountHomePolish);
-    else mountHomePolish();
-  }
-})();
-</script>
-<script id="jarvis-os-v3-extras">
-(function(){
-  if(window.__jarvisV3)return;window.__jarvisV3=true;
-  if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(()=>{});}
-  if(!document.querySelector('link[rel="apple-touch-icon"]')){const l=document.createElement("link");l.rel="apple-touch-icon";l.href="/icon.svg";document.head.appendChild(l);}
-  const qa=document.createElement("button");qa.textContent="+";qa.title="Quick Add";
-  qa.style.cssText="position:fixed;bottom:calc(82px + env(safe-area-inset-bottom,0px));left:14px;z-index:9997;width:44px;height:44px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(10,132,255,.92);color:#fff;font-size:1.5rem;font-weight:700;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.45)";
-  const qm=document.createElement("div");
-  qm.style.cssText="position:fixed;bottom:calc(134px + env(safe-area-inset-bottom,0px));left:14px;z-index:9998;background:rgba(18,22,32,.95);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:10px;display:none;flex-direction:column;gap:6px;backdrop-filter:blur(22px)";
-  qm.innerHTML='<a href="/todo" style="color:#fff;text-decoration:none;padding:6px 12px;font-weight:600">☑️ New Task</a><a href="/journal" style="color:#fff;text-decoration:none;padding:6px 12px;font-weight:600">📓 New Journal</a><a href="/habits" style="color:#fff;text-decoration:none;padding:6px 12px;font-weight:600">✅ Check Habits</a><a href="/clock" style="color:#fff;text-decoration:none;padding:6px 12px;font-weight:600">🕒 Countdown</a>';
-  qa.onclick=()=>qm.style.display=qm.style.display==="flex"?"none":"flex";
-  document.body.appendChild(qa);document.body.appendChild(qm);
-  if(location.pathname==="/"){
-    setTimeout(()=>{
-      const grid=document.getElementById("jarvis-home-grid-direct-box")||document.getElementById("jarvis-home-grid-v2-box");
-      if(!grid||document.getElementById("j-edit-btn"))return;
-      const eb=document.createElement("button");eb.id="j-edit-btn";eb.textContent="Edit Home";
-      eb.style.cssText="margin-top:10px;border:none;border-radius:999px;padding:6px 14px;background:rgba(255,255,255,.14);color:#fff;font-size:.78rem;font-weight:700;cursor:pointer";
-      let editing=false;
-      eb.onclick=()=>{
-        editing=!editing;eb.textContent=editing?"Done Editing":"Edit Home";
-        document.querySelectorAll(".j-d-tile,.j-v2-tile").forEach(el=>{
-          el.style.opacity=editing?"0.85":"1";
-          if(editing){el.onclick=e=>{e.preventDefault();const h=JSON.parse(localStorage.getItem("jarvis_hidden_apps")||"[]");const n=el.dataset.name;if(!h.includes(n))h.push(n);localStorage.setItem("jarvis_hidden_apps",JSON.stringify(h));el.style.display="none";};}
-          else{el.onclick=null;}
-        });
-      };
-      grid.appendChild(eb);
-    },250);
-  }
-})();
-</script><script id="jarvis-os-v4-suite">
-(function () {
-  if (window.__jarvisV4Loaded) return;
-  window.__jarvisV4Loaded = true;
-
-  const APPS = [
-    ["Music","/music","🎵"],["Beats","/beats","🎹"],["DJ Deck","/dj","🎧"],["Orbit","/console","🛰️"],["Notes","/notes","📝"],
-    ["Watch","/watch","⌚"],["Tesla","/tesla","🚗"],["Gestures","/gestures","✋"],
-    ["Maps","/maps","🗺️"],["Focus","/focus","⏱️"],["Calc","/calc","🧮"],
-    ["Running Rivels","https://runningrivels.com","🏃"],["Race Comparer","https://race-comparer.onrender.com","📊"],
-    ["Habits","/habits","✅"],["Memos","/memos","🎙️"],["Clock","/clock","🕒"],
-    ["Pace","/pace","🏁"],["Intervals","/intervals","⚡"],["Sketch","/sketch","🎨"],
-    ["Cards","/cards","📚"],["Weather","/weather","☀️"],["Tasks","/todo","☑️"],
-    ["Water","/water","💧"],["Journal","/journal","📓"],["Passwords","/password","🔐"],
-    ["QR","/qr","📱"],["Dice","/dice","🎲"],["Breathe","/breathe","🧘"],
-    ["Colors","/color","🎨"],["Typing","/typing","⌨️"],["Ambient","/ambient","🌧️"],["Fitness","/fitness","🏃"],["Library","/library","📚"],["Calendar","/calendar","📅"],["Convert","/convert","🔄"],["Sync","/sync","☁️"],["Tools","/tools","🧰"],["News","/news","📰"]
-  ];
-
-  // --- 1. Live Status Bar ---
-  const sb = document.createElement("div");
-  sb.id = "jarvis-status-bar";
-  sb.style.cssText = "position:fixed;top:0;left:0;right:0;height:26px;z-index:9996;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:rgba(8,10,16,0.72);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid rgba(255,255,255,0.08);font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:0.7rem;font-weight:700;color:rgba(255,255,255,0.88);pointer-events:none;";
-  sb.innerHTML = `<span id="jsb-time">--:--</span><span style="display:flex;align-items:center;gap:8px;"><span id="jsb-ind"></span><span id="jsb-net" style="color:#30d158;">● Online</span></span>`;
-  document.body.appendChild(sb);
-
-  const updateSB = () => {
-    const t = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-    const te = document.getElementById("jsb-time");
-    if (te) te.textContent = t;
-    const ne = document.getElementById("jsb-net");
-    if (ne) {
-      ne.textContent = navigator.onLine ? "● Online" : "● Offline";
-      ne.style.color = navigator.onLine ? "#30d158" : "#ff9f0a";
-    }
-    const ind = document.getElementById("jsb-ind");
-    if (ind) {
-      const flags = [];
-      const a = document.getElementById("jarvis-global-audio");
-      if (a && !a.paused) flags.push("🎵");
-      try {
-        const nc = JSON.parse(localStorage.getItem("jarvis_nighttime_cfg_v1") || "{}");
-        if (nc.enabled) flags.push("🌙");
-      } catch (_) {}
-      ind.textContent = flags.join(" ");
-    }
-  };
-  updateSB();
-  setInterval(updateSB, 5000);
-  window.addEventListener("online", updateSB);
-  window.addEventListener("offline", updateSB);
-
-  // --- 2. Command Palette / Spotlight (⌘K / Ctrl+K or 🔍) ---
-  const spotBtn = document.createElement("button");
-  spotBtn.id = "jarvis-spot-btn";
-  spotBtn.type = "button";
-  spotBtn.title = "Spotlight Search (Ctrl+K)";
-  spotBtn.textContent = "🔍";
-  spotBtn.style.cssText = "position:fixed;bottom:calc(82px + env(safe-area-inset-bottom,0px));right:14px;z-index:9997;width:44px;height:44px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(28,34,48,.92);backdrop-filter:blur(20px);color:#fff;font-size:1.1rem;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;";
-  document.body.appendChild(spotBtn);
-
-  const spotModal = document.createElement("div");
-  spotModal.id = "jarvis-spot-modal";
-  spotModal.style.cssText = "position:fixed;inset:0;z-index:2147483645;background:rgba(0,0,0,0.62);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);display:none;align-items:flex-start;justify-content:center;padding-top:14vh;font-family:-apple-system,BlinkMacSystemFont,sans-serif;";
-  spotModal.innerHTML = `
-    <div style="width:min(92vw,460px);background:rgba(22,26,38,0.96);border:1px solid rgba(255,255,255,0.18);border-radius:24px;padding:14px;box-shadow:0 24px 60px rgba(0,0,0,0.65);color:#fff;display:flex;flex-direction:column;gap:10px;">
-      <div style="display:flex;gap:8px;align-items:center;">
-        <input id="jsp-inp" type="search" placeholder="Search apps or calculate (e.g. 12*8)..." style="flex:1;padding:11px 14px;border-radius:14px;border:1px solid rgba(255,255,255,0.16);background:rgba(0,0,0,0.45);color:#fff;font-size:0.95rem;outline:none;" />
-        <button id="jsp-mic" type="button" title="Voice Launch" style="border:none;border-radius:12px;padding:10px 12px;background:#0a84ff;color:#fff;font-size:1rem;cursor:pointer;">🎤</button>
-      </div>
-      <div id="jsp-calc" style="display:none;padding:8px 12px;border-radius:12px;background:rgba(48,209,88,0.18);color:#30d158;font-weight:700;font-size:0.95rem;"></div>
-      <div id="jsp-results" style="max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;"></div>
-    </div>
-  `;
-  document.body.appendChild(spotModal);
-
-  const jspInp = document.getElementById("jsp-inp");
-  const jspRes = document.getElementById("jsp-results");
-  const jspCalc = document.getElementById("jsp-calc");
-
-  const getPins = () => { try { return JSON.parse(localStorage.getItem("jarvis_pinned_apps") || "[]"); } catch (_) { return []; } };
-  const togglePin = (name) => {
-    const p = getPins();
-    const i = p.indexOf(name);
-    if (i === -1) p.push(name); else p.splice(i, 1);
-    localStorage.setItem("jarvis_pinned_apps", JSON.stringify(p.slice(0, 4)));
-    renderSpot(jspInp.value);
-    if (window.jarvisToast) window.jarvisToast(i === -1 ? `Pinned ${name}` : `Unpinned ${name}`);
-  };
-
-  function renderSpot(q) {
-    const query = (q || "").trim().toLowerCase();
-    // Quick math check
-    if (/^[0-9+\\-*/().\\s]+$/.test(query) && /[0-9]/.test(query) && /[+\\-*/]/.test(query)) {
-      try {
-        const val = Function('"use strict";return (' + query + ')')();
-        if (Number.isFinite(val)) {
-          jspCalc.textContent = `= ${val}`;
-          jspCalc.style.display = "block";
-        }
-      } catch (_) { jspCalc.style.display = "none"; }
-    } else { jspCalc.style.display = "none"; }
-
-    const pins = getPins();
-    const list = APPS.filter(a => !query || a[0].toLowerCase().includes(query)).slice(0, 12);
-    jspRes.innerHTML = list.map(([name, href, ico]) => {
-      const pinned = pins.includes(name);
-      const ext = href.startsWith("http") ? ' target="_blank" rel="noopener"' : "";
-      return `<div style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,0.06);">
-        <a href="${href}"${ext} style="flex:1;color:#fff;text-decoration:none;display:flex;align-items:center;gap:10px;font-weight:600;font-size:0.9rem;"><span>${ico}</span><span>${name}</span></a>
-        <button type="button" data-pin="${name}" style="border:none;background:none;color:${pinned ? "#ffd60a" : "rgba(255,255,255,0.35)"};font-size:1rem;cursor:pointer;">★</button>
-      </div>`;
-    }).join("");
-    jspRes.querySelectorAll("[data-pin]").forEach(b => { b.onclick = () => togglePin(b.dataset.pin); });
-  }
-
-  const openSpot = () => { spotModal.style.display = "flex"; renderSpot(""); setTimeout(() => jspInp.focus(), 40); };
-  const closeSpot = () => { spotModal.style.display = "none"; };
-  spotBtn.onclick = openSpot;
-  spotModal.onclick = (e) => { if (e.target === spotModal) closeSpot(); };
-  jspInp.oninput = () => renderSpot(jspInp.value);
-  window.addEventListener("keydown", (e) => {
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-      e.preventDefault();
-      if (spotModal.style.display === "flex") closeSpot(); else openSpot();
-    } else if (e.key === "Escape") { closeSpot(); }
-  });
-
-  // --- 3. Voice Launcher ---
-  document.getElementById("jsp-mic").onclick = () => {
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) { if (window.jarvisToast) window.jarvisToast("Voice not supported here."); return; }
-    const rec = new SR();
-    rec.lang = "en-US";
-    if (window.jarvisToast) window.jarvisToast("Listening...");
-    rec.onresult = (ev) => {
-      const spoken = (ev.results[0][0].transcript || "").toLowerCase();
-      const match = APPS.find(a => spoken.includes(a[0].toLowerCase()));
-      if (match) {
-        if (match[1].startsWith("http")) window.open(match[1], "_blank");
-        else location.href = match[1];
-      } else {
-        jspInp.value = spoken;
-        renderSpot(spoken);
-      }
-    };
-    rec.start();
-  };
-
-  // --- 4. Pinned Favorites Row on Home (/) ---
-  if (location.pathname === "/") {
-    setTimeout(() => {
-      const pins = getPins();
-      if (!pins.length || document.getElementById("jarvis-pinned-row")) return;
-      const grid = document.getElementById("jarvis-home-grid-direct-box") || document.getElementById("jarvis-home-grid-v2-box");
-      if (!grid || !grid.parentNode) return;
-      const row = document.createElement("div");
-      row.id = "jarvis-pinned-row";
-      row.style.cssText = "width:min(94vw,720px);margin:0 auto 12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:10px;padding:10px 14px;border-radius:20px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.14);backdrop-filter:blur(18px);font-family:-apple-system,BlinkMacSystemFont,sans-serif;text-align:center;";
-      row.innerHTML = pins.map(name => {
-        const a = APPS.find(x => x[0] === name);
-        if (!a) return "";
-        const ext = a[1].startsWith("http") ? ' target="_blank" rel="noopener"' : "";
-        return `<a href="${a[1]}"${ext} style="color:#fff;text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:0.72rem;font-weight:700;"><span style="font-size:1.5rem;">${a[2]}</span><span>${a[0]}</span></a>`;
-      }).join("");
-      grid.parentNode.insertBefore(row, grid);
-    }, 300);
-  }
-
-  // --- 5. Optional Boot-Up Lock Screen (once per session) ---
-  if (location.pathname === "/" && !sessionStorage.getItem("jarvis_booted")) {
-    sessionStorage.setItem("jarvis_booted", "1");
-    const ls = document.createElement("div");
-    ls.id = "jarvis-lock-screen";
-    ls.style.cssText = "position:fixed;inset:0;z-index:2147483647;background:radial-gradient(circle at 30% 20%,#1c2e4f 0%,#0b101b 55%,#000 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff;font-family:-apple-system,BlinkMacSystemFont,sans-serif;transition:opacity 0.45s ease;cursor:pointer;";
-    const now = new Date();
-    ls.innerHTML = `
-      <div style="font-size:3.6rem;font-weight:700;letter-spacing:-1px;">${now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</div>
-      <div style="font-size:0.95rem;color:rgba(235,235,245,0.72);font-weight:600;">${now.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" })}</div>
-      <div style="margin-top:26px;font-size:0.75rem;letter-spacing:1.6px;text-transform:uppercase;color:rgba(255,255,255,0.45);">Tap to Enter JARVIS</div>
-    `;
-    const dismiss = () => { ls.style.opacity = "0"; setTimeout(() => ls.remove(), 460); };
-    ls.onclick = dismiss;
-    setTimeout(dismiss, 2400);
-    document.body.appendChild(ls);
-  }
-})();
-</script><script id="jarvis-os-v5-suite">
-(function () {
-  if (window.__jarvisV5Loaded) return;
-  window.__jarvisV5Loaded = true;
-
-  // --- 1. Subtle Web Audio UI Clicks ---
-  const MUTE_KEY = "jarvis_sfx_muted";
-  let audioCtx = null;
-  window.jarvisClick = (freq = 520, dur = 0.035) => {
-    if (localStorage.getItem(MUTE_KEY) === "1") return;
-    try {
-      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-      const o = audioCtx.createOscillator();
-      const g = audioCtx.createGain();
-      o.type = "sine";
-      o.frequency.value = freq;
-      g.gain.setValueAtTime(0.05, audioCtx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-      o.connect(g); g.connect(audioCtx.destination);
-      o.start(); o.stop(audioCtx.currentTime + dur);
-    } catch (_) {}
-  };
-
-  // --- 2. Full-OS Theme Pack ---
-  const THEMES = {
-    default: { label: "Deep Space", bg: "" },
-    oled:    { label: "Midnight OLED", bg: "#000000" },
-    cyber:   { label: "Cyberpunk", bg: "radial-gradient(circle at 20% 15%, #2b0a3d 0%, #090314 55%, #000 100%)" },
-    sunset:  { label: "Sunset", bg: "radial-gradient(circle at 20% 10%, #4a1c2f 0%, #1c1026 55%, #07050c 100%)" },
-    frost:   { label: "Frost Blue", bg: "radial-gradient(circle at 20% 10%, #103a5c 0%, #081826 55%, #02060c 100%)" }
-  };
-  const THEME_KEY = "jarvis_theme_v5";
-  const applyTheme = (k) => {
-    const t = THEMES[k] || THEMES.default;
-    if (t.bg) document.body.style.background = t.bg;
-    localStorage.setItem(THEME_KEY, k);
-  };
-  const savedTheme = localStorage.getItem(THEME_KEY);
-  if (savedTheme && THEMES[savedTheme]) applyTheme(savedTheme);
-
-  const thBtn = document.createElement("button");
-  thBtn.id = "jarvis-theme-v5-btn";
-  thBtn.type = "button";
-  thBtn.title = "Themes & Sound";
-  thBtn.textContent = "🎨";
-  thBtn.style.cssText = "position:fixed;top:max(32px,calc(env(safe-area-inset-top,12px)+20px));right:12px;z-index:9997;width:36px;height:36px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(18,22,32,.78);backdrop-filter:blur(18px);color:#fff;font-size:.95rem;cursor:pointer;display:flex;align-items:center;justify-content:center;";
-  document.body.appendChild(thBtn);
-
-  const thPanel = document.createElement("div");
-  thPanel.style.cssText = "position:fixed;top:max(74px,calc(env(safe-area-inset-top,12px)+62px));right:12px;z-index:9999;width:190px;background:rgba(18,22,32,.95);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:10px;display:none;flex-direction:column;gap:6px;backdrop-filter:blur(22px);font-family:-apple-system,BlinkMacSystemFont,sans-serif;";
-  thPanel.innerHTML = Object.keys(THEMES).map(k =>
-    `<button type="button" data-th="${k}" style="border:none;border-radius:10px;padding:7px 10px;background:rgba(255,255,255,.1);color:#fff;font-size:.78rem;font-weight:600;text-align:left;cursor:pointer;">${THEMES[k].label}</button>`
-  ).join("") + `<button id="j-sfx-toggle" type="button" style="border:none;border-radius:10px;padding:7px 10px;background:rgba(10,132,255,.25);color:#fff;font-size:.78rem;font-weight:700;cursor:pointer;">🔊 UI Sounds: On</button>`;
-  document.body.appendChild(thPanel);
-
-  const syncSfxLabel = () => {
-    const b = document.getElementById("j-sfx-toggle");
-    if (b) b.textContent = localStorage.getItem(MUTE_KEY) === "1" ? "🔇 UI Sounds: Off" : "🔊 UI Sounds: On";
-  };
-  thBtn.onclick = () => { window.jarvisClick(600); syncSfxLabel(); thPanel.style.display = thPanel.style.display === "flex" ? "none" : "flex"; };
-  thPanel.querySelectorAll("[data-th]").forEach(b => {
-    b.onclick = () => { window.jarvisClick(680); applyTheme(b.dataset.th); thPanel.style.display = "none"; if (window.jarvisToast) window.jarvisToast("Theme: " + THEMES[b.dataset.th].label); };
-  });
-  document.getElementById("j-sfx-toggle").onclick = () => {
-    const next = localStorage.getItem(MUTE_KEY) === "1" ? "0" : "1";
-    localStorage.setItem(MUTE_KEY, next);
-    syncSfxLabel();
-    if (next === "0") window.jarvisClick(740);
-  };
-
-  // --- 3. iOS-Style Recent App Switcher (▢) ---
-  const REC_KEY = "jarvis_recent_apps_v1";
-  try {
-    const path = location.pathname;
-    if (path && path !== "/") {
-      const title = (document.title || path).replace("JARVIS", "").trim() || path;
-      let rec = JSON.parse(localStorage.getItem(REC_KEY) || "[]").filter(x => x.href !== path);
-      rec.unshift({ href: path, title });
-      localStorage.setItem(REC_KEY, JSON.stringify(rec.slice(0, 6)));
-    }
-  } catch (_) {}
-
-  const swBtn = document.createElement("button");
-  swBtn.id = "jarvis-switcher-btn";
-  swBtn.type = "button";
-  swBtn.title = "Recent Apps";
-  swBtn.textContent = "▢";
-  swBtn.style.cssText = "position:fixed;bottom:calc(82px + env(safe-area-inset-bottom,0px));right:66px;z-index:9997;width:44px;height:44px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(28,34,48,.92);backdrop-filter:blur(20px);color:#fff;font-size:1.15rem;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;";
-  document.body.appendChild(swBtn);
-
-  const swModal = document.createElement("div");
-  swModal.style.cssText = "position:fixed;inset:0;z-index:2147483644;background:rgba(0,0,0,.72);backdrop-filter:blur(18px);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px;font-family:-apple-system,BlinkMacSystemFont,sans-serif;";
-  document.body.appendChild(swModal);
-
-  swBtn.onclick = () => {
-    window.jarvisClick(480);
-    let rec = [];
-    try { rec = JSON.parse(localStorage.getItem(REC_KEY) || "[]"); } catch (_) {}
-    swModal.innerHTML = `
-      <div style="font-size:.82rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,.7);">Recent Apps</div>
-      <div style="display:flex;gap:12px;overflow-x:auto;max-width:94vw;padding:8px;">
-        <a href="/" style="min-width:130px;height:150px;border-radius:22px;background:rgba(10,132,255,.28);border:1px solid rgba(255,255,255,.22);color:#fff;text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-weight:700;">🏠<span>Home</span></a>
-        ${rec.map(r => `<a href="${r.href}" style="min-width:130px;height:150px;border-radius:22px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#fff;text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-weight:700;padding:10px;text-align:center;">📱<span>${r.title}</span></a>`).join("")}
-      </div>
-      <button type="button" id="jsw-close" style="border:none;border-radius:999px;padding:8px 20px;background:rgba(255,255,255,.16);color:#fff;font-weight:700;cursor:pointer;">Close</button>
-    `;
-    swModal.style.display = "flex";
-    document.getElementById("jsw-close").onclick = () => { swModal.style.display = "none"; };
-  };
-  swModal.onclick = (e) => { if (e.target === swModal) swModal.style.display = "none"; };
-})();
-</script><script id="jarvis-os-v6-suite">
-(function () {
-  if (window.__jarvisV6Loaded) return;
-  window.__jarvisV6Loaded = true;
-
-  // --- Library Reading Scroll Position Persistence ---
-  if (location.pathname.startsWith("/library")) {
-    setTimeout(() => {
-      const box = document.getElementById("reader");
-      if (!box) return;
-      const savedScroll = parseInt(localStorage.getItem("jarvis_lib_scroll") || "0", 10);
-      if (savedScroll) box.scrollTop = savedScroll;
-      box.addEventListener("scroll", () => localStorage.setItem("jarvis_lib_scroll", String(box.scrollTop)));
-    }, 200);
-  }
-
-  // --- Home App Folders Filter Bar ---
-  if (location.pathname === "/") {
-    setTimeout(() => {
-      const grid = document.getElementById("jarvis-home-grid-direct-box") || document.getElementById("jarvis-home-grid-v2-box");
-      if (!grid || document.getElementById("jarvis-folders-bar")) return;
-      const FOLDERS = {
-        "All": null,
-        "Fitness": ["Fitness","Pace","Intervals","Running Rivels","Race Comparer","Water","Breathe"],
-        "Media": ["Music","Library","Ambient","Sketch","News"],
-        "Productivity": ["Dashboard","Notes","Tasks","Habits","Focus","Clock","Journal","Cards","Memos"],
-        "Tools": ["Weather","Calc","Passwords","QR","Dice","Colors","Typing","Maps","Tesla","Watch","Orbit","Gestures"]
-      };
-      const bar = document.createElement("div");
-      bar.id = "jarvis-folders-bar";
-      bar.style.cssText = "width:min(94vw,720px);margin:0 auto 10px;display:flex;gap:6px;overflow-x:auto;padding:4px 2px;font-family:-apple-system,BlinkMacSystemFont,sans-serif;";
-      Object.keys(FOLDERS).forEach((fname, idx) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.textContent = fname;
-        b.style.cssText = `border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:6px 14px;background:${idx===0?"#0a84ff":"rgba(255,255,255,.08)"};color:#fff;font-size:.76rem;font-weight:700;cursor:pointer;white-space:nowrap;`;
-        b.onclick = () => {
-          bar.querySelectorAll("button").forEach(x => x.style.background = "rgba(255,255,255,.08)");
-          b.style.background = "#0a84ff";
-          const allowed = FOLDERS[fname];
-          document.querySelectorAll(".j-d-tile, .j-v2-tile").forEach(el => {
-            const nm = el.dataset.name || "";
-            if (!allowed || allowed.includes(nm)) el.style.display = "";
-            else el.style.display = "none";
-          });
-        };
-        bar.appendChild(b);
-      });
-      grid.parentNode.insertBefore(bar, grid);
-    }, 320);
-  }
-})();
-</script><script src="/jarvis-os.js" defer></script><script id="jarvis-xp-v8">
-(function(){
-  if(location.pathname!=="/dashboard"||document.getElementById("j-xp-card"))return;
-  setTimeout(()=>{
-    const wrap=document.querySelector(".wrap");if(!wrap)return;
-    let xp=0;
-    try{xp+=JSON.parse(localStorage.getItem("jarvis_habits_v1")||"[]").length*15;}catch(_){}
-    try{xp+=JSON.parse(localStorage.getItem("jarvis_todos_v1")||"[]").filter(x=>x.d).length*20;}catch(_){}
-    try{xp+=JSON.parse(localStorage.getItem("jarvis_fitness_log_v1")||"[]").length*40;}catch(_){}
-    try{xp+=JSON.parse(localStorage.getItem("jarvis_journal_v1")||"[]").length*25;}catch(_){}
-    try{xp+=JSON.parse(localStorage.getItem("jarvis_events_v1")||"[]").length*10;}catch(_){}
-    const lvl=Math.floor(xp/100)+1, pct=xp%100;
-    const card=document.createElement("div");card.id="j-xp-card";card.className="card";
-    card.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><strong>🏆 JARVIS Level ${lvl}</strong><span style="font-size:.8rem;opacity:.75">${xp} XP</span></div><div style="height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:6px"><div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#0a84ff,#30d158)"></div></div>`;
-    wrap.insertBefore(card, wrap.children[1]||null);
-  },150);
-})();
-</script><script id="jarvis-home-fix-v1">
-(function(){
-  if (location.pathname !== "/") return;
-  setTimeout(() => {
-    const grid = document.getElementById("jarvis-home-grid-direct-box") || document.getElementById("jarvis-home-grid-v2-box");
-    if (!grid) return;
-    const NEW_APPS = [
-      ["Dashboard","/dashboard","⚡","linear-gradient(135deg,#0a84ff,#30d158)"],
-      ["Calendar","/calendar","📅","linear-gradient(135deg,#ff3b30,#ff9500)"],
-      ["Library","/library","📚","linear-gradient(135deg,#bf5af2,#5e5ce6)"],
-      ["Fitness","/fitness","🏃","linear-gradient(135deg,#30d158,#0a84ff)"],
-      ["Ambient","/ambient","🌧️","linear-gradient(135deg,#0a84ff,#30b0c7)"],
-      ["Convert","/convert","🔄","linear-gradient(135deg,#30b0c7,#0a84ff)"],
-      ["Sync","/sync","☁️","linear-gradient(135deg,#5e5ce6,#0a84ff)"]
-    ];
-    NEW_APPS.forEach(([name, href, icon, bg]) => {
-      if (grid.querySelector(`a[href="${href}"]`)) return;
-      const a = document.createElement("a");
-      a.href = href;
-      a.className = "j-d-tile";
-      a.dataset.name = name;
-      a.style.cssText = "display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none;color:#fff;font-family:-apple-system,BlinkMacSystemFont,sans-serif;";
-      a.innerHTML = `<div style="width:60px;height:60px;border-radius:16px;background:${bg};display:flex;align-items:center;justify-content:center;font-size:1.7rem;box-shadow:0 8px 18px rgba(0,0,0,.35);">${icon}</div><span style="font-size:.72rem;font-weight:600;text-align:center;">${name}</span>`;
-      grid.appendChild(a);
-    });
-  }, 250);
-})();
-</script><script id="jarvis-all-apps-launcher">
-(function(){
-  if (document.getElementById("j-apps-fab")) return;
-  const APPS = [
-    ["Dashboard","/dashboard","⚡"],
-    ["Calendar","/calendar","📅"],
-    ["Library","/library","📚"],
-    ["Fitness","/fitness","🏃"],
-    ["Ambient","/ambient","🌧️"],
-    ["Convert","/convert","🔄"],
-    ["Sync","/sync","☁️"],["Tools","/tools","🧰"],
-    ["Music","/music","🎵"],["Beats","/beats","🎹"],["DJ Deck","/dj","🎧"],
-    ["Notes","/notes","📝"],
-    ["Tasks","/todo","✅"],
-    ["Habits","/habits","🔥"],
-    ["Journal","/journal","📓"],
-    ["Weather","/weather","🌤️"],
-    ["Maps","/maps","🗺️"],
-    ["Focus","/focus","⏱️"],
-    ["Water","/water","💧"],
-    ["Breathe","/breathe","🧘"],
-    ["Pace","/pace","🏁"],
-    ["Intervals","/intervals","⚡"],
-    ["Home","/", "🏠"]
-  ];
-
-  const fab = document.createElement("button");
-  fab.id = "j-apps-fab";
-  fab.type = "button";
-  fab.textContent = "⊞ Apps";
-  fab.style.cssText = "position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:14px;z-index:2147483640;padding:10px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(15,20,32,.92);color:#fff;font-weight:700;font-size:.82rem;backdrop-filter:blur(16px);cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.45);font-family:-apple-system,BlinkMacSystemFont,sans-serif;";
-  document.body.appendChild(fab);
-
-  const modal = document.createElement("div");
-  modal.id = "j-apps-modal";
-  modal.style.cssText = "position:fixed;inset:0;z-index:2147483646;background:rgba(0,0,0,.78);backdrop-filter:blur(18px);display:none;flex-direction:column;align-items:center;justify-content:center;padding:18px;font-family:-apple-system,BlinkMacSystemFont,sans-serif;";
-  modal.innerHTML = `
-    <div style="width:min(94vw,460px);max-height:80vh;overflow-y:auto;background:rgba(20,25,38,.96);border:1px solid rgba(255,255,255,.18);border-radius:24px;padding:18px;display:flex;flex-direction:column;gap:12px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <strong style="color:#fff;font-size:1.05rem;">All JARVIS Apps</strong>
-        <button id="j-apps-close" type="button" style="border:none;border-radius:999px;padding:6px 12px;background:rgba(255,255,255,.14);color:#fff;font-weight:700;cursor:pointer;">Close</button>
-      </div>
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">
-        ${APPS.map(([n,h,i]) => `<a href="${h}" style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px;border-radius:16px;background:rgba(255,255,255,.08);color:#fff;text-decoration:none;font-size:.78rem;font-weight:600;"><span style="font-size:1.5rem;">${i}</span><span>${n}</span></a>`).join("")}
-      </div>
-    </div>`;
-  document.body.appendChild(modal);
-
-  fab.onclick = () => { modal.style.display = "flex"; };
-  document.getElementById("j-apps-close").onclick = () => { modal.style.display = "none"; };
-  modal.onclick = (e) => { if (e.target === modal) modal.style.display = "none"; };
-})();
-</script><script id="jarvis-ios-pack-v9">
-(function(){
-  if (window.__jarvisIosV9) return;
-  window.__jarvisIosV9 = true;
-
-  // 1. Ensure iOS standalone / safe-area meta tags
-  const ensureMeta = (name, content) => {
-    if (!document.querySelector(`meta[name="${name}"]`)) {
-      const m = document.createElement("meta"); m.name = name; m.content = content; document.head.appendChild(m);
-    }
-  };
-  ensureMeta("apple-mobile-web-app-capable", "yes");
-  ensureMeta("apple-mobile-web-app-status-bar-style", "black-translucent");
-  ensureMeta("theme-color", "#000000");
-
-  // 2. Global iOS CSS: Spring physics, vibrancy, squircles, no tap flash, safe areas
-  const st = document.createElement("style");
-  st.textContent = `
-    :root { --ios-spring: cubic-bezier(0.32, 0.72, 0, 1); }
-    * { -webkit-tap-highlight-color: transparent; }
-    button, a, .j-d-tile, .j-v2-tile { touch-action: manipulation; transition: transform .22s var(--ios-spring), opacity .18s ease; }
-    button:active, .j-d-tile:active, .j-v2-tile:active { transform: scale(0.94); opacity: 0.85; }
-    .j-d-tile > div, .j-v2-tile > div { border-radius: 24% !important; }
-    body { -webkit-overflow-scrolling: touch; }
-    input[type="checkbox"] {
-      appearance: none; -webkit-appearance: none; width: 46px; height: 28px;
-      background: rgba(120,120,128,.36); border-radius: 999px; position: relative;
-      cursor: pointer; transition: background .25s var(--ios-spring); vertical-align: middle;
-    }
-    input[type="checkbox"]::after {
-      content: ""; position: absolute; top: 2px; left: 2px; width: 24px; height: 24px;
-      background: #fff; border-radius: 50%; box-shadow: 0 2px 5px rgba(0,0,0,.3);
-      transition: transform .25s var(--ios-spring);
-    }
-    input[type="checkbox"]:checked { background: #34c759; }
-    input[type="checkbox"]:checked::after { transform: translateX(18px); }
-    #j-island {
-      position: fixed; top: calc(8px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%);
-      z-index: 2147483644; min-width: 118px; height: 32px; padding: 0 14px; border-radius: 999px;
-      background: #000; color: #fff; border: 1px solid rgba(255,255,255,.14);
-      display: flex; align-items: center; justify-content: center; gap: 8px;
-      font: 600 .74rem/-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;
-      box-shadow: 0 6px 20px rgba(0,0,0,.45); cursor: pointer;
-      transition: all .32s var(--ios-spring); user-select: none;
-    }
-    #j-island.expanded { min-width: 240px; height: 48px; padding: 0 18px; }
-    #j-home-bar {
-      position: fixed; bottom: calc(6px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%);
-      width: 134px; height: 5px; border-radius: 999px; background: rgba(255,255,255,.78);
-      z-index: 2147483644; cursor: pointer; transition: opacity .2s ease;
-    }
-    #j-home-bar:active { transform: translateX(-50%) scaleX(0.92); opacity: 1; }
-    #j-top-toast {
-      position: fixed; top: calc(48px + env(safe-area-inset-top, 0px)); left: 50%; transform: translate(-50%, -24px);
-      z-index: 2147483647; background: rgba(28,28,30,.94); color: #fff; border: 1px solid rgba(255,255,255,.18);
-      backdrop-filter: blur(24px); padding: 10px 18px; border-radius: 999px; font-weight: 600; font-size: .82rem;
-      opacity: 0; pointer-events: none; transition: all .32s var(--ios-spring); font-family: -apple-system,sans-serif;
-    }
-    #j-top-toast.show { opacity: 1; transform: translate(-50%, 0); }
-    #j-cc {
-      position: fixed; inset: 0; z-index: 2147483646; background: rgba(0,0,0,.52); backdrop-filter: blur(24px);
-      display: none; align-items: flex-start; justify-content: flex-end; padding: calc(52px + env(safe-area-inset-top,0px)) 14px 14px;
-      font-family: -apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;
-    }
-    #j-cc-card {
-      width: min(90vw, 300px); background: rgba(28,28,30,.9); border: 1px solid rgba(255,255,255,.16);
-      border-radius: 28px; padding: 16px; color: #fff; display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
-    }
-    .j-cc-btn {
-      border: none; border-radius: 18px; padding: 14px 10px; background: rgba(255,255,255,.12);
-      color: #fff; font-weight: 600; font-size: .8rem; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; text-decoration: none;
-    }
-    #j-oled-dim { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 2147483643; transition: opacity .3s ease; }
-  `;
-  document.head.appendChild(st);
-
-  // 3. Dynamic Island + Live Clock
-  const island = document.createElement("div");
-  island.id = "j-island";
-  const updateIsland = () => {
-    const t = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-    island.innerHTML = `<span style="width:7px;height:7px;border-radius:50%;background:#30d158"></span><span>${t}</span>`;
-  };
-  updateIsland();
-  setInterval(updateIsland, 15000);
-  island.onclick = () => {
-    if (navigator.vibrate) navigator.vibrate(10);
-    cc.style.display = cc.style.display === "flex" ? "none" : "flex";
-  };
-  document.body.appendChild(island);
-
-  // 4. Bottom Home Indicator Bar (tap to go Home)
-  const homeBar = document.createElement("div");
-  homeBar.id = "j-home-bar";
-  homeBar.title = "Home";
-  homeBar.onclick = () => {
-    if (navigator.vibrate) navigator.vibrate(8);
-    if (location.pathname !== "/") location.href = "/";
-  };
-  document.body.appendChild(homeBar);
-
-  // 5. Top Drop-In Toast Pill
-  const toastEl = document.createElement("div");
-  toastEl.id = "j-top-toast";
-  document.body.appendChild(toastEl);
-  let toastTimer = null;
-  window.jarvisToast = (msg) => {
-    toastEl.textContent = msg;
-    toastEl.classList.add("show");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
-  };
-
-  // 6. Control Center + OLED Dimmer
-  const dim = document.createElement("div");
-  dim.id = "j-oled-dim";
-  document.body.appendChild(dim);
-
-  const cc = document.createElement("div");
-  cc.id = "j-cc";
-  cc.innerHTML = `<div id="j-cc-card">
-    <a class="j-cc-btn" href="/ambient"><span>🌧️</span><span>Ambient</span></a>
-    <a class="j-cc-btn" href="/library"><span>📚</span><span>Library</span></a>
-    <a class="j-cc-btn" href="/fitness"><span>🏃</span><span>Fitness</span></a>
-    <a class="j-cc-btn" href="/dashboard"><span>⚡</span><span>Dashboard</span></a>
-    <button class="j-cc-btn" type="button" id="j-dim-toggle"><span>🌙</span><span>Dim Screen</span></button>
-    <button class="j-cc-btn" type="button" id="j-brief-cc"><span>☀️</span><span>Briefing</span></button>
-    <button class="j-cc-btn" type="button" style="grid-column:span 2;background:#0a84ff" id="j-cc-close">Done</button>
-  </div>`;
-  document.body.appendChild(cc);
-  cc.onclick = (e) => { if (e.target === cc) cc.style.display = "none"; };
-  document.getElementById("j-cc-close").onclick = () => cc.style.display = "none";
-  document.getElementById("j-brief-cc").onclick = () => { cc.style.display = "none"; if (window.jarvisOpenBriefing) window.jarvisOpenBriefing(); };
-  let dimmed = false;
-  document.getElementById("j-dim-toggle").onclick = () => {
-    dimmed = !dimmed;
-    dim.style.opacity = dimmed ? "0.42" : "0";
-    window.jarvisToast(dimmed ? "Screen dimmed" : "Brightness restored");
-  };
-
-  // 7. Light haptic feedback on button taps
-  document.addEventListener("click", (e) => {
-    if (e.target.closest("button, a") && navigator.vibrate) navigator.vibrate(6);
-  }, { passive: true });
-
-  // 8. Edge-Swipe Back Gesture (swipe right from left edge)
-  let startX = 0, startY = 0;
-  document.addEventListener("touchstart", (e) => {
-    startX = e.touches[0].clientX;
-    startY = e.touches[0].clientY;
-  }, { passive: true });
-  document.addEventListener("touchend", (e) => {
-    const dx = e.changedTouches[0].clientX - startX;
-    const dy = Math.abs(e.changedTouches[0].clientY - startY);
-    if (startX < 28 && dx > 75 && dy < 50 && history.length > 1) history.back();
-  }, { passive: true });
-})();
-</script><script id="jarvis-ios-pack-v10">
-(function(){
-  if (window.__jarvisIosV10) return;
-  window.__jarvisIosV10 = true;
-
-  // 1. Saved Accent Color & Battery Saver Mode
-  const accent = localStorage.getItem("jarvis_accent") || "#0a84ff";
-  const saveBat = localStorage.getItem("jarvis_bat_save") === "1";
-  const st = document.createElement("style");
-  st.id = "j-v10-style";
-  st.textContent = `
-    :root { --j-accent: ${accent}; }
-    ${saveBat ? "* { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }" : ""}
-    #j-scroll-top { position: fixed; top: 0; left: 0; right: 0; height: 10px; z-index: 2147483645; cursor: pointer; }
-    .j-eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 11px; margin-left: 4px; }
-    .j-eq span { width: 2px; background: #30d158; border-radius: 2px; animation: jEq .7s ease-in-out infinite alternate; }
-    .j-eq span:nth-child(2) { animation-delay: .2s; }
-    .j-eq span:nth-child(3) { animation-delay: .4s; }
-    @keyframes jEq { from { height: 3px; } to { height: 11px; } }
-    #j-about-modal { position: fixed; inset: 0; z-index: 2147483647; background: rgba(0,0,0,.72); backdrop-filter: blur(20px); display: none; align-items: center; justify-content: center; padding: 18px; font-family: -apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif; }
-  `;
-  document.head.appendChild(st);
-
-  // 2. Classic iOS Tap-Top-to-Scroll-Up
-  const topHit = document.createElement("div");
-  topHit.id = "j-scroll-top";
-  topHit.title = "Tap to scroll to top";
-  topHit.onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
-  document.body.appendChild(topHit);
-
-  // 3. Time-of-Day Greeting on /dashboard
-  if (location.pathname === "/dashboard") {
-    setTimeout(() => {
-      const wrap = document.querySelector(".wrap");
-      if (!wrap || document.getElementById("j-greet")) return;
-      const h = new Date().getHours();
-      const g = h < 12 ? "Good Morning" : h < 18 ? "Good Afternoon" : "Good Evening";
-      const el = document.createElement("div");
-      el.id = "j-greet";
-      el.style.cssText = "font-size:1.55rem;font-weight:800;letter-spacing:-.02em;padding:2px 2px 4px;";
-      el.textContent = g;
-      wrap.insertBefore(el, wrap.firstChild);
-    }, 100);
-  }
-
-  // 4. Live Equalizer inside Dynamic Island when audio plays
-  setInterval(() => {
-    const island = document.getElementById("j-island");
-    const a = document.getElementById("jarvis-global-audio") || document.querySelector("audio");
-    if (!island) return;
-    const playing = a && !a.paused && a.src;
-    let eq = island.querySelector(".j-eq");
-    if (playing && !eq) {
-      eq = document.createElement("span");
-      eq.className = "j-eq";
-      eq.innerHTML = "<span></span><span></span><span></span>";
-      island.appendChild(eq);
-    } else if (!playing && eq) {
-      eq.remove();
-    }
-  }, 800);
-
-  // 5. About This JARVIS Sheet (press Shift+A)
-  const about = document.createElement("div");
-  about.id = "j-about-modal";
-  about.onclick = (e) => { if (e.target === about) about.style.display = "none"; };
-  document.body.appendChild(about);
-
-  window.jarvisOpenAbout = () => {
-    let keys = 0, bytes = 0;
-    for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i);
-      if (k && k.startsWith("jarvis_")) { keys++; bytes += (localStorage.getItem(k) || "").length; }
-    }
-    const kb = (bytes / 1024).toFixed(1);
-    const colors = ["#0a84ff","#bf5af2","#ff375f","#ff9f0a","#30d158"];
-    about.innerHTML = `<div style="width:min(92vw,360px);background:rgba(28,28,30,.96);border:1px solid rgba(255,255,255,.18);border-radius:26px;padding:20px;color:#fff;display:flex;flex-direction:column;gap:12px;">
-      <div style="font-size:1.15rem;font-weight:700;">ℹ️ About This JARVIS</div>
-      <div style="font-size:.85rem;display:flex;justify-content:space-between;"><span style="opacity:.65;">Version</span><strong>OS v10.0</strong></div>
-      <div style="font-size:.85rem;display:flex;justify-content:space-between;"><span style="opacity:.65;">Saved Keys</span><strong>${keys}</strong></div>
-      <div style="font-size:.85rem;display:flex;justify-content:space-between;"><span style="opacity:.65;">Local Storage</span><strong>${kb} KB</strong></div>
-      <div style="display:flex;align-items:center;justify-content:space-between;font-size:.85rem;"><span style="opacity:.65;">Accent Color</span><div style="display:flex;gap:6px;">${colors.map(c => `<button type="button" onclick="localStorage.setItem('jarvis_accent','${c}');location.reload()" style="width:20px;height:20px;border-radius:50%;border:2px solid #fff;background:${c};cursor:pointer;"></button>`).join("")}</div></div>
-      <button type="button" onclick="localStorage.setItem('jarvis_bat_save',localStorage.getItem('jarvis_bat_save')==='1'?'0':'1');location.reload()" style="border:none;border-radius:12px;padding:9px;background:rgba(255,255,255,.14);color:#fff;font-weight:700;cursor:pointer;">${saveBat ? "Disable" : "Enable"} Battery Saver</button>
-      <button type="button" onclick="document.getElementById('j-about-modal').style.display='none'" style="border:none;border-radius:12px;padding:9px;background:${accent};color:#fff;font-weight:700;cursor:pointer;">Done</button>
-    </div>`;
-    about.style.display = "flex";
-  };
-
-  window.addEventListener("keydown", (e) => {
-    if (e.shiftKey && e.key.toLowerCase() === "a") window.jarvisOpenAbout();
-  });
-})();
-</script><script id="jarvis-ios-pack-v11">
-(function(){
-  if (window.__jarvisIosV11) return;
-  window.__jarvisIosV11 = true;
-
-  // 1. Global Polish CSS: focus-visible, 16px mobile inputs (no zoom), print styles, frost fade
-  const st = document.createElement("style");
-  st.textContent = `
-    :focus-visible { outline: 2px solid var(--j-accent, #0a84ff); outline-offset: 2px; }
-    @media (max-width: 768px) { input, textarea, select { font-size: 16px !important; } }
-    #j-home-fade {
-      position: fixed; left: 0; right: 0; bottom: 0; height: 28px; pointer-events: none; z-index: 2147483640;
-      background: linear-gradient(to top, rgba(0,0,0,.55), transparent);
-    }
-    #j-back-pill {
-      position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); left: 12px; z-index: 2147483644;
-      padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.1); color: #fff;
-      border: 1px solid rgba(255,255,255,.16); backdrop-filter: blur(18px);
-      font: 600 .78rem/-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;
-      text-decoration: none; display: inline-flex; align-items: center; gap: 4px;
-    }
-    #j-read-bar {
-      position: fixed; top: 0; left: 0; height: 3px; width: 0%;
-      background: var(--j-accent, #0a84ff); z-index: 2147483647; transition: width .12s linear;
-    }
-    @media print {
-      #j-island, #j-home-bar, #j-home-fade, #j-back-pill, #j-apps-fab, #j-scroll-top, #j-read-bar { display: none !important; }
-      body { background: #fff !important; color: #000 !important; padding: 12px !important; }
-    }
-  `;
-  document.head.appendChild(st);
-
-  // 2. Frost fade behind bottom Home Indicator
-  const fade = document.createElement("div");
-  fade.id = "j-home-fade";
-  document.body.appendChild(fade);
-
-  // 3. Breadcrumb ‹ Home pill on sub-pages
-  if (location.pathname !== "/") {
-    const bp = document.createElement("a");
-    bp.id = "j-back-pill";
-    bp.href = "/";
-    bp.textContent = "‹ Home";
-    document.body.appendChild(bp);
-  }
-
-  // 4. Library Reading Progress Bar
-  if (location.pathname.startsWith("/library")) {
-    const bar = document.createElement("div");
-    bar.id = "j-read-bar";
-    document.body.appendChild(bar);
-    const updateBar = () => {
-      const box = document.getElementById("reader") || document.documentElement;
-      const max = (box.scrollHeight - box.clientHeight) || 1;
-      const pct = Math.min(100, Math.max(0, ((box.scrollTop || window.scrollY) / max) * 100));
-      bar.style.width = pct.toFixed(1) + "%";
-    };
-    window.addEventListener("scroll", updateBar, { passive: true });
-    setTimeout(() => {
-      const r = document.getElementById("reader");
-      if (r) r.addEventListener("scroll", updateBar, { passive: true });
-    }, 300);
-  }
-
-  // 5. Daily Motivational Quote Widget on /dashboard
-  if (location.pathname === "/dashboard") {
-    setTimeout(() => {
-      const wrap = document.querySelector(".wrap");
-      if (!wrap || document.getElementById("j-daily-quote")) return;
-      const quotes = [
-        "Small daily progress compounds into big results.",
-        "Focus on the next mile, not the whole marathon.",
-        "Clarity comes from action, not overthinking.",
-        "Consistency beats intensity every single time.",
-        "Protect your focus like your best asset.",
-        "Build systems that make good days automatic.",
-        "Start simple, keep moving, refine as you go."
-      ];
-      const dayIdx = Math.floor(Date.now() / 86400000) % quotes.length;
-      const card = document.createElement("div");
-      card.id = "j-daily-quote";
-      card.className = "card";
-      card.style.cssText = "font-size:.86rem;font-style:italic;opacity:.88;border-left:3px solid var(--j-accent,#0a84ff);";
-      card.textContent = "“" + quotes[dayIdx] + "”";
-      wrap.appendChild(card);
-    }, 220);
-  }
-
-  // 6. Auto-Save Dot + Live Word/Char Count on /notes & /journal
-  if (location.pathname.startsWith("/notes") || location.pathname.startsWith("/journal")) {
-    setTimeout(() => {
-      const ta = document.querySelector("textarea");
-      if (!ta || document.getElementById("j-word-count")) return;
-      const foot = document.createElement("div");
-      foot.id = "j-word-count";
-      foot.style.cssText = "font-size:.74rem;opacity:.68;display:flex;justify-content:space-between;align-items:center;padding:4px 2px;";
-      const upd = () => {
-        const txt = ta.value.trim();
-        const words = txt ? txt.split(/\s+/).length : 0;
-        foot.innerHTML = `<span>${words} words · ${ta.value.length} chars</span><span style="color:#30d158;">● Saved</span>`;
-      };
-      upd();
-      ta.addEventListener("input", upd);
-      ta.parentNode.insertBefore(foot, ta.nextSibling);
-    }, 250);
-  }
-
-  // 7. Record backup timestamp whenever exporting on /sync
-  if (location.pathname.startsWith("/sync")) {
-    document.addEventListener("click", (e) => {
-      const btn = e.target.closest("button");
-      if (btn && /export/i.test(btn.textContent || "")) {
-        localStorage.setItem("jarvis_last_backup", new Date().toLocaleDateString());
-      }
-    });
-  }
-
-  // 8. Optional Wake Lock toggle (press Shift+W)
-  let wakeLock = null;
-  window.addEventListener("keydown", async (e) => {
-    if (e.shiftKey && e.key.toLowerCase() === "w" && "wakeLock" in navigator) {
-      try {
-        if (!wakeLock) {
-          wakeLock = await navigator.wakeLock.request("screen");
-          if (window.jarvisToast) window.jarvisToast("Screen Wake Lock ON");
-        } else {
-          await wakeLock.release();
-          wakeLock = null;
-          if (window.jarvisToast) window.jarvisToast("Screen Wake Lock OFF");
-        }
-      } catch (_) {}
-    }
-  });
-})();
-</script><script id="jarvis-ios-pack-v12">
-(function(){
-  if (window.__jarvisIosV12) return;
-  window.__jarvisIosV12 = true;
-
-  // 1. Smooth page crossfade & Night Shift / Grayscale CSS
-  const nightShift = parseFloat(localStorage.getItem("jarvis_night_shift") || "0");
-  const grayMode = localStorage.getItem("jarvis_gray_mode") === "1";
-  const st = document.createElement("style");
-  st.textContent = `
-    @keyframes jFadeIn { from { opacity: 0; } to { opacity: 1; } }
-    body { animation: jFadeIn .18s ease; ${grayMode ? "filter: grayscale(1) !important;" : ""} }
-    #j-night-tint { position: fixed; inset: 0; pointer-events: none; z-index: 2147483642; background: rgba(255, 149, 0, ${nightShift}); transition: background .25s ease; }
-    #j-changelog { position: fixed; inset: 0; z-index: 2147483647; background: rgba(0,0,0,.74); backdrop-filter: blur(20px); display: none; align-items: center; justify-content: center; padding: 18px; font-family: -apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif; }
-  `;
-  document.head.appendChild(st);
-
-  // 2. Night Shift Amber Overlay
-  const nt = document.createElement("div");
-  nt.id = "j-night-tint";
-  document.body.appendChild(nt);
-
-  // 3. Dynamic Browser Tab Title
-  const p = location.pathname.replace(/^\//, "");
-  if (p) {
-    const label = p.charAt(0).toUpperCase() + p.slice(1).replace(/[-_/]/g, " ");
-    if (!document.title.includes("JARVIS")) document.title = label + " • JARVIS";
-  } else {
-    document.title = "JARVIS OS";
-  }
-
-  // 4. Built-in Changelog / Settings Sheet (Shift+V)
-  const cl = document.createElement("div");
-  cl.id = "j-changelog";
-  cl.onclick = (e) => { if (e.target === cl) cl.style.display = "none"; };
-  document.body.appendChild(cl);
-
-  window.jarvisOpenChangelog = () => {
-    const use24 = localStorage.getItem("jarvis_24h") === "1";
-    cl.innerHTML = `<div style="width:min(92vw,370px);background:rgba(28,28,30,.96);border:1px solid rgba(255,255,255,.18);border-radius:26px;padding:20px;color:#fff;display:flex;flex-direction:column;gap:10px;">
-      <div style="font-size:1.15rem;font-weight:700;">✨ JARVIS OS v12</div>
-      <div style="font-size:.82rem;opacity:.8;line-height:1.45;">• Dynamic Island + Control Center<br>• Edge-Swipe Back &amp; Haptics<br>• Reading Bar, Daily Quote, Word Count<br>• Live Route Health Check (<code>/health-check</code>)<br>• Night Shift &amp; Grayscale Wind-Down</div>
-      <label style="font-size:.8rem;display:flex;justify-content:space-between;align-items:center;"><span>Night Shift Warmth</span><input type="range" min="0" max="0.28" step="0.02" value="${localStorage.getItem("jarvis_night_shift") || 0}" style="width:140px" oninput="localStorage.setItem('jarvis_night_shift',this.value);document.getElementById('j-night-tint').style.background='rgba(255,149,0,'+this.value+')'"></label>
-      <div style="display:flex;gap:8px;">
-        <button type="button" onclick="localStorage.setItem('jarvis_gray_mode',localStorage.getItem('jarvis_gray_mode')==='1'?'0':'1');location.reload()" style="flex:1;border:none;border-radius:12px;padding:9px;background:rgba(255,255,255,.14);color:#fff;font-weight:700;cursor:pointer;">${grayMode ? "Color Mode" : "Grayscale"}</button>
-        <button type="button" onclick="localStorage.setItem('jarvis_24h',localStorage.getItem('jarvis_24h')==='1'?'0':'1');if(window.jarvisToast)window.jarvisToast('Clock updated')" style="flex:1;border:none;border-radius:12px;padding:9px;background:rgba(255,255,255,.14);color:#fff;font-weight:700;cursor:pointer;">${use24 ? "12h Clock" : "24h Clock"}</button>
-      </div>
-      <a href="/health-check" style="text-align:center;padding:9px;border-radius:12px;background:rgba(48,209,88,.2);color:#30d158;text-decoration:none;font-weight:700;font-size:.84rem;">Run Route Health Check</a>
-      <button type="button" onclick="document.getElementById('j-changelog').style.display='none'" style="border:none;border-radius:12px;padding:9px;background:var(--j-accent,#0a84ff);color:#fff;font-weight:700;cursor:pointer;">Done</button>
-    </div>`;
-    cl.style.display = "flex";
-  };
-
-  // 5. Power-User Quick-Jump Keyboard Shortcuts (when not typing)
-  window.addEventListener("keydown", (e) => {
-    const tag = (e.target && e.target.tagName || "").toLowerCase();
-    if (tag === "input" || tag === "textarea" || tag === "select") return;
-    if (e.shiftKey && e.key.toLowerCase() === "v") { window.jarvisOpenChangelog(); return; }
-    if (e.shiftKey && e.key.toLowerCase() === "n") {
-      const cur = parseFloat(localStorage.getItem("jarvis_night_shift") || "0");
-      const next = cur > 0 ? 0 : 0.14;
-      localStorage.setItem("jarvis_night_shift", String(next));
-      nt.style.background = `rgba(255,149,0,${next})`;
-      if (window.jarvisToast) window.jarvisToast(next > 0 ? "Night Shift ON" : "Night Shift OFF");
-      return;
-    }
-    if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
-    const map = { n: "/notes", t: "/todo", f: "/fitness", l: "/library", c: "/calendar" };
-    if (map[e.key.toLowerCase()]) location.href = map[e.key.toLowerCase()];
-  });
-})();
-</script><script id="jarvis-home-apps-guaranteed">
-(function(){
-  if (location.pathname !== "/" || document.getElementById("j-home-new-apps")) return;
-
-  const NEW_APPS = [
-    ["Dashboard", "/dashboard", "⚡", "linear-gradient(135deg,#0a84ff,#30d158)"],
-    ["Calendar",  "/calendar",  "📅", "linear-gradient(135deg,#ff3b30,#ff9500)"],
-    ["Library",   "/library",   "📚", "linear-gradient(135deg,#bf5af2,#5e5ce6)"],
-    ["Fitness",   "/fitness",   "🏃", "linear-gradient(135deg,#30d158,#0a84ff)"],
-    ["Ambient",   "/ambient",   "🌧️", "linear-gradient(135deg,#0a84ff,#30b0c7)"],
-    ["Convert",   "/convert",   "🔄", "linear-gradient(135deg,#30b0c7,#0a84ff)"],
-    ["Sync",      "/sync",      "☁️", "linear-gradient(135deg,#5e5ce6,#0a84ff)"],
-    ["Health",    "/health-check","🩺","linear-gradient(135deg,#30d158,#248a3d)"]
-  ];
-
-  const box = document.createElement("div");
-  box.id = "j-home-new-apps";
-  box.style.cssText = [
-    "position:relative",
-    "z-index:20",
-    "width:min(94vw,430px)",
-    "margin:70px auto 96px auto",
-    "padding:14px",
-    "border-radius:26px",
-    "background:rgba(18,22,34,.55)",
-    "border:1px solid rgba(255,255,255,.14)",
-    "backdrop-filter:blur(22px)",
-    "-webkit-backdrop-filter:blur(22px)",
-    "display:grid",
-    "grid-template-columns:repeat(4,1fr)",
-    "gap:14px 8px",
-    "font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',sans-serif"
-  ].join(";");
-
-  box.innerHTML = NEW_APPS.map(([name, href, icon, bg]) => `
-    <a href="${href}" style="display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none;color:#fff;font-size:.7rem;font-weight:600;text-align:center;">
-      <div style="width:58px;height:58px;border-radius:24%;background:${bg};display:flex;align-items:center;justify-content:center;font-size:1.65rem;box-shadow:0 8px 18px rgba(0,0,0,.35);">${icon}</div>
-      <span>${name}</span>
-    </a>
-  `).join("");
-
-  document.body.appendChild(box);
-})();
-</script><script id="jarvis-os-v13">
-(function(){
-  if (window.__jarvisV13) return;
-  window.__jarvisV13 = true;
-  const qc = document.createElement("div");
-  qc.id = "j-qc-modal";
-  qc.style.cssText = "position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.68);backdrop-filter:blur(18px);display:none;align-items:center;justify-content:center;padding:18px;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',sans-serif;";
-  qc.innerHTML = `<div style="width:min(92vw,380px);background:rgba(28,28,30,.96);border:1px solid rgba(255,255,255,.18);border-radius:24px;padding:18px;display:flex;flex-direction:column;gap:10px;color:#fff;">
-    <strong style="font-size:1rem;">⚡ Quick Capture</strong>
-    <input id="j-qc-in" placeholder="Type a quick task or note..." style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.4);color:#fff;font-size:.9rem;outline:none;">
-    <div style="display:flex;gap:8px;">
-      <button id="j-qc-task" type="button" style="flex:1;border:none;border-radius:12px;padding:9px;background:#0a84ff;color:#fff;font-weight:700;cursor:pointer;">Save Task</button>
-      <button id="j-qc-close" type="button" style="border:none;border-radius:12px;padding:9px 14px;background:rgba(255,255,255,.14);color:#fff;font-weight:700;cursor:pointer;">Close</button>
-    </div>
-  </div>`;
-  document.body.appendChild(qc);
-  const close = () => { qc.style.display = "none"; };
-  qc.onclick = (e) => { if (e.target === qc) close(); };
-  document.getElementById("j-qc-close").onclick = close;
-  document.getElementById("j-qc-task").onclick = () => {
-    const val = document.getElementById("j-qc-in").value.trim();
-    if (!val) return;
-    try {
-      const arr = JSON.parse(localStorage.getItem("jarvis_todo") || "[]");
-      arr.unshift({ text: val, done: false, ts: Date.now() });
-      localStorage.setItem("jarvis_todo", JSON.stringify(arr));
-    } catch (_) {}
-    document.getElementById("j-qc-in").value = "";
-    close();
-    if (window.jarvisToast) window.jarvisToast("Saved to Tasks!");
-  };
-  window.addEventListener("keydown", (e) => {
-    const tag = (e.target && e.target.tagName || "").toLowerCase();
-    if (e.shiftKey && e.code === "Space" && tag !== "input" && tag !== "textarea") {
-      e.preventDefault();
-      qc.style.display = "flex";
-      setTimeout(() => document.getElementById("j-qc-in").focus(), 40);
-    } else if (e.key === "Escape") {
-      close();
-    }
-  });
-})();
-</script><script id="jarvis-os-v14">
-(function(){
-  if (window.__jarvisV14) return;
-  window.__jarvisV14 = true;
-
-  // 1. Floating Quick Note Scratchpad (Shift+Q)
-  const sp = document.createElement("div");
-  sp.id = "j-scratchpad";
-  sp.style.cssText = "position:fixed;right:14px;bottom:84px;z-index:2147483646;width:min(88vw,290px);background:rgba(28,28,30,.94);border:1px solid rgba(255,255,255,.18);border-radius:20px;padding:12px;backdrop-filter:blur(22px);display:none;flex-direction:column;gap:8px;color:#fff;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',sans-serif;box-shadow:0 16px 36px rgba(0,0,0,.5);";
-  sp.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;font-size:.82rem;font-weight:700;"><span>🗒️ Scratchpad</span><button id="j-sp-x" style="border:none;background:none;color:#fff;cursor:pointer;font-size:.95rem;">✕</button></div><textarea id="j-sp-ta" placeholder="Quick thoughts (auto-saved)..." style="width:100%;min-height:110px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.35);color:#fff;padding:8px;font-family:inherit;font-size:.82rem;outline:none;resize:vertical;"></textarea>`;
-  document.body.appendChild(sp);
-  const ta = document.getElementById("j-sp-ta");
-  ta.value = localStorage.getItem("jarvis_scratchpad") || "";
-  ta.oninput = () => localStorage.setItem("jarvis_scratchpad", ta.value);
-  document.getElementById("j-sp-x").onclick = () => sp.style.display = "none";
-
-  // 2. Konami Code Retro Terminal Easter Egg
-  const konami = ["ArrowUp","ArrowUp","ArrowDown","ArrowDown","ArrowLeft","ArrowRight","ArrowLeft","ArrowRight","b","a"];
-  let ki = 0;
-  window.addEventListener("keydown", (e) => {
-    const tag = (e.target && e.target.tagName || "").toLowerCase();
-    if (e.shiftKey && e.key.toLowerCase() === "q" && tag !== "input" && tag !== "textarea") {
-      sp.style.display = sp.style.display === "flex" ? "none" : "flex";
-      if (sp.style.display === "flex") setTimeout(() => ta.focus(), 30);
-    }
-    if (e.key === konami[ki] || e.key.toLowerCase() === konami[ki]) {
-      ki++;
-      if (ki === konami.length) {
-        ki = 0;
-        const on = document.documentElement.classList.toggle("j-retro");
-        if (!document.getElementById("j-retro-css")) {
-          const rs = document.createElement("style");
-          rs.id = "j-retro-css";
-          rs.textContent = ".j-retro body { filter: sepia(1) hue-rotate(68deg) saturate(2.2) !important; }";
-          document.head.appendChild(rs);
-        }
-        if (window.jarvisToast) window.jarvisToast(on ? "Retro Terminal Mode ON" : "Standard Mode");
-      }
-    } else { ki = 0; }
-  });
-})();
-</script><script id="jarvis-os-v15">
-(function(){
-  if (window.__jarvisV15) return;
-  window.__jarvisV15 = true;
-
-  // 1. Upgraded iOS Frosted Toast System
-  window.jarvisToast = function(msg) {
-    let t = document.getElementById("j-toast-v15");
-    if (!t) {
-      t = document.createElement("div");
-      t.id = "j-toast-v15";
-      t.style.cssText = "position:fixed;top:16px;left:50%;transform:translate(-50%,-20px);z-index:2147483647;padding:9px 16px;border-radius:999px;background:rgba(28,28,32,.92);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);color:#fff;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',sans-serif;font-size:.82rem;font-weight:700;box-shadow:0 12px 30px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .22s ease,transform .28s cubic-bezier(.32,.72,0,1);";
-      document.body.appendChild(t);
-    }
-    t.textContent = msg;
-    t.style.opacity = "1";
-    t.style.transform = "translate(-50%, 0)";
-    clearTimeout(window.__jToastTimer);
-    window.__jToastTimer = setTimeout(() => {
-      t.style.opacity = "0";
-      t.style.transform = "translate(-50%, -20px)";
-    }, 2200);
-  };
-
-  // 2. Floating Glass Mini-Dock (Quick OS Switcher)
-  if (!document.getElementById("j-mini-dock")) {
-    const dock = document.createElement("nav");
-    dock.id = "j-mini-dock";
-    dock.style.cssText = "position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:2147483640;display:flex;gap:8px;align-items:center;padding:8px 12px;border-radius:24px;background:rgba(18,22,34,.72);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:0 14px 36px rgba(0,0,0,.5);";
-    const items = [
-      ["/", "🏠", "Home"],
-      ["/music", "🎵", "Music"],
-      ["/games", "🕹️", "Arcade"],
-      ["/tools", "🧰", "Tools"],
-      ["/sketch", "🎨", "Sketch"],
-      ["/cards", "🃏", "Cards"],["/settings", "⚙️", "Settings"]
-    ];
-    dock.innerHTML = items.map(([href, ico, lbl]) => {
-      const active = location.pathname === href;
-      return `<a href="${href}" title="${lbl}" style="width:42px;height:42px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.25rem;text-decoration:none;background:${active ? 'rgba(10,132,255,.35)' : 'rgba(255,255,255,.07)'};border:1px solid ${active ? 'rgba(10,132,255,.6)' : 'rgba(255,255,255,.08)'};transition:transform .16s cubic-bezier(.32,.72,0,1);">${ico}</a>`;
-    }).join("") + `<button type="button" id="j-dock-sp" title="Scratchpad (Shift+Q)" style="width:42px;height:42px;border-radius:14px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.07);font-size:1.2rem;cursor:pointer;">🗒️</button>`;
-    document.body.appendChild(dock);
-    const spBtn = document.getElementById("j-dock-sp");
-    if (spBtn) spBtn.onclick = () => {
-      const sp = document.getElementById("j-scratchpad");
-      if (sp) sp.style.display = sp.style.display === "flex" ? "none" : "flex";
-    };
-  }
-
-  // 3. OLED Deep Dim Toggle (Shift+D)
-  const dim = document.createElement("div");
-  dim.id = "j-oled-dim";
-  dim.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:2147483641;background:rgba(0,0,0,0);transition:background .25s ease;";
-  document.body.appendChild(dim);
-  if (localStorage.getItem("jarvis_oled_dim") === "1") dim.style.background = "rgba(0,0,0,.45)";
-
-  window.addEventListener("keydown", (e) => {
-    const tag = (e.target && e.target.tagName || "").toLowerCase();
-    if (e.shiftKey && e.key.toLowerCase() === "d" && tag !== "input" && tag !== "textarea") {
-      const next = localStorage.getItem("jarvis_oled_dim") === "1" ? "0" : "1";
-      localStorage.setItem("jarvis_oled_dim", next);
-      dim.style.background = next === "1" ? "rgba(0,0,0,.45)" : "rgba(0,0,0,0)";
-      window.jarvisToast(next === "1" ? "OLED Dim ON" : "OLED Dim OFF");
-    }
-  });
-
-  // 4. Cross-Tab Storage Sync
-  window.addEventListener("storage", (e) => {
-    if (e.key === "jarvis_oled_dim") {
-      dim.style.background = e.newValue === "1" ? "rgba(0,0,0,.45)" : "rgba(0,0,0,0)";
-    }
-  });
-
-  // 5. Idle Tab Memory Saver hook
-  document.addEventListener("visibilitychange", () => {
-    document.body.style.animationPlayState = document.hidden ? "paused" : "running";
-  });
-})();
-</script><script id="jarvis-os-v16">
-(function(){
-  if (window.__jarvisV16) return;
-  window.__jarvisV16 = true;
-
-  window.applyJarvisPrefs = function() {
-    const acc = localStorage.getItem("jarvis_accent");
-    if (acc) document.documentElement.style.setProperty("--accent", acc);
-    const sc = localStorage.getItem("jarvis_text_scale");
-    if (sc) document.documentElement.style.fontSize = sc + "%";
-    const ns = localStorage.getItem("jarvis_night_shift") === "1";
-    const gs = localStorage.getItem("jarvis_grayscale") === "1";
-    const flt = [ns ? "sepia(.28) saturate(1.1)" : "", gs ? "grayscale(1)" : ""].filter(Boolean).join(" ");
-    document.documentElement.style.filter = flt || "";
-    const dim = document.getElementById("j-oled-dim");
-    if (dim) dim.style.background = localStorage.getItem("jarvis_oled_dim") === "1" ? "rgba(0,0,0,.45)" : "rgba(0,0,0,0)";
-  };
-  window.applyJarvisPrefs();
-
-  // Control Center Modal (Shift+C)
-  const cc = document.createElement("div");
-  cc.id = "j-cc-v16";
-  cc.style.cssText = "position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.6);backdrop-filter:blur(18px);display:none;align-items:center;justify-content:center;padding:16px;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',sans-serif;";
-  cc.innerHTML = `<div style="width:min(92vw,340px);background:rgba(24,26,34,.95);border:1px solid rgba(255,255,255,.18);border-radius:26px;padding:16px;color:#fff;display:flex;flex-direction:column;gap:10px;">
-    <div style="display:flex;justify-content:space-between;align-items:center;"><strong>Control Center</strong><button id="j-cc-x" style="border:none;background:none;color:#fff;cursor:pointer;font-size:1rem;">✕</button></div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-      <button type="button" onclick="localStorage.setItem('jarvis_night_shift',localStorage.getItem('jarvis_night_shift')==='1'?'0':'1');applyJarvisPrefs();jarvisToast&&jarvisToast('Night Shift toggled');" style="border:none;border-radius:14px;padding:12px;background:rgba(255,159,10,.22);color:#fff;font-weight:700;cursor:pointer;">🌅 Night Shift</button>
-      <button type="button" onclick="localStorage.setItem('jarvis_grayscale',localStorage.getItem('jarvis_grayscale')==='1'?'0':'1');applyJarvisPrefs();jarvisToast&&jarvisToast('Grayscale toggled');" style="border:none;border-radius:14px;padding:12px;background:rgba(255,255,255,.14);color:#fff;font-weight:700;cursor:pointer;">◐ Grayscale</button>
-      <button type="button" onclick="localStorage.setItem('jarvis_oled_dim',localStorage.getItem('jarvis_oled_dim')==='1'?'0':'1');applyJarvisPrefs();jarvisToast&&jarvisToast('OLED Dim toggled');" style="border:none;border-radius:14px;padding:12px;background:rgba(94,92,230,.28);color:#fff;font-weight:700;cursor:pointer;">🌙 OLED Dim</button>
-      <button type="button" onclick="localStorage.setItem('jarvis_g100_sfx',localStorage.getItem('jarvis_g100_sfx')==='0'?'1':'0');jarvisToast&&jarvisToast('SFX toggled');" style="border:none;border-radius:14px;padding:12px;background:rgba(10,132,255,.25);color:#fff;font-weight:700;cursor:pointer;">🔊 SFX Mute</button>
-    </div>
-    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;">
-      <a href="/beats" style="padding:9px 4px;border-radius:12px;background:rgba(255,255,255,.08);color:#fff;text-decoration:none;font-size:.72rem;font-weight:700;">🎹 Beats</a>
-      <a href="/dj" style="padding:9px 4px;border-radius:12px;background:rgba(255,255,255,.08);color:#fff;text-decoration:none;font-size:.72rem;font-weight:700;">🎧 DJ</a>
-      <a href="/sketch" style="padding:9px 4px;border-radius:12px;background:rgba(255,255,255,.08);color:#fff;text-decoration:none;font-size:.72rem;font-weight:700;">🎨 Sketch</a>
-      <a href="/settings" style="padding:9px 4px;border-radius:12px;background:rgba(255,255,255,.08);color:#fff;text-decoration:none;font-size:.72rem;font-weight:700;">⚙️ Set</a>
-    </div>
-  </div>`;
-  document.body.appendChild(cc);
-  cc.onclick = e => { if (e.target === cc) cc.style.display = "none"; };
-  document.getElementById("j-cc-x").onclick = () => cc.style.display = "none";
-
-  window.addEventListener("keydown", e => {
-    const tag = (e.target && e.target.tagName || "").toLowerCase();
-    if (e.shiftKey && e.key.toLowerCase() === "c" && tag !== "input" && tag !== "textarea") {
-      cc.style.display = cc.style.display === "flex" ? "none" : "flex";
-    }
-  });
-})();
-</script><style id="jarvis-spotify-theme">
-  /* Spotify-inspired dark palette & typography */
-  :root {
-    --sp-bg: #121212;
-    --sp-card: #181818;
-    --sp-hover: #282828;
-    --sp-green: #1db954;
-    --sp-text: #ffffff;
-    --sp-sub: #b3b3b3;
-  }
-  body {
-    background: linear-gradient(180deg, #1f3b2c 0%, #121212 34%, #121212 100%) !important;
-    color: var(--sp-text) !important;
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif !important;
-  }
-  /* Spotify-style sidebar on desktop */
-  #sp-sidebar {
-    position: fixed;
-    top: 52px;
-    left: 10px;
-    bottom: 92px;
-    width: 210px;
-    background: rgba(0, 0, 0, 0.72);
-    border: 1px solid rgba(255,255,255,0.08);
-    border-radius: 16px;
-    padding: 16px 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    z-index: 900;
-    backdrop-filter: blur(20px);
-  }
-  @media (max-width: 900px) {
-    #sp-sidebar { display: none !important; }
-  }
-  .sp-nav-item {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 9px 12px;
-    border-radius: 10px;
-    color: var(--sp-sub);
-    text-decoration: none;
-    font-size: 0.9rem;
-    font-weight: 700;
-    transition: background 0.15s, color 0.15s;
-  }
-  .sp-nav-item:hover, .sp-nav-item.active {
-    background: var(--sp-hover);
-    color: var(--sp-text);
-  }
-  .sp-search-wrap {
-    margin: 12px auto 0;
-    max-width: 640px;
-    padding: 0 12px;
-  }
-  #sp-search {
-    width: 100%;
-    padding: 10px 16px;
-    border-radius: 999px;
-    border: 1px solid rgba(255,255,255,0.12);
-    background: #242424;
-    color: #fff;
-    font-size: 0.9rem;
-    outline: none;
-  }
-  #sp-search:focus {
-    border-color: var(--sp-green);
-    background: #2a2a2a;
-  }
-  /* Make primary play buttons pop in Spotify green */
-  #btn-play, .play-btn, button[aria-label*="Play"] {
-    background: var(--sp-green) !important;
-    color: #000 !important;
-  }
-  /* Subtle hover highlight on playlist rows */
-  li, .track-item, .song-row, .item {
-    transition: background 0.14s ease !important;
-  }
-  li:hover, .track-item:hover, .song-row:hover, .item:hover {
-    background: var(--sp-hover) !important;
-  }
-  /* Shift main content slightly right when sidebar is visible */
-  @media (min-width: 901px) {
-    .wrap, main, #app {
-      margin-left: 226px !important;
-      max-width: calc(100% - 250px) !important;
-    }
-  }
-</style>
-<script id="jarvis-spotify-js">
-(function(){
-  if (location.pathname !== "/music" || document.getElementById("sp-sidebar")) return;
-
-  // 1. Add Spotify-style sidebar
-  const sb = document.createElement("aside");
-  sb.id = "sp-sidebar";
-  sb.innerHTML = `
-    <div style="font-size:1.05rem;font-weight:900;color:#1db954;padding:4px 10px 10px;letter-spacing:-0.02em;">● JARVIS Music</div>
-    <a class="sp-nav-item active" href="/music">🏠 Home / Library</a>
-    <a class="sp-nav-item" href="#" onclick="document.getElementById('sp-search')?.focus();return false;">🔍 Search</a>
-    <a class="sp-nav-item" href="/beats">🎹 Beat Maker</a>
-    <a class="sp-nav-item" href="/dj">🎧 DJ Deck</a>
-    <a class="sp-nav-item" href="/dashboard">⚡ Dashboard</a>
-    <a class="sp-nav-item" href="/settings">⚙️ Settings</a>
-    <div style="margin-top:auto;padding:10px;border-radius:12px;background:rgba(29,185,84,0.12);border:1px solid rgba(29,185,84,0.28);font-size:0.75rem;color:#b3b3b3;">
-      <strong style="color:#1db954;">Original Playlist Active</strong><br>All your saved tracks stay right here.
-    </div>
-  `;
-  document.body.appendChild(sb);
-
-  // 2. Add quick live track search bar at top of the music page
-  const sw = document.createElement("div");
-  sw.className = "sp-search-wrap";
-  sw.innerHTML = `<input id="sp-search" type="search" placeholder="Search your playlist..." autocomplete="off">`;
-  const firstHeading = document.querySelector("h1, h2");
-  if (firstHeading && firstHeading.parentElement) {
-    firstHeading.parentElement.insertAdjacentElement("afterend", sw);
-  } else {
-    document.body.prepend(sw);
-  }
-
-  document.getElementById("sp-search").addEventListener("input", function(){
-    const q = this.value.trim().toLowerCase();
-    document.querySelectorAll("li, .track-item, .song-row, .item, .track").forEach(el => {
-      if (!q) { el.style.display = ""; return; }
-      const txt = (el.textContent || "").toLowerCase();
-      el.style.display = txt.includes(q) ? "" : "none";
-    });
-  });
-})();
-</script>
-
-
-</body>
-</html>"""
-    return HTMLResponse(html)
 
 @app.get("/calc")
 async def jarvis_calc_page():
@@ -56726,3 +54690,337 @@ async def jarvis_music_extras_js():
   renderPls();
 })();"""
     return Response(content=js, media_type="application/javascript")
+
+
+
+
+
+@app.get("/jarvis-v18.js")
+async def jarvis_v18_js():
+    from fastapi.responses import Response
+    js = r"""(function(){
+  if (window.__jarvisV18Loaded) return;
+  window.__jarvisV18Loaded = true;
+
+  const THEME_KEY = "jarvis_v18_theme";
+  const WP_KEY    = "jarvis_v18_wallpaper";
+  const FOCUS_KEY = "jarvis_v18_focus_state";
+
+  const THEMES = {
+    emerald: { name: "Emerald", accent: "#1db954", glow: "rgba(29,185,84,.28)" },
+    cobalt:  { name: "Cobalt",  accent: "#0a84ff", glow: "rgba(10,132,255,.28)" },
+    amethyst:{ name: "Amethyst",accent: "#bf5af2", glow: "rgba(191,90,242,.28)" },
+    sunset:  { name: "Sunset",  accent: "#ff9f0a", glow: "rgba(255,159,10,.28)" },
+    rose:    { name: "Rose",    accent: "#ff375f", glow: "rgba(255,55,95,.28)" }
+  };
+
+  function getTheme() { return THEMES[localStorage.getItem(THEME_KEY)] || THEMES.cobalt; }
+  function applyTheme(k) {
+    if (THEMES[k]) localStorage.setItem(THEME_KEY, k);
+    const t = getTheme();
+    document.documentElement.style.setProperty("--j-accent", t.accent);
+    document.documentElement.style.setProperty("--j-glow", t.glow);
+    const island = document.getElementById("j-island");
+    if (island) island.style.borderColor = t.glow;
+  }
+
+  // ---- Live Wallpaper Canvas ----
+  const cvs = document.createElement("canvas");
+  cvs.id = "j-live-wp";
+  cvs.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none;opacity:.55;";
+  document.body.prepend(cvs);
+  const ctx = cvs.getContext("2d");
+  let wpMode = localStorage.getItem(WP_KEY) || "aurora";
+  let stars = Array.from({length: 90}, () => ({
+    x: Math.random(), y: Math.random(), r: Math.random() * 1.6 + 0.3, s: Math.random() * 0.0007 + 0.0002
+  }));
+  let tick = 0;
+
+  function resizeWp() { cvs.width = window.innerWidth; cvs.height = window.innerHeight; }
+  window.addEventListener("resize", resizeWp);
+  resizeWp();
+
+  function drawWp() {
+    tick += 0.008;
+    const w = cvs.width, h = cvs.height, t = getTheme();
+    ctx.clearRect(0, 0, w, h);
+    if (wpMode === "aurora") {
+      const g1 = ctx.createRadialGradient(w*(0.28+Math.sin(tick)*0.18), h*(0.24+Math.cos(tick*0.8)*0.1), 10, w*0.3, h*0.25, w*0.55);
+      g1.addColorStop(0, t.glow); g1.addColorStop(1, "transparent");
+      const g2 = ctx.createRadialGradient(w*(0.72+Math.cos(tick*0.7)*0.16), h*(0.72+Math.sin(tick)*0.12), 10, w*0.7, h*0.7, w*0.5);
+      g2.addColorStop(0, "rgba(94,92,230,.22)"); g2.addColorStop(1, "transparent");
+      ctx.fillStyle = g1; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = g2; ctx.fillRect(0, 0, w, h);
+    } else if (wpMode === "starfield") {
+      ctx.fillStyle = "rgba(255,255,255,.78)";
+      for (const s of stars) {
+        s.y -= s.s; if (s.y < 0) { s.y = 1; s.x = Math.random(); }
+        ctx.beginPath(); ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2); ctx.fill();
+      }
+    } else if (wpMode === "bars") {
+      const n = 28, bw = w / n;
+      ctx.fillStyle = t.glow;
+      for (let i = 0; i < n; i++) {
+        const bh = (Math.sin(tick * 3 + i * 0.45) * 0.5 + 0.5) * h * 0.28 + 12;
+        ctx.fillRect(i * bw + 3, h - bh, Math.max(2, bw - 6), bh);
+      }
+    }
+    if (wpMode !== "off") requestAnimationFrame(drawWp);
+  }
+  window.jarvisSetWallpaper = (mode) => {
+    wpMode = mode; localStorage.setItem(WP_KEY, mode);
+    if (mode === "off") ctx.clearRect(0, 0, cvs.width, cvs.height);
+    else drawWp();
+  };
+  window.jarvisSetTheme = applyTheme;
+
+  // ---- Dynamic Island Live Activity Bar ----
+  const island = document.createElement("div");
+  island.id = "j-island";
+  island.style.cssText = "position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:2147483640;display:flex;align-items:center;gap:10px;padding:7px 14px;border-radius:999px;background:rgba(10,10,14,.86);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);color:#fff;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',sans-serif;font-size:.76rem;font-weight:700;cursor:pointer;box-shadow:0 10px 28px rgba(0,0,0,.45);transition:all .2s ease;white-space:nowrap;";
+  island.innerHTML = `<span id="j-isl-dot" style="width:8px;height:8px;border-radius:50%;background:#1db954;display:inline-block;"></span><span id="j-isl-txt">JARVIS • Cmd/Ctrl+K</span>`;
+  document.body.appendChild(island);
+
+  function updateIsland() {
+    const txt = document.getElementById("j-isl-txt");
+    const dot = document.getElementById("j-isl-dot");
+    if (!txt || !dot) return;
+    try {
+      const f = JSON.parse(localStorage.getItem(FOCUS_KEY) || "null");
+      if (f && f.running && f.endAt > Date.now()) {
+        const rem = Math.max(0, Math.round((f.endAt - Date.now()) / 1000));
+        const m = String(Math.floor(rem / 60)).padStart(2, "0");
+        const s = String(rem % 60).padStart(2, "0");
+        dot.style.background = "#ff9f0a";
+        txt.textContent = `Focus ${m}:${s} • ${f.mode || "Work"}`;
+        return;
+      }
+    } catch (_) {}
+    dot.style.background = getTheme().accent;
+    txt.textContent = "JARVIS • Cmd/Ctrl+K";
+  }
+  setInterval(updateIsland, 1000);
+  island.onclick = () => openPalette();
+
+  // ---- Command Palette + Push-to-Talk Voice Assistant ----
+  const overlay = document.createElement("div");
+  overlay.id = "j-cmd-overlay";
+  overlay.style.cssText = "position:fixed;inset:0;z-index:2147483645;display:none;align-items:flex-start;justify-content:center;padding:12vh 14px 14px;background:rgba(0,0,0,.58);backdrop-filter:blur(14px);font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',sans-serif;";
+  overlay.innerHTML = `
+    <div style="width:100%;max-width:560px;background:rgba(20,22,28,.96);border:1px solid rgba(255,255,255,.16);border-radius:22px;padding:14px;box-shadow:0 24px 70px rgba(0,0,0,.65);color:#fff;">
+      <div style="display:flex;gap:8px;align-items:center;">
+        <input id="j-cmd-in" type="text" placeholder="Jump to app, switch theme, or say a command..." autocomplete="off"
+          style="flex:1;padding:11px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#fff;font-size:.92rem;outline:none;">
+        <button id="j-cmd-mic" type="button" title="Voice Command"
+          style="border:none;border-radius:14px;padding:11px 14px;background:rgba(255,255,255,.12);color:#fff;font-weight:800;font-size:.86rem;cursor:pointer;">Voice</button>
+      </div>
+      <div id="j-cmd-status" style="font-size:.74rem;opacity:.65;margin:6px 4px 2px;"></div>
+      <div id="j-cmd-list" style="display:flex;flex-direction:column;gap:4px;max-height:52vh;overflow-y:auto;margin-top:6px;"></div>
+    </div>`;
+  overlay.onclick = (e) => { if (e.target === overlay) closePalette(); };
+  document.body.appendChild(overlay);
+
+  const COMMANDS = [
+    { label: "Home / All Apps", sub: "/", run: () => location.href = "/" },
+    { label: "Music Studio & Discover", sub: "/music", run: () => location.href = "/music" },
+    { label: "Focus & Study OS", sub: "/focus", run: () => location.href = "/focus" },
+    { label: "Fitness & Running Hub", sub: "/fitness", run: () => location.href = "/fitness" },
+    { label: "App Store Discovery", sub: "/appstore", run: () => location.href = "/appstore" },
+    { label: "Arcade 100", sub: "/games", run: () => location.href = "/games" },
+    { label: "Beat Maker", sub: "/beats", run: () => location.href = "/beats" },
+    { label: "DJ Deck", sub: "/dj", run: () => location.href = "/dj" },
+    { label: "Sketch", sub: "/sketch", run: () => location.href = "/sketch" },
+    { label: "Cards", sub: "/cards", run: () => location.href = "/cards" },
+    { label: "Tools", sub: "/tools", run: () => location.href = "/tools" },
+    { label: "Dashboard", sub: "/dashboard", run: () => location.href = "/dashboard" },
+    { label: "Settings", sub: "/settings", run: () => location.href = "/settings" },
+    { label: "Wallpaper: Aurora", sub: "Live Canvas", run: () => { window.jarvisSetWallpaper("aurora"); closePalette(); } },
+    { label: "Wallpaper: Starfield", sub: "Live Canvas", run: () => { window.jarvisSetWallpaper("starfield"); closePalette(); } },
+    { label: "Wallpaper: Audio Bars", sub: "Live Canvas", run: () => { window.jarvisSetWallpaper("bars"); closePalette(); } },
+    { label: "Wallpaper: Off", sub: "Minimal", run: () => { window.jarvisSetWallpaper("off"); closePalette(); } },
+    ...Object.entries(THEMES).map(([k, v]) => ({
+      label: `Theme: ${v.name}`, sub: "Accent Color", run: () => { applyTheme(k); closePalette(); }
+    }))
+  ];
+
+  const cmdIn = document.getElementById("j-cmd-in");
+  const cmdList = document.getElementById("j-cmd-list");
+  const cmdStatus = document.getElementById("j-cmd-status");
+
+  function renderCmds(q) {
+    const s = (q || "").trim().toLowerCase();
+    const hits = COMMANDS.filter(c => !s || c.label.toLowerCase().includes(s) || c.sub.toLowerCase().includes(s));
+    cmdList.innerHTML = hits.map((c, idx) =>
+      `<button type="button" data-idx="${idx}" style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:none;border-radius:12px;background:rgba(255,255,255,.05);color:#fff;font-size:.86rem;font-weight:600;cursor:pointer;text-align:left;"><span>${c.label}</span><small style="opacity:.55;">${c.sub}</small></button>`
+    ).join("") || `<div style="padding:10px;opacity:.6;font-size:.82rem;">No matching commands.</div>`;
+    cmdList.querySelectorAll("button").forEach(btn => {
+      btn.onclick = () => hits[Number(btn.dataset.idx)].run();
+    });
+  }
+
+  function openPalette() {
+    overlay.style.display = "flex";
+    cmdIn.value = ""; cmdStatus.textContent = "";
+    renderCmds("");
+    setTimeout(() => cmdIn.focus(), 20);
+  }
+  function closePalette() { overlay.style.display = "none"; }
+
+  cmdIn.addEventListener("input", () => renderCmds(cmdIn.value));
+  cmdIn.addEventListener("keydown", e => {
+    if (e.key === "Escape") closePalette();
+    if (e.key === "Enter") {
+      const first = cmdList.querySelector("button");
+      if (first) first.click();
+    }
+  });
+
+  window.addEventListener("keydown", e => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      overlay.style.display === "flex" ? closePalette() : openPalette();
+    } else if (e.key === "Escape" && overlay.style.display === "flex") {
+      closePalette();
+    }
+  });
+
+  // Voice Command (Web Speech API)
+  document.getElementById("j-cmd-mic").onclick = () => {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { cmdStatus.textContent = "Voice recognition isn't supported in this browser."; return; }
+    const rec = new SR();
+    rec.lang = "en-US";
+    cmdStatus.textContent = "Listening... say 'open focus', 'open music', 'wallpaper starfield', etc.";
+    rec.onresult = (ev) => {
+      const said = (ev.results[0][0].transcript || "").toLowerCase();
+      cmdIn.value = said;
+      cmdStatus.textContent = `Heard: "${said}"`;
+      renderCmds(said);
+      const match = COMMANDS.find(c => said.includes(c.label.toLowerCase().split(" ")[0]) || said.includes(c.sub.replace("/", "")));
+      if (match) {
+        if (window.speechSynthesis) speechSynthesis.speak(new SpeechSynthesisUtterance("Opening " + match.label));
+        setTimeout(() => match.run(), 350);
+      }
+    };
+    rec.onerror = () => { cmdStatus.textContent = "Couldn't hear that - try again."; };
+    rec.start();
+  };
+
+  applyTheme(localStorage.getItem(THEME_KEY) || "cobalt");
+  if (wpMode !== "off") drawWp();
+  updateIsland();
+})();"""
+    return Response(content=js, media_type="application/javascript")
+
+
+@app.get("/focus")
+async def jarvis_focus_page():
+    from fastapi.responses import HTMLResponse
+    return HTMLResponse(r"""<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Focus OS • JARVIS</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{min-height:100vh;background:radial-gradient(circle at 20% 10%,#1a1636 0%,#090b12 58%,#000 100%);color:#f5f5f7;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;padding:64px 14px 120px;display:flex;justify-content:center}
+  .wrap{width:100%;max-width:700px;display:flex;flex-direction:column;gap:14px}
+  h1{font-size:1.7rem;font-weight:800;letter-spacing:-.025em}
+  .card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:22px;padding:18px;backdrop-filter:blur(22px)}
+  .timer{font-size:4.2rem;font-weight:800;text-align:center;letter-spacing:-.03em;margin:10px 0;font-variant-numeric:tabular-nums}
+  .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center}
+  .btn{border:none;border-radius:999px;padding:10px 18px;background:var(--j-accent,#0a84ff);color:#fff;font-weight:800;font-size:.84rem;cursor:pointer}
+  .btn.sec{background:rgba(255,255,255,.12)}
+  .btn.on{background:#30d158;color:#000}
+  input,textarea{width:100%;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.35);color:#fff;font-size:.88rem;outline:none}
+  .habit{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:.88rem}
+  .habit:last-child{border-bottom:none}
+</style></head><body>
+<div class="wrap">
+  <h1>Focus &amp; Study OS</h1>
+
+  <div class="card">
+    <div class="row">
+      <button class="btn sec" onclick="setMode('Focus',25)">Focus 25m</button>
+      <button class="btn sec" onclick="setMode('Deep Work',50)">Deep 50m</button>
+      <button class="btn sec" onclick="setMode('Break',5)">Break 5m</button>
+    </div>
+    <div class="timer" id="t-disp">25:00</div>
+    <div class="row">
+      <button class="btn" id="t-toggle" onclick="toggleTimer()">Start</button>
+      <button class="btn sec" onclick="resetTimer()">Reset</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <strong style="font-size:.9rem;display:block;margin-bottom:10px;">Ambient Sound Engine (Offline Web Audio)</strong>
+    <div class="row" style="justify-content:flex-start;">
+      <button class="btn sec" id="snd-brown" onclick="toggleSound('brown')">Brown Noise</button>
+      <button class="btn sec" id="snd-rain" onclick="toggleSound('rain')">Soft Rain</button>
+      <button class="btn sec" id="snd-pulse" onclick="toggleSound('pulse')">Lo-Fi Pulse</button>
+      <button class="btn sec" onclick="stopSound()">Stop Audio</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <strong style="font-size:.9rem;display:block;margin-bottom:8px;">Daily Habits</strong>
+    <div style="display:flex;gap:8px;margin-bottom:8px;">
+      <input id="h-in" placeholder="Add a habit (e.g. Read 20 mins, Hydrate)...">
+      <button class="btn" onclick="addHabit()">Add</button>
+    </div>
+    <div id="h-list"></div>
+  </div>
+
+  <div class="card">
+    <strong style="font-size:.9rem;display:block;margin-bottom:8px;">Quick Scratchpad</strong>
+    <textarea id="pad" rows="4" placeholder="Brain dump, homework notes, ideas... auto-saved locally."></textarea>
+  </div>
+</div>
+<script>
+const FK="jarvis_v18_focus_state", HK="jarvis_v18_habits", PK="jarvis_v18_pad";
+let state={mode:"Focus",mins:25,running:false,endAt:0,remSec:1500};
+try{const s=JSON.parse(localStorage.getItem(FK)||"null");if(s)state=s;}catch(_){}
+function saveState(){localStorage.setItem(FK,JSON.stringify(state));}
+function drawTimer(){
+  const sec=state.running?Math.max(0,Math.round((state.endAt-Date.now())/1000)):state.remSec;
+  if(state.running&&sec<=0){state.running=false;state.remSec=0;saveState();}
+  document.getElementById("t-disp").textContent=String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");
+  document.getElementById("t-toggle").textContent=state.running?"Pause":"Start";
+}
+window.setMode=(m,mins)=>{state={mode:m,mins,running:false,endAt:0,remSec:mins*60};saveState();drawTimer();};
+window.toggleTimer=()=>{
+  if(state.running){state.remSec=Math.max(0,Math.round((state.endAt-Date.now())/1000));state.running=false;}
+  else{if(state.remSec<=0)state.remSec=state.mins*60;state.endAt=Date.now()+state.remSec*1000;state.running=true;}
+  saveState();drawTimer();
+};
+window.resetTimer=()=>{state.running=false;state.remSec=state.mins*60;saveState();drawTimer();};
+setInterval(drawTimer,500);drawTimer();
+
+// Ambient Web Audio generator
+let ac=null,srcNode=null,curSnd=null;
+function stopSound(){if(srcNode){try{srcNode.stop();}catch(_){}srcNode=null;}curSnd=null;document.querySelectorAll("[id^='snd-']").forEach(b=>b.classList.remove("on"));}
+function toggleSound(kind){
+  if(curSnd===kind){stopSound();return;}
+  stopSound();
+  if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();
+  const len=ac.sampleRate*2,buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0);
+  if(kind==="brown"){let last=0;for(let i=0;i<len;i++){const w=Math.random()*2-1;d[i]=(last+0.02*w)/1.02;last=d[i];d[i]*=0.22;}}
+  else if(kind==="rain"){for(let i=0;i<len;i++){d[i]=(Math.random()*2-1)*0.08;}}
+  else{for(let i=0;i<len;i++){const t=i/ac.sampleRate;d[i]=Math.sin(2*Math.PI*110*t)*(0.5+0.5*Math.sin(2*Math.PI*0.5*t))*0.06;}}
+  srcNode=ac.createBufferSource();srcNode.buffer=buf;srcNode.loop=true;
+  srcNode.connect(ac.destination);srcNode.start();
+  curSnd=kind;document.getElementById("snd-"+kind).classList.add("on");
+}
+
+// Habits
+let habits=[];try{habits=JSON.parse(localStorage.getItem(HK)||"[]");}catch(_){}
+function renderHabits(){
+  document.getElementById("h-list").innerHTML=habits.map((h,i)=>`<div class="habit"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" ${h.done?"checked":""} onchange="togH(${i})" style="width:auto;"> <span style="${h.done?'text-decoration:line-through;opacity:.55':''}">${h.text}</span></label><button class="btn sec" style="padding:4px 9px;font-size:.72rem" onclick="delH(${i})">X</button></div>`).join("")||`<div style="font-size:.82rem;opacity:.55">No habits yet.</div>`;
+}
+window.addHabit=()=>{const v=document.getElementById("h-in").value.trim();if(!v)return;habits.push({text:v,done:false});document.getElementById("h-in").value="";localStorage.setItem(HK,JSON.stringify(habits));renderHabits();};
+window.togH=i=>{habits[i].done=!habits[i].done;localStorage.setItem(HK,JSON.stringify(habits));renderHabits();};
+window.delH=i=>{habits.splice(i,1);localStorage.setItem(HK,JSON.stringify(habits));renderHabits();};
+renderHabits();
+
+const pad=document.getElementById("pad");pad.value=localStorage.getItem(PK)||"";
+pad.oninput=()=>localStorage.setItem(PK,pad.value);
+</script></body></html>""")
+
