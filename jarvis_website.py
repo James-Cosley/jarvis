@@ -54088,6 +54088,7 @@ async def jarvis_v18_js():
 
   const COMMANDS = [
     { label: "Home / All Apps", sub: "/", run: () => location.href = "/" },
+    { label: "Chrome Browser", sub: "/browser", run: () => location.href = "/browser" },
     { label: "Music Studio & Discover", sub: "/music", run: () => location.href = "/music" },
     { label: "Focus & Study OS", sub: "/focus", run: () => location.href = "/focus" },
     { label: "Fitness & Running Hub", sub: "/fitness", run: () => location.href = "/fitness" },
@@ -54308,7 +54309,7 @@ async def jarvis_v19_js():
   const FONT = "-apple-system,BlinkMacSystemFont,'SF Pro Display',sans-serif";
 
   const APP_OPTS = [
-    ["/music", "Music"], ["/focus", "Focus OS"], ["/vault", "Vault"],
+    ["/browser", "Chrome"], ["/music", "Music"], ["/focus", "Focus OS"], ["/vault", "Vault"],
     ["/fitness", "Fitness"], ["/system", "System HUD"], ["/appstore", "App Store"],
     ["/games", "Arcade 100"], ["/tools", "Tools"], ["/sketch", "Sketch"],
     ["/beats", "Beats"], ["/dj", "DJ Deck"], ["/dashboard", "Dashboard"]
@@ -55283,5 +55284,133 @@ window.exportPx=()=>{
   pxData.forEach((col,i)=>{x.fillStyle=col;x.fillRect((i%16)*16,Math.floor(i/16)*16,16,16);});
   const a=document.createElement("a");a.href=c.toDataURL();a.download="jarvis-pixel-art.png";a.click();
 };
+</script></body></html>""")
+
+
+
+@app.get("/browser")
+async def jarvis_browser_app():
+    from fastapi.responses import HTMLResponse
+    return HTMLResponse(r"""<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Chrome • JARVIS Browser</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{height:100vh;display:flex;flex-direction:column;background:#202124;color:#e8eaed;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;overflow:hidden}
+  .tabs{display:flex;align-items:flex-end;gap:4px;padding:6px 8px 0;background:#17171a;overflow-x:auto;min-height:38px}
+  .tab{display:flex;align-items:center;gap:8px;max-width:200px;min-width:110px;padding:7px 10px;border-radius:10px 10px 0 0;background:#242529;color:#9aa0a6;font-size:.76rem;font-weight:600;cursor:pointer;white-space:nowrap}
+  .tab.act{background:#323639;color:#fff}
+  .tab span{flex:1;overflow:hidden;text-overflow:ellipsis}
+  .tab button{border:none;background:none;color:inherit;font-size:.76rem;cursor:pointer;opacity:.7}
+  .tab button:hover{opacity:1}
+  .newtab{border:none;background:transparent;color:#e8eaed;font-size:1.1rem;padding:4px 10px;cursor:pointer;border-radius:50%}
+  .newtab:hover{background:rgba(255,255,255,.1)}
+  .bar{display:flex;align-items:center;gap:6px;padding:7px 10px;background:#323639;border-bottom:1px solid rgba(255,255,255,.08)}
+  .ibtn{border:none;background:transparent;color:#e8eaed;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:.9rem;display:grid;place-items:center;flex-shrink:0}
+  .ibtn:hover{background:rgba(255,255,255,.12)}
+  .omni{flex:1;display:flex;align-items:center;background:#202124;border-radius:999px;padding:0 12px;height:32px;border:1px solid rgba(255,255,255,.08)}
+  .omni input{flex:1;background:transparent;border:none;color:#fff;font-size:.84rem;outline:none}
+  .bmbar{display:flex;align-items:center;gap:6px;padding:4px 10px;background:#292a2d;border-bottom:1px solid rgba(255,255,255,.06);overflow-x:auto;font-size:.74rem}
+  .bm{border:none;background:rgba(255,255,255,.06);color:#e8eaed;padding:4px 9px;border-radius:999px;cursor:pointer;white-space:nowrap}
+  .bm:hover{background:rgba(255,255,255,.14)}
+  .view{flex:1;position:relative;background:#fff}
+  iframe{width:100%;height:100%;border:none;background:#fff}
+  .ntp{position:absolute;inset:0;background:radial-gradient(circle at 50% 25%,#2d3139 0%,#17171a 70%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;overflow-y:auto}
+  .ntp h1{font-size:2.4rem;font-weight:800;letter-spacing:-.03em}
+  .ntp-search{width:min(92vw,480px);padding:12px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.1);color:#fff;font-size:.94rem;outline:none}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:12px;width:min(92vw,480px)}
+  .sc{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px;border-radius:14px;background:rgba(255,255,255,.06);color:#fff;border:1px solid rgba(255,255,255,.08);cursor:pointer;font-size:.76rem;font-weight:600}
+  .sc:hover{background:rgba(255,255,255,.14)}
+  .dot{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:1rem;background:#3c4043}
+  .hist{position:fixed;top:0;right:0;bottom:0;width:min(90vw,320px);background:#202124;border-left:1px solid rgba(255,255,255,.12);padding:14px;display:none;flex-direction:column;gap:8px;z-index:20;overflow-y:auto}
+  .note{font-size:.7rem;color:#9aa0a6;text-align:center;max-width:460px}
+</style></head><body>
+<div class="tabs" id="tabs"></div>
+<div class="bar">
+  <button class="ibtn" title="Home" onclick="nav('')">⌂</button>
+  <button class="ibtn" title="Reload" onclick="reloadTab()">↻</button>
+  <div class="omni">
+    <input id="omni" type="text" placeholder="Search or enter URL (e.g. wikipedia.org or /music)" autocomplete="off">
+    <button class="ibtn" id="star" title="Bookmark" onclick="toggleBm()" style="width:24px;height:24px">☆</button>
+  </div>
+  <button class="ibtn" title="Open Externally" onclick="popOut()">↗</button>
+  <button class="ibtn" title="History" onclick="hist.style.display=hist.style.display==='flex'?'none':'flex';renderHist()">☰</button>
+</div>
+<div class="bmbar" id="bmbar"></div>
+<div class="view">
+  <iframe id="frm" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+  <div class="ntp" id="ntp">
+    <h1>JARVIS Chrome</h1>
+    <input class="ntp-search" id="ntpIn" placeholder="Search the web or type a URL..." onkeydown="if(event.key==='Enter')nav(this.value)">
+    <div class="grid" id="scGrid"></div>
+    <p class="note">Some major sites block iframe previews for security. If a page looks blank, tap <strong>↗</strong> in the toolbar to open it in a full browser tab.</p>
+  </div>
+</div>
+<div class="hist" id="hist">
+  <div style="display:flex;justify-content:space-between;align-items:center;"><strong>History</strong><button class="ibtn" onclick="hist.style.display='none'">✕</button></div>
+  <div id="hlist" style="display:flex;flex-direction:column;gap:6px;font-size:.8rem"></div>
+  <button class="bm" onclick="localStorage.removeItem(HK);renderHist()">Clear History</button>
+</div>
+<script>
+const BK="jarvis_chrome_bm_v1", HK="jarvis_chrome_hist_v1";
+const DEFS=[
+  {name:"Wikipedia",url:"https://en.wikipedia.org/wiki/Main_Page",c:"#1a73e8"},
+  {name:"Maps",url:"https://www.openstreetmap.org/export/embed.html?bbox=-116.95,32.99,-116.78,33.09&layer=mapnik",c:"#34a853"},
+  {name:"Music",url:"/music",c:"#1db954"},
+  {name:"Focus OS",url:"/focus",c:"#ff9f0a"},
+  {name:"Super Lab",url:"/lab",c:"#bf5af2"},
+  {name:"Arcade Pro",url:"/arcade-pro",c:"#ff375f"},
+  {name:"Vault",url:"/vault",c:"#0a84ff"},
+  {name:"System",url:"/system",c:"#64d2ff"}
+];
+let bms=[];try{bms=JSON.parse(localStorage.getItem(BK)||"null")||DEFS.slice(0,5);}catch(_){bms=DEFS.slice(0,5);}
+let tabs=[{id:1,title:"New Tab",url:""}], act=1;
+
+function cur(){return tabs.find(t=>t.id===act)||tabs[0];}
+function norm(v){
+  v=(v||"").trim(); if(!v)return "";
+  if(v.startsWith("/"))return v;
+  if(/^https?:\/\//i.test(v))return v;
+  if(v.includes(".")&&!v.includes(" "))return "https://"+v;
+  return "https://en.wikipedia.org/wiki/Special:Search?search="+encodeURIComponent(v);
+}
+function renderTabs(){
+  const el=document.getElementById("tabs");
+  el.innerHTML=tabs.map(t=>`<div class="tab ${t.id===act?'act':''}" onclick="switchTab(${t.id})"><span>${t.title}</span><button onclick="event.stopPropagation();closeTab(${t.id})">✕</button></div>`).join("")+`<button class="newtab" onclick="addTab()">+</button>`;
+}
+function renderBm(){
+  document.getElementById("bmbar").innerHTML=bms.map(b=>`<button class="bm" onclick="nav('${b.url}')">${b.name}</button>`).join("");
+  const u=cur().url; document.getElementById("star").textContent=u&&bms.some(b=>b.url===u)?"★":"☆";
+}
+function renderView(){
+  const t=cur(); omni.value=t.url;
+  if(!t.url){ntp.style.display="flex";frm.src="about:blank";}
+  else{ntp.style.display="none";frm.src=t.url;}
+  renderTabs();renderBm();
+}
+function addTab(){const id=Date.now();tabs.push({id,title:"New Tab",url:""});act=id;renderView();}
+function switchTab(id){act=id;renderView();}
+function closeTab(id){if(tabs.length===1){tabs[0]={id,title:"New Tab",url:""};}else{tabs=tabs.filter(t=>t.id!==id);if(act===id)act=tabs[0].id;}renderView();}
+function nav(raw){
+  const u=norm(raw), t=cur(); t.url=u;
+  t.title=u?u.replace(/^https?:\/\//,"").split("/")[0]||u:"New Tab";
+  if(u){let h=[];try{h=JSON.parse(localStorage.getItem(HK)||"[]");}catch(_){}h.unshift({url:u,time:new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})});localStorage.setItem(HK,JSON.stringify(h.slice(0,40)));}
+  renderView();
+}
+function reloadTab(){const u=cur().url;if(u){frm.src="about:blank";setTimeout(()=>frm.src=u,40);}}
+function popOut(){const u=cur().url;if(u)window.open(u,"_blank","noopener");}
+function toggleBm(){
+  const u=cur().url;if(!u)return;
+  const i=bms.findIndex(b=>b.url===u);
+  if(i>=0)bms.splice(i,1);else bms.push({name:cur().title,url:u,c:"#0a84ff"});
+  localStorage.setItem(BK,JSON.stringify(bms));renderBm();
+}
+function renderHist(){
+  let h=[];try{h=JSON.parse(localStorage.getItem(HK)||"[]");}catch(_){}
+  hlist.innerHTML=h.map(x=>`<button class="bm" style="text-align:left;overflow:hidden;text-overflow:ellipsis" onclick="nav('${x.url}');hist.style.display='none'">${x.time} • ${x.url}</button>`).join("")||`<div style="opacity:.6">No history yet.</div>`;
+}
+scGrid.innerHTML=DEFS.map(s=>`<button class="sc" onclick="nav('${s.url}')"><div class="dot" style="background:${s.c}">${s.name[0]}</div><span>${s.name}</span></button>`).join("");
+omni.addEventListener("keydown",e=>{if(e.key==="Enter")nav(omni.value);});
+renderView();
 </script></body></html>""")
 
