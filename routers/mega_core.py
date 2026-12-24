@@ -108,36 +108,93 @@ def _validate_public_url(raw_url: str) -> urllib.parse.ParseResult:
 
 
 def _fetch_url(raw_url: str, timeout: int = 10, max_bytes: int = 2_500_000) -> tuple[bytes, str]:
+    import shutil, subprocess
+    from urllib.parse import urlparse
+
+    parsed = urlparse(raw_url)
+    if parsed.scheme not in ("http", "https"):
+        raise ValueError(f"Unsupported URL scheme: {parsed.scheme}")
+
+    ua = (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) "
+        "Chrome/131.0.0.0 Safari/537.36"
+    )
     headers = {
-        "User-Agent": (
-            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-            "AppleWebKit/537.36 (KHTML, like Gecko) "
-            "Chrome/131.0.0.0 Safari/537.36"
-        ),
+        "User-Agent": ua,
         "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
         "Accept-Language": "en-US,en;q=0.9",
     }
     req = urllib.request.Request(raw_url, headers=headers)
 
-    # First try: standard verified SSL context
+    # 1. Standard verified SSL context
+    last_exc = None
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             ctype = resp.headers.get("Content-Type", "text/html; charset=utf-8")
             return resp.read(max_bytes), ctype
     except urllib.error.URLError as exc:
+        last_exc = exc
         if "SSLV3_ALERT_HANDSHAKE_FAILURE" not in str(exc) and "SSL" not in str(exc):
             raise
 
-    # Fallback: broader TLS cipher compatibility for OpenSSL 3.x
-    ctx = ssl.create_default_context()
+    # 2. Broader TLS cipher compatibility (with certifi CA bundle if installed)
+    ctx_kwargs = {}
     try:
-        ctx.set_ciphers("DEFAULT@SECLEVEL=1")
-    except ssl.SSLError:
+        import certifi
+        ctx_kwargs["cafile"] = certifi.where()
+    except ImportError:
         pass
-    ctx.minimum_version = ssl.TLSVersion.TLSv1_2
-    with urllib.request.urlopen(req, timeout=timeout, context=ctx) as resp:
-        ctype = resp.headers.get("Content-Type", "text/html; charset=utf-8")
-        return resp.read(max_bytes), ctype
+
+    for ciphers in ("DEFAULT@SECLEVEL=1", "ALL:@SECLEVEL=1"):
+        try:
+            ctx = ssl.create_default_context(**ctx_kwargs)
+            try:
+                ctx.set_ciphers(ciphers)
+            except ssl.SSLError:
+                pass
+            ctx.minimum_version = ssl.TLSVersion.TLSv1_2
+            with urllib.request.urlopen(req, timeout=timeout, context=ctx) as resp:
+                ctype = resp.headers.get("Content-Type", "text/html; charset=utf-8")
+                return resp.read(max_bytes), ctype
+        except urllib.error.URLError as exc:
+            last_exc = exc
+
+    # 3. Fallback to system curl (different TLS stack than Python urllib)
+    curl_bin = shutil.which("curl")
+    if curl_bin:
+        try:
+            proc = subprocess.run(
+                [
+                    curl_bin, "-sSL", "--max-time", str(timeout),
+                    "--max-filesize", str(max_bytes),
+                    "-A", ua,
+                    "-H", f"Accept: {headers['Accept']}",
+                    "-H", f"Accept-Language: {headers['Accept-Language']}",
+                    "-w", "
+__CTYPE__:%{content_type}",
+                    "--", raw_url,
+                ],
+                capture_output=True,
+                timeout=timeout + 3,
+                check=False,
+            )
+            if proc.returncode == 0 and proc.stdout:
+                data = proc.stdout
+                marker = b"
+__CTYPE__:"
+                ctype = "text/html; charset=utf-8"
+                if marker in data:
+                    body, ct_bytes = data.rsplit(marker, 1)
+                    ctype = ct_bytes.decode("utf-8", errors="ignore").strip() or ctype
+                else:
+                    body = data
+                return body[:max_bytes], ctype
+        except Exception as exc:
+            last_exc = exc
+
+    raise last_exc
+
 
 
 class BookmarkIn(BaseModel):
