@@ -14560,7 +14560,7 @@ async def jarvis_web_console():
 </script>
 
 
-</body>
+<script src="/mega-launcher.js" defer></script></body>
 </html>"""
     return HTMLResponse(html)
 
@@ -53757,6 +53757,39 @@ Rules: Clean, concise, fast to load. Crisp visuals, smooth controls, and a resta
     except Exception as e:
         return JSONResponse({"error": str(e)}, status_code=500)
 
+@app.middleware("http")
+async def _inject_mega_launcher(request, call_next):
+    response = await call_next(request)
+    try:
+        path = request.url.path.rstrip("/") or "/"
+        if path in ("/", "/launcher", "/home", "/hud", "/apps", "/all-apps"):
+            ctype = response.headers.get("content-type", "")
+            if "text/html" in ctype.lower():
+                if hasattr(response, "body") and response.body:
+                    body = response.body
+                elif hasattr(response, "body_iterator"):
+                    chunks = [c async for c in response.body_iterator]
+                    body = b"".join(chunks)
+                else:
+                    return response
+
+                tag = b'<script src="/mega-launcher.js" defer></script>'
+                if tag not in body:
+                    if b"</body>" in body:
+                        body = body.replace(b"</body>", tag + b"</body>", 1)
+                    elif b"</BODY>" in body:
+                        body = body.replace(b"</BODY>", tag + b"</BODY>", 1)
+                    else:
+                        body = body + tag
+
+                from starlette.responses import Response as _Resp
+                headers = dict(response.headers)
+                headers.pop("content-length", None)
+                return _Resp(content=body, status_code=response.status_code, headers=headers, media_type="text/html")
+    except Exception as _e:
+        print("MEGA LAUNCHER MW ERROR:", _e)
+    return response
+
 if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=int(os.environ.get("PORT", 8090)))
 
@@ -56620,23 +56653,3 @@ try:
 except Exception as _ctf_err:
     print("CTF router warning:", _ctf_err)
 
-@app.middleware("http")
-async def _inject_mega_launcher(request, call_next):
-    response = await call_next(request)
-    try:
-        path = request.url.path
-        if path in ("/", "/home", "/hud", "/apps", "/all-apps"):
-            ctype = response.headers.get("content-type", "")
-            if "text/html" in ctype and hasattr(response, "body_iterator"):
-                chunks = [chunk async for chunk in response.body_iterator]
-                body = b"".join(chunks)
-                tag = b'<script src="/mega-launcher.js" defer></script>'
-                if tag not in body and b"</body>" in body:
-                    body = body.replace(b"</body>", tag + b"</body>", 1)
-                from starlette.responses import Response as _Resp
-                headers = dict(response.headers)
-                headers.pop("content-length", None)
-                return _Resp(content=body, status_code=response.status_code, headers=headers, media_type="text/html")
-    except Exception:
-        pass
-    return response
