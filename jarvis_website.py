@@ -14560,7 +14560,7 @@ async def jarvis_web_console():
 </script>
 
 
-</body>
+<script src="/mega-launcher.js" defer></script></body>
 </html>"""
     return HTMLResponse(html)
 
@@ -56425,3 +56425,186 @@ try:
     app.include_router(mega_core_router)
 except Exception as _mega_err:
     print("Mega OS router warning:", _mega_err)
+
+
+@app.get("/mega-launcher.js")
+async def jarvis_mega_launcher_js():
+    from fastapi.responses import Response
+    js = r"""(function(){
+  if(window.__jarvisMegaOrbit)return;
+  window.__jarvisMegaOrbit=true;
+
+  const APPS=[
+    {id:"mega-os",name:"Mega OS",href:"/mega",icon:"🖥️",bg:"linear-gradient(135deg,#0a84ff,#5e5ce6)"},
+    {id:"orbit-app",name:"Orbit",href:"/orbit",icon:"🪐",bg:"linear-gradient(135deg,#1d2671,#c33764)"}
+  ];
+
+  function addTiles(){
+    const isHome = location.pathname === "/" || document.body.innerText.includes("HOME SCREEN");
+    if(!isHome) return;
+
+    // Find the main grid container holding existing app tiles on the Home Screen
+    const candidates = Array.from(document.querySelectorAll("main div, section div, div")).filter(el=>{
+      const r = el.getBoundingClientRect();
+      if(r.width < 220 || r.height < 60) return false;
+      const cls = (el.className || "").toString().toLowerCase();
+      const cs = getComputedStyle(el);
+      const isGrid = cs.display === "grid" || cls.includes("grid") || cls.includes("apps");
+      if(!isGrid) return false;
+      return el.querySelectorAll("a, button").length >= 3;
+    });
+
+    const target = candidates[0];
+    if(target){
+      APPS.forEach(app=>{
+        if(document.getElementById("tile-"+app.id)) return;
+        const already = Array.from(target.querySelectorAll("a")).some(a=>a.getAttribute("href")===app.href);
+        if(already) return;
+        const a = document.createElement("a");
+        a.id = "tile-"+app.id;
+        a.href = app.href;
+        a.style.cssText = "display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px 8px;border-radius:16px;text-decoration:none;color:#fff;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);backdrop-filter:blur(10px);transition:transform .14s ease,border-color .14s ease;cursor:pointer;";
+        a.innerHTML = `<div style="width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:${app.bg};box-shadow:0 8px 20px rgba(0,0,0,.35);">${app.icon}</div><span style="font-size:12px;font-weight:700;letter-spacing:.01em;">${app.name}</span>`;
+        a.onmouseenter=()=>{a.style.transform="translateY(-3px) scale(1.03)";a.style.borderColor="rgba(10,132,255,.7)";};
+        a.onmouseleave=()=>{a.style.transform="";a.style.borderColor="rgba(255,255,255,0.14)";};
+        target.appendChild(a);
+      });
+      return;
+    }
+
+    // Fallback floating pill bar if grid isn't detected on this view
+    if(!document.getElementById("jarvis-quick-mega-orbit")){
+      const bar = document.createElement("div");
+      bar.id = "jarvis-quick-mega-orbit";
+      bar.style.cssText = "position:fixed;bottom:14px;right:14px;z-index:9999;display:flex;gap:8px;";
+      bar.innerHTML = APPS.map(a=>`<a href="${a.href}" style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;background:${a.bg};color:#fff;font-size:12px;font-weight:800;text-decoration:none;box-shadow:0 10px 24px rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.22);">${a.icon} ${a.name}</a>`).join("");
+      document.body.appendChild(bar);
+    }
+  }
+
+  // Re-check gently when switching Home Screen pages or opening All Apps
+  addTiles();
+  setTimeout(addTiles, 400);
+  document.addEventListener("click", ()=>setTimeout(addTiles, 120));
+})();"""
+    return Response(content=js, media_type="application/javascript")
+
+
+
+@app.get("/orbit")
+async def jarvis_orbit_app():
+    from fastapi.responses import HTMLResponse
+    return HTMLResponse(r"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+  <title>Orbit — JARVIS OS</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%;overflow:hidden;background:#05070d;color:#f5f5f7;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif}
+    canvas{display:block;width:100%;height:100%;touch-action:none}
+    .hud{position:fixed;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;pointer-events:none}
+    .pill{pointer-events:auto;display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:rgba(16,20,32,.78);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.14);font-size:12px;font-weight:700}
+    button{border:none;border-radius:999px;padding:5px 10px;background:rgba(255,255,255,.1);color:#fff;font-size:11.5px;font-weight:700;cursor:pointer}
+    button:hover{background:rgba(255,255,255,.2)}
+    button.pri{background:#0a84ff}
+    a.home{color:#fff;text-decoration:none;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.1);font-size:11.5px;font-weight:700}
+    .tip{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);font-size:11.5px;opacity:.65;pointer-events:none;background:rgba(0,0,0,.45);padding:5px 12px;border-radius:999px}
+  </style>
+</head>
+<body>
+  <canvas id="cv"></canvas>
+  <div class="hud">
+    <div class="pill">
+      <a class="home" href="/">← OS</a>
+      <span>🪐 Orbit</span>
+      <span id="cnt" style="opacity:.65">0 bodies</span>
+    </div>
+    <div class="pill">
+      <button class="pri" onclick="preset('solar')">Solar</button>
+      <button onclick="preset('binary')">Binary</button>
+      <button onclick="preset('ring')">Ring</button>
+      <button id="pauseBtn" onclick="paused=!paused;this.textContent=paused?'Resume':'Pause'">Pause</button>
+      <button onclick="trails=!trails">Trails</button>
+      <button onclick="bodies=[]">Clear</button>
+    </div>
+  </div>
+  <div class="tip">Drag anywhere to slingshot a new planet</div>
+  <script>
+    const cv=document.getElementById("cv"), ctx=cv.getContext("2d");
+    const resize=()=>{cv.width=innerWidth;cv.height=innerHeight;};
+    resize(); addEventListener("resize",resize);
+    let bodies=[], paused=false, trails=true, G=0.55;
+    let drag=null;
+    const COLORS=["#64d2ff","#0a84ff","#bf5af2","#ff375f","#ffd60a","#30d158","#ff9f0a"];
+
+    function mk(x,y,vx,vy,m,color,fixed=false){
+      return {x,y,vx,vy,m,r:Math.max(3,Math.min(26,Math.sqrt(m)*1.9)),color,fixed};
+    }
+
+    function preset(name){
+      const cx=cv.width/2, cy=cv.height/2;
+      bodies=[];
+      if(name==="solar"){
+        bodies.push(mk(cx,cy,0,0,420,"#ffd60a",true));
+        bodies.push(mk(cx+95,cy,0,1.55,14,"#64d2ff"));
+        bodies.push(mk(cx+165,cy,0,1.18,22,"#30d158"));
+        bodies.push(mk(cx+245,cy,0,0.96,30,"#ff9f0a"));
+      }else if(name==="binary"){
+        bodies.push(mk(cx-75,cy,0,-0.85,220,"#ffd60a"));
+        bodies.push(mk(cx+75,cy,0,0.85,220,"#64d2ff"));
+        bodies.push(mk(cx,cy-190,1.35,0,16,"#ff375f"));
+      }else if(name==="ring"){
+        bodies.push(mk(cx,cy,0,0,460,"#bf5af2",true));
+        for(let i=0;i<18;i++){
+          const a=(i/18)*Math.PI*2, d=140+((i%3)*26);
+          const v=Math.sqrt((G*460)/d);
+          bodies.push(mk(cx+Math.cos(a)*d,cy+Math.sin(a)*d,-Math.sin(a)*v,Math.cos(a)*v,8,COLORS[i%COLORS.length]));
+        }
+      }
+    }
+
+    cv.addEventListener("pointerdown",e=>{drag={x1:e.clientX,y1:e.clientY,x2:e.clientX,y2:e.clientY};cv.setPointerCapture(e.pointerId);});
+    cv.addEventListener("pointermove",e=>{if(drag){drag.x2=e.clientX;drag.y2=e.clientY;}});
+    cv.addEventListener("pointerup",()=>{
+      if(!drag)return;
+      const vx=(drag.x1-drag.x2)*0.025, vy=(drag.y1-drag.y2)*0.025;
+      bodies.push(mk(drag.x1,drag.y1,vx,vy,18+Math.random()*28,COLORS[Math.floor(Math.random()*COLORS.length)]));
+      drag=null;
+    });
+
+    function step(){
+      ctx.fillStyle=trails?"rgba(5,7,13,0.18)":"#05070d";
+      ctx.fillRect(0,0,cv.width,cv.height);
+      if(!paused){
+        for(let i=0;i<bodies.length;i++){
+          const a=bodies[i]; if(a.fixed)continue;
+          for(let j=0;j<bodies.length;j++){
+            if(i===j)continue; const b=bodies[j];
+            const dx=b.x-a.x, dy=b.y-a.y;
+            const d2=Math.max(120,dx*dx+dy*dy), d=Math.sqrt(d2);
+            const f=(G*b.m)/d2;
+            a.vx+=f*(dx/d); a.vy+=f*(dy/d);
+          }
+        }
+        bodies.forEach(b=>{if(!b.fixed){b.x+=b.vx;b.y+=b.vy;}});
+      }
+      bodies.forEach(b=>{
+        ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,Math.PI*2);
+        ctx.fillStyle=b.color; ctx.shadowBlur=16; ctx.shadowColor=b.color;
+        ctx.fill(); ctx.shadowBlur=0;
+      });
+      if(drag){
+        ctx.strokeStyle="rgba(255,255,255,.65)"; ctx.lineWidth=2;
+        ctx.beginPath(); ctx.moveTo(drag.x1,drag.y1); ctx.lineTo(drag.x2,drag.y2); ctx.stroke();
+      }
+      document.getElementById("cnt").textContent=bodies.length+" bodies";
+      requestAnimationFrame(step);
+    }
+    preset("solar");
+    step();
+  </script>
+</body>
+</html>""")
+
