@@ -11420,226 +11420,6 @@ for n in range(1, 6):
     return HTMLResponse(html)
 
 
-@app.get("/vault")
-async def vault_page():
-    from fastapi.responses import HTMLResponse
-    html = """<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>jarvis // KNOWLEDGE VAULT</title>
-  <style>
-    :root {
-      --bg: #040914;
-      --panel: rgba(10, 22, 42, 0.92);
-      --border: rgba(0, 243, 255, 0.28);
-      --cyan: #00f3ff;
-      --amber: #ffae00;
-      --text: #e2f1ff;
-      --muted: #7aa2c4;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: "Segoe UI", system-ui, sans-serif;
-      background: radial-gradient(circle at 50% 10%, #0b1f3a 0%, var(--bg) 72%);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 14px 24px;
-      border-bottom: 1px solid var(--border);
-      background: rgba(4, 10, 22, 0.94);
-    }
-    .brand { font-size: 1.05rem; font-weight: 700; letter-spacing: 2px; color: var(--cyan); }
-    .nav-links { display: flex; flex-wrap: wrap; gap: 8px; }
-    .btn {
-      background: rgba(0, 243, 255, 0.12);
-      border: 1px solid var(--border);
-      color: var(--cyan);
-      padding: 7px 13px;
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 0.82rem;
-      text-decoration: none;
-    }
-    .btn-amber { border-color: rgba(255, 174, 0, 0.45); color: var(--amber); background: rgba(255, 174, 0, 0.1); }
-    main {
-      flex: 1;
-      display: grid;
-      grid-template-columns: 370px 1fr;
-      gap: 18px;
-      padding: 18px 24px;
-      max-width: 1460px;
-      width: 100%;
-      margin: 0 auto;
-    }
-    @media (max-width: 920px) { main { grid-template-columns: 1fr; } }
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    h2 { font-size: 0.82rem; text-transform: uppercase; letter-spacing: 1.6px; color: var(--muted); }
-    input[type="text"], textarea {
-      width: 100%; background: rgba(3, 10, 22, 0.88); border: 1px solid var(--border);
-      border-radius: 8px; padding: 10px; color: var(--text); font-family: inherit; outline: none;
-    }
-    textarea { min-height: 120px; resize: vertical; }
-    .note-card {
-      background: rgba(3, 10, 22, 0.78);
-      border: 1px solid rgba(0, 243, 255, 0.22);
-      border-radius: 10px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .note-body { white-space: pre-wrap; font-size: 0.9rem; line-height: 1.55; color: #cfe8ff; }
-  </style>
-<style id='jarvis-ios-theme'>:root{--ios-bg:radial-gradient(circle at 18% 12%,#1c2538 0%,#0b101b 48%,#000 100%);--ios-glass:rgba(255,255,255,.09);--ios-glass-strong:rgba(255,255,255,.14);--ios-border:rgba(255,255,255,.16);--ios-blue:#0a84ff;--ios-green:#30d158;--ios-pink:#ff375f;--ios-text:#f5f5f7;--ios-muted:rgba(235,235,245,.65)}html,body{background:var(--ios-bg) fixed!important;color:var(--ios-text)!important;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text','Segoe UI',sans-serif!important;-webkit-font-smoothing:antialiased}.card,.panel,.hud-card,.box,.container,.chat-container,.messages,#chat-box,main{backdrop-filter:blur(22px) saturate(150%);-webkit-backdrop-filter:blur(22px) saturate(150%);border-radius:24px!important}.card,.panel,.hud-card,.box{background:var(--ios-glass)!important;border:1px solid var(--ios-border)!important;box-shadow:0 10px 30px rgba(0,0,0,.35)!important}.toolbar,.actions,.btn-row,.quick-actions{display:flex!important;flex-wrap:wrap!important;gap:8px!important;align-items:center!important}button,.btn,.btn-outline,a.btn-outline{background:var(--ios-glass-strong)!important;border:1px solid var(--ios-border)!important;color:var(--ios-text)!important;border-radius:999px!important;padding:8px 14px!important;font-weight:600!important;font-size:.85rem!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);transition:transform .12s ease,background .15s ease!important;display:inline-flex!important;align-items:center!important;gap:6px!important}button:active,.btn:active,.btn-outline:active,a.btn-outline:active{transform:scale(.95)!important;background:rgba(255,255,255,.24)!important}button[type='submit'],#send-btn,.btn-primary{background:var(--ios-blue)!important;border-color:rgba(255,255,255,.2)!important;color:#fff!important}input[type='text'],input[type='search'],textarea,select{background:rgba(118,118,128,.24)!important;border:1px solid rgba(255,255,255,.14)!important;color:#fff!important;border-radius:18px!important;padding:10px 14px!important;outline:none!important}input::placeholder,textarea::placeholder{color:var(--ios-muted)!important}.user-msg{background:var(--ios-blue)!important;color:#fff!important;border-radius:20px 20px 6px 20px!important;border:none!important}.bot-msg{background:rgba(58,58,60,.78)!important;color:var(--ios-text)!important;border-radius:20px 20px 20px 6px!important;border:1px solid rgba(255,255,255,.08)!important}#jarvis-player-bar{background:rgba(20,20,24,.78)!important;backdrop-filter:blur(26px) saturate(180%)!important;-webkit-backdrop-filter:blur(26px) saturate(180%)!important;border-top:1px solid rgba(255,255,255,.16)!important;border-radius:22px 22px 0 0!important}</style><link rel='manifest' href='/manifest.json'><meta name='apple-mobile-web-app-capable' content='yes'><meta name='apple-mobile-web-app-status-bar-style' content='black-translucent'><meta name='apple-mobile-web-app-title' content='JARVIS'><meta name='theme-color' content='#0b101b'><meta name='viewport' content='width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover'><meta name='mobile-web-app-capable' content='yes'><meta name='apple-mobile-web-app-capable' content='yes'><meta name='apple-mobile-web-app-status-bar-style' content='black-translucent'><link rel='apple-touch-icon' href='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22%3E%3Crect width=%22512%22 height=%22512%22 rx=%22112%22 fill=%22%230a84ff%22/%3E%3Ctext x=%2250%25%22 y=%2256%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22white%22 font-size=%22260%22 font-family=%22-apple-system,sans-serif%22 font-weight=%22700%22%3EJ%3C/text%3E%3C/svg%3E'></head>
-<body>
-  <header>
-    <div class="brand">jarvis // KNOWLEDGE VAULT</div>
-    <div class="nav-links">
-      <a class="btn" href="/">Main HUD</a>
-      <a class="btn" href="/comms">Comms</a>
-      <a class="btn" href="/music">Music</a>
-      <a class="btn" href="/studio">Studio</a>
-      <a class="btn" href="/academy">Academy</a>
-      <a class="btn" href="/tactical">Tactical</a>
-      <a class="btn" href="/holo">3D Holo</a>
-    </div>
-  </header>
-
-  <main>
-    <section class="card">
-      <h2>AI Intelligence Dossier</h2>
-      <input type="text" id="research-topic" placeholder="Topic to research & archive..." onkeydown="if(event.key==='Enter') runResearch()" />
-      <button class="btn" id="research-btn" style="font-weight:700;" onclick="runResearch()">Compile & Archive Dossier</button>
-
-      <div style="border-top:1px solid var(--border); padding-top:12px; margin-top:4px; display:flex; flex-direction:column; gap:10px;">
-        <h2>Quick Manual Note</h2>
-        <input type="text" id="note-title" placeholder="Note title..." />
-        <textarea id="note-body" placeholder="Write or paste reference notes..."></textarea>
-        <button class="btn btn-amber" onclick="saveManualNote()">Save To Vault</button>
-      </div>
-      <div id="vault-status" style="font-size:0.82rem; color:var(--amber);">Vault online.</div>
-    </section>
-
-    <section class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
-        <h2>Archived Dossiers & Notes</h2>
-        <input type="text" id="vault-search" placeholder="Search archive..." oninput="renderNotes()" style="max-width:260px;" />
-      </div>
-      <div id="notes-grid" style="display:flex; flex-direction:column; gap:12px; max-height:640px; overflow-y:auto;"></div>
-    </section>
-  </main>
-
-  <script>
-    let allNotes = [];
-
-    function esc(s) {
-      return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    }
-
-    async function fetchNotes() {
-      const res = await fetch("/vault/notes");
-      const data = await res.json();
-      allNotes = data.notes || [];
-      renderNotes();
-    }
-
-    function renderNotes() {
-      const q = document.getElementById("vault-search").value.trim().toLowerCase();
-      const filtered = q ? allNotes.filter(n => (n.title + " " + n.body).toLowerCase().includes(q)) : allNotes;
-      const box = document.getElementById("notes-grid");
-      if (!filtered.length) {
-        box.innerHTML = `<div style="color:var(--muted); font-size:0.9rem;">No matching records in the vault.</div>`;
-        return;
-      }
-      box.innerHTML = filtered.map(n => `
-        <div class="note-card">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <div>
-              <span style="font-size:0.7rem; padding:2px 6px; border-radius:4px; background:rgba(0,243,255,0.15); color:var(--cyan); margin-right:8px;">${esc(n.tag || "NOTE")}</span>
-              <strong style="font-size:1rem;">${esc(n.title)}</strong>
-            </div>
-            <div style="display:flex; gap:8px; align-items:center;">
-              <span style="font-size:0.75rem; color:var(--muted);">${esc(n.created_at || "")}</span>
-              <button class="btn btn-amber" style="padding:3px 8px; font-size:0.74rem;" onclick="deleteNote('${n.id}')">Delete</button>
-            </div>
-          </div>
-          ${n.image_data && String(n.image_data).startsWith("data:image/") ? `<img src="${n.image_data}" style="max-width:340px; border-radius:8px; border:1px solid rgba(0,243,255,0.38); margin:4px 0;" />` : ""}
-          <div class="note-body">${esc(n.body)}</div>
-        </div>
-      `).join("");
-    }
-
-    async function runResearch() {
-      const inp = document.getElementById("research-topic");
-      const topic = inp.value.trim();
-      if (!topic) return;
-      const btn = document.getElementById("research-btn");
-      const status = document.getElementById("vault-status");
-      btn.disabled = true;
-      btn.textContent = "Compiling Dossier...";
-      status.textContent = "Synthesizing intelligence report...";
-      try {
-        const res = await fetch("/vault/research", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ topic })
-        });
-        const data = await res.json();
-        if (data.ok) {
-          inp.value = "";
-          status.textContent = "Dossier archived in Vault.";
-          fetchNotes();
-        } else {
-          status.textContent = "Error: " + (data.error || "Failed.");
-        }
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Compile & Archive Dossier";
-      }
-    }
-
-    async function saveManualNote() {
-      const title = document.getElementById("note-title").value.trim();
-      const body = document.getElementById("note-body").value.trim();
-      if (!body) return;
-      await fetch("/vault/notes", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title: title || "Field Note", body, tag: "NOTE" })
-      });
-      document.getElementById("note-title").value = "";
-      document.getElementById("note-body").value = "";
-      document.getElementById("vault-status").textContent = "Note saved to Vault.";
-      fetchNotes();
-    }
-
-    async function deleteNote(id) {
-      await fetch("/vault/notes/" + encodeURIComponent(id), { method: "DELETE" });
-      fetchNotes();
-    }
-
-    fetchNotes();
-  </script>
-
-</html>"""
-    return HTMLResponse(html)
-
 
 @app.post("/academy/generate")
 async def academy_generate(payload: dict):
@@ -13980,6 +13760,8 @@ async def jarvis_web_console():
   if(location.pathname==="/music"){const s=document.createElement("script");s.src="/music-extras.js";s.defer=true;document.head.appendChild(s);}
   
   {const v18=document.createElement("script");v18.src="/jarvis-v18.js";v18.defer=true;document.head.appendChild(v18);}
+  
+  {const v19=document.createElement("script");v19.src="/jarvis-v19.js";v19.defer=true;document.head.appendChild(v19);}
   if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(()=>{});}
   if(!document.querySelector('link[rel="apple-touch-icon"]')){const l=document.createElement("link");l.rel="apple-touch-icon";l.href="/icon.svg";document.head.appendChild(l);}
   const qa=document.createElement("button");qa.textContent="+";qa.title="Quick Add";
@@ -55022,5 +54804,322 @@ renderHabits();
 
 const pad=document.getElementById("pad");pad.value=localStorage.getItem(PK)||"";
 pad.oninput=()=>localStorage.setItem(PK,pad.value);
+</script></body></html>""")
+
+
+
+
+
+
+
+@app.get("/jarvis-v19.js")
+async def jarvis_v19_js():
+    from fastapi.responses import Response
+    js = r"""(function(){
+  if (window.__jarvisV19Loaded) return;
+  window.__jarvisV19Loaded = true;
+
+  const NOTIF_KEY = "jarvis_v19_notifications";
+  const FOCUS_KEY = "jarvis_v18_focus_state";
+  const FONT = "-apple-system,BlinkMacSystemFont,'SF Pro Display',sans-serif";
+
+  const APP_OPTS = [
+    ["/music", "Music"], ["/focus", "Focus OS"], ["/vault", "Vault"],
+    ["/fitness", "Fitness"], ["/system", "System HUD"], ["/appstore", "App Store"],
+    ["/games", "Arcade 100"], ["/tools", "Tools"], ["/sketch", "Sketch"],
+    ["/beats", "Beats"], ["/dj", "DJ Deck"], ["/dashboard", "Dashboard"]
+  ];
+
+  // ---- Floating Quick-Trigger Pill (top-right) ----
+  const bar = document.createElement("div");
+  bar.id = "j-v19-bar";
+  bar.style.cssText = `position:fixed;top:10px;right:12px;z-index:2147483641;display:flex;gap:6px;font-family:${FONT};`;
+  bar.innerHTML = `
+    <button type="button" id="j-btn-wm" title="Split-Screen (Shift+W)" style="border:1px solid rgba(255,255,255,.16);background:rgba(14,16,22,.82);color:#fff;border-radius:999px;padding:6px 10px;font-size:.72rem;font-weight:700;cursor:pointer;backdrop-filter:blur(16px);">Split</button>
+    <button type="button" id="j-btn-nc" title="Notifications (Shift+N)" style="border:1px solid rgba(255,255,255,.16);background:rgba(14,16,22,.82);color:#fff;border-radius:999px;padding:6px 10px;font-size:.72rem;font-weight:700;cursor:pointer;backdrop-filter:blur(16px);">Alerts</button>
+    <button type="button" id="j-btn-lk" title="Lock Screen (Shift+L)" style="border:1px solid rgba(255,255,255,.16);background:rgba(14,16,22,.82);color:#fff;border-radius:999px;padding:6px 10px;font-size:.72rem;font-weight:700;cursor:pointer;backdrop-filter:blur(16px);">Lock</button>
+  `;
+  document.body.appendChild(bar);
+
+  // ---- 1. Split-Screen Window Manager (Shift+W) ----
+  const wm = document.createElement("div");
+  wm.id = "j-wm-overlay";
+  wm.style.cssText = `position:fixed;inset:0;z-index:2147483646;display:none;flex-direction:column;gap:8px;padding:10px;background:rgba(6,8,14,.92);backdrop-filter:blur(24px);font-family:${FONT};color:#fff;`;
+  const optsHtml = APP_OPTS.map(([u, n]) => `<option value="${u}">${n}</option>`).join("");
+  wm.innerHTML = `
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <strong style="font-size:.86rem;">Split-Screen Multitasking</strong>
+      <select id="j-wm-l-sel" style="background:#1c1f2b;color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:5px 8px;font-size:.78rem;">${optsHtml}</select>
+      <button type="button" id="j-wm-swap" style="border:none;border-radius:10px;padding:5px 10px;background:rgba(255,255,255,.14);color:#fff;font-size:.76rem;font-weight:700;cursor:pointer;">Swap</button>
+      <select id="j-wm-r-sel" style="background:#1c1f2b;color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:5px 8px;font-size:.78rem;">${optsHtml}</select>
+      <button type="button" id="j-wm-close" style="margin-left:auto;border:none;border-radius:999px;padding:5px 12px;background:#ff453a;color:#fff;font-size:.76rem;font-weight:700;cursor:pointer;">Close</button>
+    </div>
+    <div style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:8px;min-height:0;">
+      <iframe id="j-wm-l" src="about:blank" style="width:100%;height:100%;border:1px solid rgba(255,255,255,.16);border-radius:18px;background:#000;"></iframe>
+      <iframe id="j-wm-r" src="about:blank" style="width:100%;height:100%;border:1px solid rgba(255,255,255,.16);border-radius:18px;background:#000;"></iframe>
+    </div>`;
+  document.body.appendChild(wm);
+
+  const lSel = wm.querySelector("#j-wm-l-sel"), rSel = wm.querySelector("#j-wm-r-sel");
+  const lFrm = wm.querySelector("#j-wm-l"), rFrm = wm.querySelector("#j-wm-r");
+  lSel.value = "/music"; rSel.value = "/focus";
+  lSel.onchange = () => { lFrm.src = lSel.value; };
+  rSel.onchange = () => { rFrm.src = rSel.value; };
+  wm.querySelector("#j-wm-swap").onclick = () => {
+    const tmp = lSel.value; lSel.value = rSel.value; rSel.value = tmp;
+    lFrm.src = lSel.value; rFrm.src = rSel.value;
+  };
+  wm.querySelector("#j-wm-close").onclick = () => { wm.style.display = "none"; };
+  function toggleWm() {
+    const show = wm.style.display !== "flex";
+    if (show && lFrm.src === "about:blank") { lFrm.src = lSel.value; rFrm.src = rSel.value; }
+    wm.style.display = show ? "flex" : "none";
+  }
+
+  // ---- 2. Global Notification Center (Shift+N) ----
+  const nc = document.createElement("div");
+  nc.id = "j-nc-overlay";
+  nc.style.cssText = `position:fixed;inset:0;z-index:2147483645;display:none;justify-content:flex-end;background:rgba(0,0,0,.45);backdrop-filter:blur(10px);font-family:${FONT};`;
+  nc.innerHTML = `
+    <div style="width:min(94vw,380px);height:100%;background:rgba(16,18,26,.96);border-left:1px solid rgba(255,255,255,.14);padding:18px;display:flex;flex-direction:column;gap:12px;color:#fff;overflow-y:auto;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong style="font-size:1.1rem;">Notification Center</strong>
+        <button type="button" id="j-nc-close" style="border:none;border-radius:999px;padding:5px 11px;background:rgba(255,255,255,.14);color:#fff;cursor:pointer;font-weight:700;">X</button>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <input id="j-nc-in" type="text" placeholder="Add smart reminder..." style="flex:1;padding:9px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#fff;font-size:.84rem;outline:none;">
+        <button type="button" id="j-nc-add" style="border:none;border-radius:12px;padding:9px 14px;background:var(--j-accent,#0a84ff);color:#fff;font-weight:800;font-size:.8rem;cursor:pointer;">Add</button>
+      </div>
+      <div id="j-nc-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>`;
+  nc.onclick = (e) => { if (e.target === nc) nc.style.display = "none"; };
+  document.body.appendChild(nc);
+
+  function loadNotifs() { try { return JSON.parse(localStorage.getItem(NOTIF_KEY) || "[]"); } catch(_) { return []; } }
+  function saveNotifs(arr) { localStorage.setItem(NOTIF_KEY, JSON.stringify(arr)); }
+  function renderNotifs() {
+    const list = nc.querySelector("#j-nc-list");
+    const items = loadNotifs();
+    let autoCards = "";
+    try {
+      const f = JSON.parse(localStorage.getItem(FOCUS_KEY) || "null");
+      if (f && f.running && f.endAt > Date.now()) {
+        autoCards += `<div style="padding:11px;border-radius:14px;background:rgba(255,159,10,.15);border:1px solid rgba(255,159,10,.35);font-size:.82rem;"><strong>Focus Timer Active</strong><div style="opacity:.75;margin-top:2px;">Mode: ${f.mode || "Focus"}</div></div>`;
+      }
+      const runs = JSON.parse(localStorage.getItem("jarvis_runs_v1") || "[]");
+      if (runs.length) {
+        autoCards += `<div style="padding:11px;border-radius:14px;background:rgba(48,209,88,.14);border:1px solid rgba(48,209,88,.3);font-size:.82rem;"><strong>Latest Run</strong><div style="opacity:.75;margin-top:2px;">${runs[0].mi} mi in ${runs[0].min} min</div></div>`;
+      }
+    } catch (_) {}
+    const remHtml = items.map((n, i) => `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);font-size:.84rem;">
+        <span>${n.text}<div style="font-size:.68rem;opacity:.55;margin-top:2px;">${n.time}</div></span>
+        <button type="button" data-ndel="${i}" style="border:none;background:none;color:#ff6961;font-weight:800;cursor:pointer;">X</button>
+      </div>`).join("");
+    list.innerHTML = autoCards + (remHtml || `<div style="font-size:.82rem;opacity:.55;padding:4px;">No reminders yet.</div>`);
+    list.querySelectorAll("[data-ndel]").forEach(btn => {
+      btn.onclick = () => { const a = loadNotifs(); a.splice(Number(btn.dataset.ndel), 1); saveNotifs(a); renderNotifs(); };
+    });
+  }
+  nc.querySelector("#j-nc-add").onclick = () => {
+    const inp = nc.querySelector("#j-nc-in"), v = inp.value.trim();
+    if (!v) return;
+    const a = loadNotifs(); a.unshift({ text: v, time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) });
+    saveNotifs(a); inp.value = ""; renderNotifs();
+  };
+  nc.querySelector("#j-nc-close").onclick = () => { nc.style.display = "none"; };
+  function toggleNc() {
+    const show = nc.style.display !== "flex";
+    if (show) renderNotifs();
+    nc.style.display = show ? "flex" : "none";
+  }
+
+  // ---- 3. iOS 18 Lock Screen (Shift+L) ----
+  const lk = document.createElement("div");
+  lk.id = "j-lock-screen";
+  lk.style.cssText = `position:fixed;inset:0;z-index:2147483647;display:none;flex-direction:column;align-items:center;justify-content:space-between;padding:12vh 20px 8vh;color:#fff;background:radial-gradient(circle at 30% 20%,var(--j-glow,rgba(10,132,255,.35)),rgba(6,8,14,.98) 60%);backdrop-filter:blur(36px);font-family:${FONT};`;
+  lk.innerHTML = `
+    <div style="text-align:center;">
+      <div id="j-lk-date" style="font-size:1.1rem;font-weight:700;opacity:.85;"></div>
+      <div id="j-lk-time" style="font-size:clamp(4rem,16vw,7rem);font-weight:800;letter-spacing:-.04em;line-height:1;"></div>
+      <div id="j-lk-wx" style="margin-top:10px;display:inline-block;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.12);font-size:.82rem;font-weight:700;">Ramona, CA</div>
+    </div>
+    <button type="button" id="j-lk-unlock" style="border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:12px 30px;background:rgba(255,255,255,.14);color:#fff;font-size:.9rem;font-weight:800;cursor:pointer;backdrop-filter:blur(16px);">Tap to Unlock</button>`;
+  document.body.appendChild(lk);
+
+  let lkTimer = null;
+  function updateClock() {
+    const now = new Date();
+    lk.querySelector("#j-lk-date").textContent = now.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" });
+    lk.querySelector("#j-lk-time").textContent = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  }
+  function toggleLk() {
+    const show = lk.style.display !== "flex";
+    lk.style.display = show ? "flex" : "none";
+    if (show) {
+      updateClock();
+      lkTimer = setInterval(updateClock, 1000);
+      fetch("https://api.open-meteo.com/v1/forecast?latitude=33.0417&longitude=-116.8681&current_weather=true&temperature_unit=fahrenheit")
+        .then(r => r.json()).then(d => {
+          if (d.current_weather) lk.querySelector("#j-lk-wx").textContent = `Ramona, CA • ${Math.round(d.current_weather.temperature)}°F`;
+        }).catch(() => {});
+    } else if (lkTimer) { clearInterval(lkTimer); }
+  }
+  lk.querySelector("#j-lk-unlock").onclick = toggleLk;
+
+  // Bind buttons & hotkeys
+  document.getElementById("j-btn-wm").onclick = toggleWm;
+  document.getElementById("j-btn-nc").onclick = toggleNc;
+  document.getElementById("j-btn-lk").onclick = toggleLk;
+
+  window.addEventListener("keydown", e => {
+    if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if (e.shiftKey && e.key.toLowerCase() === "w") { e.preventDefault(); toggleWm(); }
+    if (e.shiftKey && e.key.toLowerCase() === "n") { e.preventDefault(); toggleNc(); }
+    if (e.shiftKey && e.key.toLowerCase() === "l") { e.preventDefault(); toggleLk(); }
+    if (e.key === "Escape") { wm.style.display = "none"; nc.style.display = "none"; lk.style.display = "none"; }
+  });
+})();"""
+    return Response(content=js, media_type="application/javascript")
+
+
+@app.get("/vault")
+async def jarvis_vault_page():
+    from fastapi.responses import HTMLResponse
+    return HTMLResponse(r"""<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Knowledge Vault • JARVIS</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{min-height:100vh;background:#090b12;color:#f5f5f7;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;padding:58px 14px 40px;display:flex;justify-content:center}
+  .wrap{width:100%;max-width:960px;display:grid;grid-template-columns:240px 1fr;gap:14px}
+  @media(max-width:680px){.wrap{grid-template-columns:1fr}}
+  .card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:14px;backdrop-filter:blur(20px);display:flex;flex-direction:column;gap:10px}
+  input,textarea{width:100%;padding:9px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.38);color:#fff;font-size:.88rem;outline:none;font-family:inherit}
+  .btn{border:none;border-radius:12px;padding:8px 12px;background:var(--j-accent,#0a84ff);color:#fff;font-weight:700;font-size:.8rem;cursor:pointer}
+  .btn.del{background:rgba(255,69,58,.24);color:#ff6961}
+  .nitem{padding:8px 10px;border-radius:10px;cursor:pointer;font-size:.84rem;background:rgba(255,255,255,.04);border:1px solid transparent}
+  .nitem.act{border-color:var(--j-accent,#0a84ff);background:rgba(10,132,255,.16)}
+  .prev{padding:10px;border-radius:12px;background:rgba(0,0,0,.28);font-size:.84rem;line-height:1.5;min-height:70px}
+  .wl{color:#64d2ff;text-decoration:underline;cursor:pointer;font-weight:700}
+</style></head><body>
+<div class="wrap">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;"><strong>Vault Notes</strong><button class="btn" onclick="newNote()">+ New</button></div>
+    <input id="q" placeholder="Search notes or #tags..." oninput="renderList()">
+    <div id="list" style="display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow-y:auto;"></div>
+  </div>
+  <div class="card">
+    <div style="display:flex;gap:8px;align-items:center;">
+      <input id="title" placeholder="Note title..." oninput="saveCur()">
+      <button class="btn del" onclick="delCur()">Delete</button>
+    </div>
+    <textarea id="body" rows="10" placeholder="Write notes here. Use [[Another Note]] to create backlinks and #tags to organize." oninput="saveCur()"></textarea>
+    <div style="font-size:.74rem;opacity:.6;text-transform:uppercase;font-weight:800;">Live Backlink Preview</div>
+    <div id="prev" class="prev"></div>
+    <div id="backs" style="font-size:.78rem;opacity:.75;"></div>
+  </div>
+</div>
+<script>
+const K="jarvis_v19_vault";
+let notes=[]; try{notes=JSON.parse(localStorage.getItem(K)||"[]");}catch(_){}
+if(!notes.length)notes=[{id:1,title:"Welcome",body:"This is your local #vault. Link notes with [[Ideas]]."},{id:2,title:"Ideas",body:"Add project notes here and link back to [[Welcome]]."}];
+let curId=notes[0].id;
+function persist(){localStorage.setItem(K,JSON.stringify(notes));}
+function cur(){return notes.find(n=>n.id===curId)||notes[0];}
+function openByTitle(t){
+  let n=notes.find(x=>x.title.toLowerCase()===t.toLowerCase());
+  if(!n){n={id:Date.now(),title:t,body:""};notes.unshift(n);persist();}
+  curId=n.id;renderAll();
+}
+function renderPreview(){
+  const n=cur(); if(!n)return;
+  const esc=(n.body||"").replace(/</g,"&lt;").replace(/\[\[([^\]]+)\]\]/g,(_,t)=>`<span class="wl" data-t="${t}">${t}</span>`);
+  document.getElementById("prev").innerHTML=esc.replace(/\n/g,"<br>");
+  document.querySelectorAll(".wl").forEach(el=>el.onclick=()=>openByTitle(el.dataset.t));
+  const backs=notes.filter(x=>x.id!==n.id && (x.body||"").toLowerCase().includes(`[[${n.title.toLowerCase()}]]`));
+  document.getElementById("backs").textContent=backs.length?`Backlinks: ${backs.map(b=>b.title).join(", ")}`:"No backlinks yet.";
+}
+function renderList(){
+  const q=document.getElementById("q").value.trim().toLowerCase();
+  document.getElementById("list").innerHTML=notes.filter(n=>!q||n.title.toLowerCase().includes(q)||(n.body||"").toLowerCase().includes(q)).map(n=>`<div class="nitem ${n.id===curId?'act':''}" onclick="curId=${n.id};renderAll();">${n.title||"Untitled"}</div>`).join("");
+}
+function renderAll(){
+  const n=cur(); if(!n)return;
+  document.getElementById("title").value=n.title;
+  document.getElementById("body").value=n.body;
+  renderList();renderPreview();
+}
+window.saveCur=()=>{const n=cur();if(!n)return;n.title=document.getElementById("title").value;n.body=document.getElementById("body").value;persist();renderList();renderPreview();};
+window.newNote=()=>{const n={id:Date.now(),title:"New Note",body:""};notes.unshift(n);curId=n.id;persist();renderAll();};
+window.delCur=()=>{if(notes.length<=1)return;notes=notes.filter(n=>n.id!==curId);curId=notes[0].id;persist();renderAll();};
+renderAll();
+</script></body></html>""")
+
+
+@app.get("/system")
+async def jarvis_system_page():
+    from fastapi.responses import HTMLResponse
+    return HTMLResponse(r"""<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>System HUD • JARVIS</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{min-height:100vh;background:radial-gradient(circle at 20% 10%,#102033 0%,#07090e 60%,#000 100%);color:#f5f5f7;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;padding:60px 14px 100px;display:flex;justify-content:center}
+  .wrap{width:100%;max-width:720px;display:flex;flex-direction:column;gap:14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  .card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:16px;backdrop-filter:blur(22px)}
+  .big{font-size:2rem;font-weight:800;margin-top:4px;font-variant-numeric:tabular-nums}
+  .lbl{font-size:.72rem;font-weight:800;opacity:.6;text-transform:uppercase;letter-spacing:.06em}
+  .btn{border:none;border-radius:12px;padding:10px 16px;background:var(--j-accent,#0a84ff);color:#fff;font-weight:800;font-size:.82rem;cursor:pointer}
+  .btn.sec{background:rgba(255,255,255,.14)}
+</style></head><body>
+<div class="wrap">
+  <h1 style="font-size:1.7rem;font-weight:800;">System Telemetry HUD</h1>
+  <div class="grid">
+    <div class="card"><div class="lbl">Live FPS</div><div class="big" id="fps" style="color:#30d158">--</div></div>
+    <div class="card"><div class="lbl">Network</div><div class="big" id="net">--</div></div>
+    <div class="card"><div class="lbl">LocalStorage</div><div class="big" id="ls">--</div></div>
+    <div class="card"><div class="lbl">Saved Keys</div><div class="big" id="keys">--</div></div>
+  </div>
+  <div class="card" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+    <button class="btn" onclick="exportAll()">Export Backup (JSON)</button>
+    <label class="btn sec" style="cursor:pointer;">Import Backup<input type="file" accept=".json" hidden onchange="importAll(this.files[0])"></label>
+    <button class="btn sec" onclick="clearSw()">Clear Offline Cache</button>
+    <span id="msg" style="font-size:.8rem;opacity:.75;"></span>
+  </div>
+</div>
+<script>
+let frames=0,lastT=performance.now();
+function tick(){
+  frames++;const now=performance.now();
+  if(now-lastT>=1000){document.getElementById("fps").textContent=frames;frames=0;lastT=now;}
+  requestAnimationFrame(tick);
+}
+tick();
+function refresh(){
+  document.getElementById("net").textContent=navigator.onLine?"Online":"Offline";
+  document.getElementById("net").style.color=navigator.onLine?"#30d158":"#ff9f0a";
+  let bytes=0;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);bytes+=(k.length+(localStorage.getItem(k)||"").length)*2;}
+  document.getElementById("ls").textContent=(bytes/1024).toFixed(1)+" KB";
+  document.getElementById("keys").textContent=localStorage.length;
+}
+refresh();setInterval(refresh,2000);
+window.exportAll=()=>{
+  const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);data[k]=localStorage.getItem(k);}
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
+  a.download=`jarvis-backup-${new Date().toISOString().slice(0,10)}.json`;a.click();
+  document.getElementById("msg").textContent="Backup downloaded!";
+};
+window.importAll=(f)=>{
+  if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{const d=JSON.parse(r.result);Object.entries(d).forEach(([k,v])=>localStorage.setItem(k,v));refresh();document.getElementById("msg").textContent="Backup restored!";}catch(_){document.getElementById("msg").textContent="Invalid JSON file.";}};
+  r.readAsText(f);
+};
+window.clearSw=async()=>{
+  if("caches" in window){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)));}
+  document.getElementById("msg").textContent="Offline cache cleared!";
+};
 </script></body></html>""")
 
