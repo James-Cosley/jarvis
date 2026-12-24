@@ -171,8 +171,7 @@ def _fetch_url(raw_url: str, timeout: int = 10, max_bytes: int = 2_500_000) -> t
                     "-A", ua,
                     "-H", f"Accept: {headers['Accept']}",
                     "-H", f"Accept-Language: {headers['Accept-Language']}",
-                    "-w", "
-__CTYPE__:%{content_type}",
+                    "-w", "\n__CTYPE__:%{content_type}",
                     "--", raw_url,
                 ],
                 capture_output=True,
@@ -181,8 +180,7 @@ __CTYPE__:%{content_type}",
             )
             if proc.returncode == 0 and proc.stdout:
                 data = proc.stdout
-                marker = b"
-__CTYPE__:"
+                marker = b"\n__CTYPE__:"
                 ctype = "text/html; charset=utf-8"
                 if marker in data:
                     body, ct_bytes = data.rsplit(marker, 1)
