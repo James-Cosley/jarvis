@@ -9689,6 +9689,7 @@ async def jarvis_ios_launcher_page():
     ];
 
     const CORE_APPS = [
+      { title: "Code Studio", href: "/code", grad: "linear-gradient(135deg, #007acc, #1e3a8a)" },
       { title: "Weather", href: "/weather", grad: "linear-gradient(135deg, #38bdf8, #0284c7)" },
       { title: "Media Deck", href: "/media", grad: "linear-gradient(135deg, #06b6d4, #3b82f6)" },
       { title: "Music", href: "/music", grad: "linear-gradient(135deg, #f43f5e, #e11d48)" },
@@ -9714,7 +9715,6 @@ async def jarvis_ios_launcher_page():
       { title: "Flight Deck", href: "/flight", grad: "linear-gradient(135deg, #0ea5e9, #1d4ed8)" },
       { title: "Markdown Vault", href: "/notes", grad: "linear-gradient(135deg, #34d399, #0f766e)" },
       { title: "Focus HQ", href: "/hq", grad: "linear-gradient(135deg, #a78bfa, #6366f1)" },
-      { title: "Code Studio", href: "/code", grad: "linear-gradient(135deg, #007acc, #1e3a8a)" }
     ];
 
     let orderedGridApps = [];
