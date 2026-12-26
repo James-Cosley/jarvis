@@ -1,448 +1,531 @@
-﻿from __future__ import annotations
-
-import json
-from pathlib import Path
-from typing import Any
-
-from fastapi import APIRouter
-from fastapi.responses import HTMLResponse
+﻿from fastapi import APIRouter, HTTPException, Query
+from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel
+from pathlib import Path
+import json
+import os
 
 router = APIRouter()
 
-SAVE_DIR = Path("data")
-SAVE_FILE = SAVE_DIR / "code_studio.json"
+REPO_ROOT = Path(__file__).resolve().parent.parent
+DATA_FILE = REPO_ROOT / "data" / "code_studio.json"
+IGNORE_DIRS = {".git", ".venv", "venv", "__pycache__", "node_modules", "backups", ".pytest_cache"}
+MAX_FILE_BYTES = 2 * 1024 * 1024  # 2 MB safety cap
 
 
-class CodeWorkspacePayload(BaseModel):
-    files: list[dict[str, Any]]
+def _safe_path(rel_path: str) -> Path:
+    """Resolve rel_path strictly inside REPO_ROOT to prevent path traversal."""
+    cleaned = rel_path.lstrip("/\\").replace("\\", "/")
+    target = (REPO_ROOT / cleaned).resolve()
+    if target != REPO_ROOT and REPO_ROOT not in target.parents:
+        raise HTTPException(status_code=403, detail="Access outside workspace root is blocked.")
+    return target
 
 
-@router.get("/api/code/workspace")
-async def get_code_workspace():
-    if not SAVE_FILE.exists():
-        return {"ok": True, "files": []}
+def _build_tree(root: Path, rel_base: Path, max_depth: int = 4, depth: int = 0):
+    items = []
+    if depth >= max_depth or not root.exists():
+        return items
     try:
-        data = json.loads(SAVE_FILE.read_text(encoding="utf-8"))
-        return {"ok": True, "files": data.get("files", [])}
-    except Exception:
-        return {"ok": False, "files": []}
+        entries = sorted(root.iterdir(), key=lambda p: (not p.is_dir(), p.name.lower()))
+    except PermissionError:
+        return items
+    for entry in entries:
+        if entry.name in IGNORE_DIRS or entry.name.startswith(".env"):
+            continue
+        rel = str(entry.relative_to(rel_base)).replace("\\", "/")
+        if entry.is_dir():
+            items.append({
+                "name": entry.name,
+                "path": rel,
+                "type": "dir",
+                "children": _build_tree(entry, rel_base, max_depth, depth + 1),
+            })
+        else:
+            items.append({
+                "name": entry.name,
+                "path": rel,
+                "type": "file",
+                "size": entry.stat().st_size,
+            })
+    return items
 
 
-@router.post("/api/code/workspace")
-async def save_code_workspace(payload: CodeWorkspacePayload):
+class WriteFilePayload(BaseModel):
+    path: str
+    content: str
+
+
+class StudioStatePayload(BaseModel):
+    files: dict
+
+
+# --- Server-Side Workspace API ---
+@router.get("/api/code/fs/tree")
+async def fs_tree():
+    return {"ok": True, "root": REPO_ROOT.name, "tree": _build_tree(REPO_ROOT, REPO_ROOT)}
+
+
+@router.get("/api/code/fs/read")
+async def fs_read(path: str = Query(..., min_length=1)):
+    target = _safe_path(path)
+    if not target.exists() or not target.is_file():
+        raise HTTPException(status_code=404, detail="File not found.")
+    if target.stat().st_size > MAX_FILE_BYTES:
+        raise HTTPException(status_code=413, detail="File exceeds 2 MB limit.")
     try:
-        SAVE_DIR.mkdir(parents=True, exist_ok=True)
-        SAVE_FILE.write_text(
-            json.dumps({"files": payload.files}, indent=2),
-            encoding="utf-8",
-        )
-        return {"ok": True, "count": len(payload.files)}
-    except Exception:
-        return {"ok": False, "error": "Disk save unavailable; kept in browser storage."}
+        content = target.read_text(encoding="utf-8")
+    except UnicodeDecodeError:
+        raise HTTPException(status_code=415, detail="Binary files cannot be opened in text editor.")
+    return {"ok": True, "path": path, "content": content}
 
 
-CODE_HTML = r"""<!DOCTYPE html>
+@router.post("/api/code/fs/write")
+async def fs_write(payload: WriteFilePayload):
+    target = _safe_path(payload.path)
+    if any(part in IGNORE_DIRS for part in target.parts):
+        raise HTTPException(status_code=403, detail="Cannot write into ignored system directory.")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(payload.content, encoding="utf-8")
+    return {"ok": True, "path": payload.path, "bytes": len(payload.content.encode("utf-8"))}
+
+
+# --- Saved Scratchpad State (data/code_studio.json) ---
+@router.get("/api/code/state")
+async def get_studio_state():
+    if DATA_FILE.exists():
+        try:
+            return {"ok": True, "files": json.loads(DATA_FILE.read_text(encoding="utf-8"))}
+        except Exception:
+            pass
+    return {"ok": True, "files": {}}
+
+
+@router.post("/api/code/state")
+async def save_studio_state(payload: StudioStatePayload):
+    DATA_FILE.parent.mkdir(parents=True, exist_ok=True)
+    DATA_FILE.write_text(json.dumps(payload.files, indent=2), encoding="utf-8")
+    return {"ok": True}
+
+
+# --- Code Studio UI ---
+HTML_PAGE = r"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Code Studio // JARVIS</title>
+<title>JARVIS Code Studio</title>
 <style>
   :root {
-    --bg: #1e1e1e;
-    --sidebar: #252526;
-    --activity: #333333;
-    --tabbar: #2d2d2d;
-    --border: #3c3c3c;
-    --accent: #007acc;
-    --text: #d4d4d4;
-    --muted: #858585;
-    --green: #4ec9b0;
-    --amber: #dcdcaa;
-    --red: #f48771;
+    --bg: #1e1e1e; --side: #252526; --bar: #333333; --border: #3c3c3c;
+    --text: #d4d4d4; --muted: #9da5b4; --accent: #007acc; --hover: #2a2d2e;
+    --active: #37373d; --green: #22c55e; --warn: #f59e0b;
   }
   * { box-sizing: border-box; }
-  html, body {
-    margin: 0; padding: 0; width: 100%; height: 100%;
-    overflow: hidden; background: var(--bg); color: var(--text);
-    font-family: Inter, system-ui, -apple-system, Segoe UI, sans-serif;
+  body {
+    margin: 0; height: 100vh; display: flex; flex-direction: column;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    overflow: hidden;
   }
-  .workbench { display: flex; width: 100%; height: calc(100% - 24px); }
-
-  /* Activity bar */
-  .activity {
-    width: 46px; background: var(--activity); border-right: 1px solid #181818;
-    display: flex; flex-direction: column; align-items: center; padding: 8px 0; gap: 10px;
+  header {
+    height: 44px; background: var(--bar); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 8px; padding: 0 12px; flex-wrap: nowrap; overflow-x: auto;
   }
-  .act-btn {
-    width: 34px; height: 34px; border-radius: 6px; border: none;
-    background: transparent; color: #bbb; font-size: 16px; cursor: pointer;
-    display: flex; align-items: center; justify-content: center; text-decoration: none;
+  header .brand { font-weight: 700; color: #fff; margin-right: 8px; white-space: nowrap; }
+  button, select, input {
+    background: #3c3c3c; color: #fff; border: 1px solid #555; border-radius: 4px;
+    padding: 4px 10px; font-size: 12px; cursor: pointer; white-space: nowrap;
   }
-  .act-btn:hover, .act-btn.active { color: #fff; background: rgba(255,255,255,0.1); }
-
-  /* Explorer sidebar */
-  .sidebar {
-    width: 230px; min-width: 170px; background: var(--sidebar);
-    border-right: 1px solid var(--border); display: flex; flex-direction: column;
+  input[type="text"], input[type="password"] { cursor: text; background: #1e1e1e; }
+  button:hover { background: #4a4a4a; }
+  button.primary { background: var(--accent); border-color: var(--accent); }
+  button.primary:hover { background: #1f8ad2; }
+  button.save { background: #15803d; border-color: #16a34a; }
+  .spacer { flex: 1; }
+  main { flex: 1; display: flex; min-height: 0; }
+  aside {
+    width: 260px; min-width: 180px; background: var(--side); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; overflow: hidden;
   }
-  .sb-hdr {
-    padding: 8px 12px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
-    text-transform: uppercase; color: #bbb; display: flex; justify-content: space-between; align-items: center;
-    border-bottom: 1px solid var(--border);
+  .mode-tabs { display: flex; border-bottom: 1px solid var(--border); }
+  .mode-tabs button {
+    flex: 1; border: none; border-radius: 0; background: transparent; padding: 8px 4px;
+    color: var(--muted); border-bottom: 2px solid transparent;
   }
-  .sb-hdr button {
-    background: none; border: none; color: #ccc; cursor: pointer; font-size: 14px; padding: 2px 5px;
-    border-radius: 4px;
+  .mode-tabs button.active { color: #fff; border-bottom-color: var(--accent); background: #2d2d2d; }
+  #tree { flex: 1; overflow-y: auto; padding: 6px 0; font-size: 13px; }
+  .tree-item {
+    padding: 4px 10px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    user-select: none;
   }
-  .sb-hdr button:hover { background: rgba(255,255,255,0.12); color: #fff; }
-  .file-list { flex: 1; overflow-y: auto; padding: 6px 0; }
-  .file-item {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 5px 12px; font-size: 13px; cursor: pointer; color: #ccc; gap: 6px;
+  .tree-item:hover { background: var(--hover); }
+  .tree-item.active { background: var(--active); color: #fff; }
+  .gh-box { padding: 8px; border-bottom: 1px solid var(--border); display: none; flex-direction: column; gap: 6px; }
+  .gh-box.show { display: flex; }
+  .editor-wrap { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .tab-bar {
+    height: 32px; background: #2d2d2d; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; padding: 0 10px; font-size: 12px; gap: 10px;
   }
-  .file-item:hover { background: #2a2d2e; }
-  .file-item.active { background: #094771; color: #fff; }
-  .file-item .nm { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .file-item .del { opacity: 0; background: none; border: none; color: #bbb; cursor: pointer; font-size: 13px; }
-  .file-item:hover .del { opacity: 1; }
-  .file-item .del:hover { color: var(--red); }
-
-  /* Editor area */
-  .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-  .tabs {
-    height: 36px; background: var(--tabbar); border-bottom: 1px solid var(--border);
-    display: flex; align-items: center; justify-content: space-between; padding-right: 10px;
-  }
-  .tab-scroll { display: flex; overflow-x: auto; height: 100%; }
-  .tab {
-    display: flex; align-items: center; gap: 8px; padding: 0 12px; height: 100%;
-    font-size: 12px; color: #969696; background: #2d2d2d; border-right: 1px solid #252526;
-    cursor: pointer; white-space: nowrap;
-  }
-  .tab.active { background: var(--bg); color: #fff; border-top: 2px solid var(--accent); }
-  .tab-actions { display: flex; gap: 6px; align-items: center; }
-  .btn {
-    background: #3a3d41; color: #eee; border: 1px solid #4c4f53; border-radius: 5px;
-    padding: 4px 9px; font-size: 11px; font-weight: 600; cursor: pointer;
-  }
-  .btn:hover { background: #4a4e53; }
-  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-
-  .split { flex: 1; display: flex; min-height: 0; }
-  .editor-wrap {
-    flex: 1; display: flex; min-width: 0; position: relative; background: var(--bg);
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 14px; line-height: 1.55;
-  }
-  .gutter {
-    width: 48px; padding: 12px 8px 12px 0; text-align: right; color: #6e7681;
-    background: var(--bg); border-right: 1px solid #2b2b2b; overflow: hidden; user-select: none;
-    white-space: pre;
-  }
+  .tab-bar .path { color: #fff; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tab-bar .badge { font-size: 10px; padding: 2px 6px; border-radius: 10px; background: #3c3c3c; color: #9cdcfe; }
+  .panes { flex: 1; display: flex; min-height: 0; }
   textarea#editor {
-    flex: 1; border: none; outline: none; resize: none; background: var(--bg); color: #d4d4d4;
-    padding: 12px 16px; font-family: inherit; font-size: inherit; line-height: inherit;
-    tab-size: 2; white-space: pre; overflow: auto;
+    flex: 1; background: var(--bg); color: var(--text); border: none; outline: none;
+    padding: 12px; font-family: "Cascadia Code", "Fira Code", Consolas, monospace;
+    font-size: 13px; line-height: 1.5; resize: none; tab-size: 4;
   }
-
-  .preview-pane {
-    width: 42%; min-width: 220px; border-left: 1px solid var(--border);
-    display: flex; flex-direction: column; background: #141414;
+  iframe#preview {
+    width: 42%; border: none; border-left: 1px solid var(--border); background: #fff; display: none;
   }
-  .preview-pane.hidden { display: none; }
-  .pv-hdr {
-    padding: 6px 10px; font-size: 11px; font-weight: 700; text-transform: uppercase;
-    letter-spacing: 0.06em; color: #bbb; background: var(--sidebar);
-    border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;
-  }
-  iframe#preview { flex: 1; border: none; background: #fff; width: 100%; }
-  .console-out {
-    flex: 1; padding: 10px; font-family: ui-monospace, Menlo, Consolas, monospace;
-    font-size: 12px; color: #d4d4d4; overflow-y: auto; white-space: pre-wrap;
-  }
-  .console-out .err { color: var(--red); }
-
-  /* Status bar */
-  .statusbar {
+  iframe#preview.show { display: block; }
+  footer {
     height: 24px; background: var(--accent); color: #fff; font-size: 11px;
-    display: flex; align-items: center; justify-content: space-between; padding: 0 12px;
+    display: flex; align-items: center; padding: 0 10px; gap: 16px;
   }
 </style>
 </head>
 <body>
-<div class="workbench">
-  <div class="activity">
-    <a class="act-btn" href="/launcher" title="Back to Apps">←</a>
-    <button class="act-btn active" onclick="toggleSidebar()" title="Explorer">📁</button>
-    <button class="act-btn" onclick="runPreview()" title="Run / Preview">▶</button>
-    <button class="act-btn" onclick="downloadCurrent()" title="Download File">⬇</button>
-  </div>
+<header>
+  <span class="brand">JARVIS Code Studio</span>
+  <button onclick="location.href='/launcher'">← Launcher</button>
+  <button class="primary" onclick="openLocalFolder()">Open Local Folder</button>
+  <button onclick="loadServerWorkspace()">Repo Files</button>
+  <button onclick="toggleGitHubPanel()">GitHub</button>
+  <span class="spacer"></span>
+  <button class="save" onclick="saveActiveFile()">Save (Ctrl+S)</button>
+  <button onclick="togglePreview()">Preview HTML</button>
+  <button onclick="newFile()">+ New</button>
+</header>
 
-  <aside class="sidebar" id="sidebar">
-    <div class="sb-hdr">
-      <span>Explorer</span>
-      <div>
-        <button onclick="newFile()" title="New File">+</button>
-        <button onclick="renameCurrent()" title="Rename File">✎</button>
-      </div>
+<main>
+  <aside>
+    <div class="mode-tabs">
+      <button id="tab-workspace" class="active" onclick="switchMode('workspace')">Workspace</button>
+      <button id="tab-github" onclick="switchMode('github')">GitHub</button>
+      <button id="tab-scratch" onclick="switchMode('scratch')">Scratch</button>
     </div>
-    <div class="file-list" id="file-list"></div>
+    <div id="gh-box" class="gh-box">
+      <input id="gh-repo" type="text" placeholder="owner/repo" value="James-Cosley/jarvis" />
+      <input id="gh-branch" type="text" placeholder="branch" value="main" />
+      <input id="gh-token" type="password" placeholder="GitHub Token (for commit/push)" />
+      <button class="primary" onclick="loadGitHubTree()">Load Repo</button>
+    </div>
+    <div id="tree"></div>
   </aside>
 
-  <section class="main">
-    <div class="tabs">
-      <div class="tab-scroll" id="tab-bar"></div>
-      <div class="tab-actions">
-        <button class="btn primary" onclick="runPreview()">▶ Run</button>
-        <button class="btn" id="btn-pv" onclick="togglePreview()">Hide Preview</button>
-      </div>
+  <section class="editor-wrap">
+    <div class="tab-bar">
+      <span id="active-path" class="path">No file open</span>
+      <span id="active-source" class="badge">idle</span>
+      <span class="spacer"></span>
+      <input id="commit-msg" type="text" placeholder="Commit message (GitHub)" style="width:200px;display:none;" />
     </div>
-
-    <div class="split">
-      <div class="editor-wrap">
-        <div class="gutter" id="gutter">1</div>
-        <textarea id="editor" spellcheck="false" oninput="onInput()" onscroll="syncScroll()" onclick="updateCursor()" onkeyup="updateCursor()"></textarea>
-      </div>
-
-      <div class="preview-pane" id="preview-pane">
-        <div class="pv-hdr">
-          <span id="pv-title">Live Preview</span>
-          <button class="btn" style="padding:2px 7px;font-size:10px;" onclick="switchRightMode()">Switch Mode</button>
-        </div>
-        <iframe id="preview" sandbox="allow-scripts"></iframe>
-        <div class="console-out" id="console-out" style="display:none;"></div>
-      </div>
+    <div class="panes">
+      <textarea id="editor" spellcheck="false" placeholder="Open a local folder, browse Repo Files, or load GitHub to start editing..."></textarea>
+      <iframe id="preview" sandbox="allow-scripts allow-forms allow-modals"></iframe>
     </div>
   </section>
-</div>
+</main>
 
-<div class="statusbar">
-  <span id="sb-left">Code Studio • Ready</span>
-  <span id="sb-right">Ln 1, Col 1 • UTF-8 • Saved</span>
-</div>
+<footer>
+  <span id="status">Ready</span>
+  <span class="spacer"></span>
+  <span id="cursor-info">Ln 1, Col 1</span>
+</footer>
 
 <script>
-(() => {
-  const LS_KEY = "jarvis_code_studio_v1";
-  const DEFAULT_FILES = [
-    {
-      id: "f1",
-      name: "index.html",
-      content: `<!DOCTYPE html>\n<html>\n<head>\n  <style>\n    body {\n      margin: 0; height: 100vh;\n      display: grid; place-items: center;\n      background: #0f172a; color: #e2e8f0;\n      font-family: system-ui, sans-serif;\n    }\n    button {\n      padding: 10px 18px; border: none; border-radius: 8px;\n      background: #38bdf8; color: #0f172a; font-weight: 700; cursor: pointer;\n    }\n  </style>\n</head>\n<body>\n  <div style="text-align:center">\n    <h1>Hello from Code Studio</h1>\n    <button onclick="this.textContent='Clicked! 🚀'">Click me</button>\n  </div>\n</body>\n</html>`
-    },
-    {
-      id: "f2",
-      name: "script.js",
-      content: `// Hit Run (in Console mode) to execute\nconst items = ["Mini-City", "Flight Deck", "Code Studio"];\nitems.forEach((name, i) => console.log(\`\${i + 1}. \${name}\`));\n`
-    },
-    {
-      id: "f3",
-      name: "notes.md",
-      content: `# Scratchpad\n\n- Edit index.html and press Run for live preview\n- Switch Preview mode for JS console output\n- Auto-saves locally and to data/code_studio.json\n`
+let mode = "workspace";
+let activeFile = null; // { path, source: 'local'|'server'|'github'|'scratch', handle?, sha? }
+let localDirHandle = null;
+let scratchFiles = {};
+
+const treeEl = document.getElementById("tree");
+const editorEl = document.getElementById("editor");
+const statusEl = document.getElementById("status");
+const activePathEl = document.getElementById("active-path");
+const activeSourceEl = document.getElementById("active-source");
+const commitMsgEl = document.getElementById("commit-msg");
+const previewEl = document.getElementById("preview");
+
+// Restore GitHub token from browser localStorage
+const savedToken = localStorage.getItem("jarvis_code_gh_token") || "";
+document.getElementById("gh-token").value = savedToken;
+document.getElementById("gh-token").addEventListener("input", e => {
+  localStorage.setItem("jarvis_code_gh_token", e.target.value.trim());
+});
+
+function setStatus(msg) { statusEl.textContent = msg; }
+
+function switchMode(next) {
+  mode = next;
+  document.querySelectorAll(".mode-tabs button").forEach(b => b.classList.remove("active"));
+  document.getElementById("tab-" + next).classList.add("active");
+  document.getElementById("gh-box").classList.toggle("show", next === "github");
+  commitMsgEl.style.display = next === "github" ? "inline-block" : "none";
+  if (next === "workspace") loadServerWorkspace();
+  if (next === "scratch") loadScratch();
+}
+
+function toggleGitHubPanel() { switchMode("github"); }
+
+function setActive(path, source, content, extra = {}) {
+  activeFile = { path, source, ...extra };
+  activePathEl.textContent = path;
+  activeSourceEl.textContent = source;
+  editorEl.value = content;
+  commitMsgEl.style.display = source === "github" ? "inline-block" : "none";
+  if (previewEl.classList.contains("show")) updatePreview();
+  setStatus(`Opened ${path} (${source})`);
+}
+
+// 1. Local Folder Picker (File System Access API)
+async function openLocalFolder() {
+  if (!window.showDirectoryPicker) {
+    alert("Local Folder Picker requires Chrome, Edge, or Brave.");
+    return;
+  }
+  try {
+    localDirHandle = await window.showDirectoryPicker({ mode: "readwrite" });
+    switchMode("workspace");
+    treeEl.innerHTML = "";
+    await renderLocalDir(localDirHandle, "", 0);
+    setStatus(`Connected to local folder: ${localDirHandle.name}`);
+  } catch (e) {
+    if (e.name !== "AbortError") setStatus("Folder open canceled: " + e.message);
+  }
+}
+
+async function renderLocalDir(dirHandle, prefix, depth) {
+  const skip = new Set([".git", ".venv", "venv", "__pycache__", "node_modules"]);
+  for await (const [name, handle] of dirHandle.entries()) {
+    if (skip.has(name)) continue;
+    const rel = prefix ? `${prefix}/${name}` : name;
+    const div = document.createElement("div");
+    div.className = "tree-item";
+    div.style.paddingLeft = (10 + depth * 14) + "px";
+    div.textContent = (handle.kind === "directory" ? "📁 " : "📄 ") + name;
+    treeEl.appendChild(div);
+    if (handle.kind === "directory") {
+      div.onclick = () => {
+        const next = div.nextElementSibling;
+        if (!div.dataset.loaded) {
+          div.dataset.loaded = "1";
+          renderLocalDir(handle, rel, depth + 1);
+        }
+      };
+    } else {
+      div.onclick = async () => {
+        const file = await handle.getFile();
+        const text = await file.text();
+        setActive(rel, "local", text, { handle });
+      };
     }
-  ];
-
-  let files = [];
-  let activeId = null;
-  let rightMode = "preview"; // preview | console
-  let saveTimer = null;
-
-  const editor = document.getElementById("editor");
-  const gutter = document.getElementById("gutter");
-
-  function cur() { return files.find(f => f.id === activeId) || null; }
-
-  function updateGutter() {
-    const lines = editor.value.split("\n").length;
-    let out = "";
-    for (let i = 1; i <= lines; i++) out += i + "\n";
-    gutter.textContent = out;
   }
-  window.syncScroll = () => { gutter.scrollTop = editor.scrollTop; };
+}
 
-  function updateCursor() {
-    const pos = editor.selectionStart || 0;
-    const before = editor.value.slice(0, pos).split("\n");
-    const ln = before.length;
-    const col = before[before.length - 1].length + 1;
-    const f = cur();
-    const ext = f ? (f.name.split(".").pop() || "txt").toUpperCase() : "TXT";
-    document.getElementById("sb-right").textContent = `Ln ${ln}, Col ${col} • ${ext} • UTF-8`;
+// 2. Server-Side Workspace API
+async function loadServerWorkspace() {
+  try {
+    setStatus("Loading workspace files...");
+    const res = await fetch("/api/code/fs/tree");
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.detail || "Failed");
+    treeEl.innerHTML = "";
+    renderServerNodes(data.tree, 0);
+    setStatus(`Loaded repo workspace: ${data.root}`);
+  } catch (e) {
+    setStatus("Workspace load error: " + e.message);
   }
-  window.updateCursor = updateCursor;
+}
 
-  function persist() {
-    localStorage.setItem(LS_KEY, JSON.stringify(files));
-    document.getElementById("sb-left").textContent = "Code Studio • Saving...";
-    clearTimeout(saveTimer);
-    saveTimer = setTimeout(async () => {
-      try {
-        await fetch("/api/code/workspace", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ files })
+function renderServerNodes(nodes, depth) {
+  nodes.forEach(node => {
+    const div = document.createElement("div");
+    div.className = "tree-item";
+    div.style.paddingLeft = (10 + depth * 14) + "px";
+    div.textContent = (node.type === "dir" ? "📁 " : "📄 ") + node.name;
+    treeEl.appendChild(div);
+    if (node.type === "file") {
+      div.onclick = async () => {
+        const res = await fetch("/api/code/fs/read?path=" + encodeURIComponent(node.path));
+        const data = await res.json();
+        if (!data.ok) { setStatus(data.detail || "Read error"); return; }
+        setActive(node.path, "server", data.content);
+      };
+    } else if (node.children && node.children.length) {
+      const box = document.createElement("div");
+      box.style.display = depth < 1 ? "block" : "none";
+      treeEl.appendChild(box);
+      const prevParent = treeEl;
+      div.onclick = () => { box.style.display = box.style.display === "none" ? "block" : "none"; };
+      const frag = document.createDocumentFragment();
+      function appendInto(list, d, target) {
+        list.forEach(c => {
+          const item = document.createElement("div");
+          item.className = "tree-item";
+          item.style.paddingLeft = (10 + d * 14) + "px";
+          item.textContent = (c.type === "dir" ? "📁 " : "📄 ") + c.name;
+          target.appendChild(item);
+          if (c.type === "file") {
+            item.onclick = async () => {
+              const r = await fetch("/api/code/fs/read?path=" + encodeURIComponent(c.path));
+              const dt = await r.json();
+              if (dt.ok) setActive(c.path, "server", dt.content);
+            };
+          } else if (c.children) {
+            const sub = document.createElement("div");
+            sub.style.display = "none";
+            target.appendChild(sub);
+            item.onclick = () => { sub.style.display = sub.style.display === "none" ? "block" : "none"; };
+            appendInto(c.children, d + 1, sub);
+          }
         });
-      } catch (e) {}
-      document.getElementById("sb-left").textContent = "Code Studio • Saved";
-    }, 350);
-  }
-
-  function esc(s) {
-    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  }
-
-  function renderNav() {
-    document.getElementById("file-list").innerHTML = files.map(f => `
-      <div class="file-item ${f.id === activeId ? "active" : ""}" onclick="selectFile('${f.id}')">
-        <span class="nm">${esc(f.name)}</span>
-        <button class="del" onclick="event.stopPropagation();deleteFile('${f.id}')" title="Delete">×</button>
-      </div>
-    `).join("");
-
-    document.getElementById("tab-bar").innerHTML = files.map(f => `
-      <div class="tab ${f.id === activeId ? "active" : ""}" onclick="selectFile('${f.id}')">
-        <span>${esc(f.name)}</span>
-      </div>
-    `).join("");
-  }
-
-  window.selectFile = (id) => {
-    activeId = id;
-    const f = cur();
-    editor.value = f ? f.content : "";
-    updateGutter();
-    updateCursor();
-    renderNav();
-  };
-
-  window.onInput = () => {
-    const f = cur();
-    if (!f) return;
-    f.content = editor.value;
-    updateGutter();
-    updateCursor();
-    persist();
-  };
-
-  editor.addEventListener("keydown", (e) => {
-    if (e.key === "Tab") {
-      e.preventDefault();
-      const s = editor.selectionStart, end = editor.selectionEnd;
-      editor.value = editor.value.slice(0, s) + "  " + editor.value.slice(end);
-      editor.selectionStart = editor.selectionEnd = s + 2;
-      onInput();
-    } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
-      e.preventDefault();
-      persist();
-    } else if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
-      e.preventDefault();
-      runPreview();
+      }
+      appendInto(node.children, depth + 1, box);
     }
   });
+}
 
-  window.newFile = () => {
-    const name = prompt("New file name:", "untitled.js");
-    if (!name || !name.trim()) return;
-    const id = "f_" + Date.now();
-    files.push({ id, name: name.trim(), content: "" });
-    persist();
-    selectFile(id);
-    editor.focus();
-  };
-
-  window.renameCurrent = () => {
-    const f = cur();
-    if (!f) return;
-    const name = prompt("Rename file:", f.name);
-    if (!name || !name.trim()) return;
-    f.name = name.trim();
-    persist();
-    renderNav();
-    updateCursor();
-  };
-
-  window.deleteFile = (id) => {
-    const f = files.find(x => x.id === id);
-    if (!f) return;
-    if (!confirm(`Delete "${f.name}"?`)) return;
-    files = files.filter(x => x.id !== id);
-    if (!files.length) files = [...DEFAULT_FILES];
-    persist();
-    selectFile(files[0].id);
-  };
-
-  window.downloadCurrent = () => {
-    const f = cur();
-    if (!f) return;
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([f.content], { type: "text/plain;charset=utf-8" }));
-    a.download = f.name;
-    a.click();
-    URL.revokeObjectURL(a.href);
-  };
-
-  window.toggleSidebar = () => {
-    const sb = document.getElementById("sidebar");
-    sb.style.display = sb.style.display === "none" ? "flex" : "none";
-  };
-
-  window.togglePreview = () => {
-    const pane = document.getElementById("preview-pane");
-    const hidden = pane.classList.toggle("hidden");
-    document.getElementById("btn-pv").textContent = hidden ? "Show Preview" : "Hide Preview";
-  };
-
-  window.switchRightMode = () => {
-    rightMode = rightMode === "preview" ? "console" : "preview";
-    document.getElementById("pv-title").textContent = rightMode === "preview" ? "Live Preview" : "JS Console";
-    document.getElementById("preview").style.display = rightMode === "preview" ? "block" : "none";
-    document.getElementById("console-out").style.display = rightMode === "console" ? "block" : "none";
-  };
-
-  window.runPreview = () => {
-    const f = cur();
-    if (!f) return;
-    if (f.name.endsWith(".js")) {
-      if (rightMode !== "console") switchRightMode();
-      const out = document.getElementById("console-out");
-      out.innerHTML = "";
-      const logs = [];
-      const fakeConsole = {
-        log: (...args) => logs.push(args.map(a => typeof a === "object" ? JSON.stringify(a, null, 2) : String(a)).join(" ")),
-        error: (...args) => logs.push("[ERR] " + args.join(" ")),
+// 3. Direct GitHub Browse & Commit/Push
+async function loadGitHubTree() {
+  const repo = document.getElementById("gh-repo").value.trim();
+  const branch = document.getElementById("gh-branch").value.trim() || "main";
+  const token = document.getElementById("gh-token").value.trim();
+  const headers = token ? { Authorization: `token ${token}` } : {};
+  setStatus(`Fetching ${repo}@${branch}...`);
+  try {
+    const res = await fetch(`https://api.github.com/repos/${repo}/git/trees/${branch}?recursive=1`, { headers });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || "GitHub API error");
+    treeEl.innerHTML = "";
+    (data.tree || []).filter(i => i.type === "blob").slice(0, 300).forEach(item => {
+      const div = document.createElement("div");
+      div.className = "tree-item";
+      div.textContent = "📄 " + item.path;
+      div.onclick = async () => {
+        const fr = await fetch(`https://api.github.com/repos/${repo}/contents/${item.path}?ref=${branch}`, { headers });
+        const fd = await fr.json();
+        if (!fr.ok) { setStatus(fd.message || "Read failed"); return; }
+        const content = decodeURIComponent(escape(atob((fd.content || "").replace(/\n/g, ""))));
+        setActive(item.path, "github", content, { sha: fd.sha, repo, branch });
       };
-      try {
-        new Function("console", f.content)(fakeConsole);
-        out.textContent = logs.join("\n") || "(no output)";
-      } catch (err) {
-        out.innerHTML = `<span class="err">${esc(String(err))}</span>`;
-      }
-      return;
-    }
-    if (rightMode !== "preview") switchRightMode();
-    const htmlFile = f.name.endsWith(".html") ? f : (files.find(x => x.name.endsWith(".html")) || f);
-    document.getElementById("preview").srcdoc = htmlFile.content;
-  };
-
-  async function init() {
-    try {
-      const r = await fetch("/api/code/workspace");
-      if (r.ok) {
-        const d = await r.json();
-        if (d.ok && Array.isArray(d.files) && d.files.length) files = d.files;
-      }
-    } catch (e) {}
-    if (!files.length) {
-      const raw = localStorage.getItem(LS_KEY);
-      if (raw) { try { files = JSON.parse(raw); } catch (e) {} }
-    }
-    if (!files.length) files = [...DEFAULT_FILES];
-    selectFile(files[0].id);
-    runPreview();
+      treeEl.appendChild(div);
+    });
+    setStatus(`Loaded GitHub repo ${repo}`);
+  } catch (e) {
+    setStatus("GitHub error: " + e.message);
   }
-  init();
-})();
+}
+
+// 4. Scratchpad (localStorage + data/code_studio.json)
+async function loadScratch() {
+  try {
+    const res = await fetch("/api/code/state");
+    const data = await res.json();
+    scratchFiles = data.files || {};
+  } catch (e) {
+    scratchFiles = JSON.parse(localStorage.getItem("jarvis_code_scratch") || "{}");
+  }
+  treeEl.innerHTML = "";
+  Object.keys(scratchFiles).forEach(name => {
+    const div = document.createElement("div");
+    div.className = "tree-item";
+    div.textContent = "📝 " + name;
+    div.onclick = () => setActive(name, "scratch", scratchFiles[name]);
+    treeEl.appendChild(div);
+  });
+}
+
+function newFile() {
+  const name = prompt("New scratch file name (e.g. demo.html):", "demo.html");
+  if (!name) return;
+  scratchFiles[name] = "";
+  switchMode("scratch");
+  setActive(name, "scratch", "");
+}
+
+// Unified Save (Local / Server / GitHub / Scratch)
+async function saveActiveFile() {
+  if (!activeFile) { setStatus("No file open to save."); return; }
+  const content = editorEl.value;
+
+  if (activeFile.source === "local" && activeFile.handle) {
+    const writable = await activeFile.handle.createWritable();
+    await writable.write(content);
+    await writable.close();
+    setStatus(`Saved to local disk: ${activeFile.path}`);
+    return;
+  }
+
+  if (activeFile.source === "server") {
+    const res = await fetch("/api/code/fs/write", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ path: activeFile.path, content })
+    });
+    const data = await res.json();
+    setStatus(data.ok ? `Saved to server workspace: ${activeFile.path}` : (data.detail || "Save failed"));
+    return;
+  }
+
+  if (activeFile.source === "github") {
+    const token = document.getElementById("gh-token").value.trim();
+    if (!token) { alert("Enter your GitHub Personal Access Token in the GitHub panel to commit & push."); return; }
+    const msg = commitMsgEl.value.trim() || `Update ${activeFile.path} via JARVIS Code Studio`;
+    const b64 = btoa(unescape(encodeURIComponent(content)));
+    const res = await fetch(`https://api.github.com/repos/${activeFile.repo}/contents/${activeFile.path}`, {
+      method: "PUT",
+      headers: {
+        Authorization: `token ${token}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ message: msg, content: b64, sha: activeFile.sha, branch: activeFile.branch })
+    });
+    const data = await res.json();
+    if (res.ok && data.content) {
+      activeFile.sha = data.content.sha;
+      setStatus(`Committed & pushed ${activeFile.path} to ${activeFile.branch}`);
+    } else {
+      setStatus("GitHub push error: " + (data.message || "Failed"));
+    }
+    return;
+  }
+
+  // Scratch fallback
+  scratchFiles[activeFile.path] = content;
+  localStorage.setItem("jarvis_code_scratch", JSON.stringify(scratchFiles));
+  await fetch("/api/code/state", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ files: scratchFiles })
+  });
+  setStatus(`Saved scratch file: ${activeFile.path}`);
+}
+
+function togglePreview() {
+  previewEl.classList.toggle("show");
+  if (previewEl.classList.contains("show")) updatePreview();
+}
+
+function updatePreview() {
+  previewEl.srcdoc = editorEl.value;
+}
+
+editorEl.addEventListener("input", () => {
+  if (previewEl.classList.contains("show")) updatePreview();
+});
+
+document.addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+    e.preventDefault();
+    saveActiveFile();
+  }
+});
+
+// Boot directly into the server workspace tree
+loadServerWorkspace();
 </script>
 </body>
 </html>
@@ -450,5 +533,5 @@ CODE_HTML = r"""<!DOCTYPE html>
 
 
 @router.get("/code", response_class=HTMLResponse)
-async def code_home():
-    return HTMLResponse(CODE_HTML)
+async def code_studio_page():
+    return HTML_PAGE
