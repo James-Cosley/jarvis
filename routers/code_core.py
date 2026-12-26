@@ -1,14 +1,10 @@
 ﻿from __future__ import annotations
 
-import base64
 import json
-import urllib.error
-import urllib.parse
-import urllib.request
 from pathlib import Path
 from typing import Any
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
 
@@ -46,80 +42,6 @@ async def save_code_workspace(payload: CodeWorkspacePayload):
         return {"ok": False, "error": "Disk save unavailable; kept in browser storage."}
 
 
-def _gh_get(url: str) -> Any:
-    req = urllib.request.Request(
-        url,
-        headers={
-            "User-Agent": "JARVIS-Code-Studio",
-            "Accept": "application/vnd.github+json",
-        },
-    )
-    with urllib.request.urlopen(req, timeout=10) as resp:
-        return json.loads(resp.read().decode("utf-8"))
-
-
-@router.get("/api/code/github/list")
-async def github_list(
-    repo: str = Query(..., description="owner/repo"),
-    path: str = Query("", description="directory path"),
-    ref: str = Query("main", description="branch or ref"),
-):
-    repo = repo.strip().strip("/")
-    if "/" not in repo:
-        raise HTTPException(status_code=400, detail="Use format owner/repo")
-    clean_path = urllib.parse.quote(path.strip("/"), safe="/")
-    url = f"https://api.github.com/repos/{repo}/contents/{clean_path}?ref={urllib.parse.quote(ref)}"
-    try:
-        data = _gh_get(url)
-    except urllib.error.HTTPError as e:
-        raise HTTPException(status_code=e.code, detail=f"GitHub API error ({e.code})")
-    except Exception as e:
-        raise HTTPException(status_code=502, detail=str(e))
-
-    if not isinstance(data, list):
-        raise HTTPException(status_code=400, detail="Path is not a directory")
-
-    items = [
-        {
-            "name": item.get("name"),
-            "path": item.get("path"),
-            "type": item.get("type"),
-            "size": item.get("size", 0),
-        }
-        for item in data
-    ]
-    items.sort(key=lambda x: (x["type"] != "dir", (x["name"] or "").lower()))
-    return {"ok": True, "repo": repo, "path": path.strip("/"), "items": items}
-
-
-@router.get("/api/code/github/file")
-async def github_file(
-    repo: str = Query(...),
-    path: str = Query(...),
-    ref: str = Query("main"),
-):
-    repo = repo.strip().strip("/")
-    clean_path = urllib.parse.quote(path.strip("/"), safe="/")
-    url = f"https://api.github.com/repos/{repo}/contents/{clean_path}?ref={urllib.parse.quote(ref)}"
-    try:
-        data = _gh_get(url)
-    except urllib.error.HTTPError as e:
-        raise HTTPException(status_code=e.code, detail=f"GitHub API error ({e.code})")
-    except Exception as e:
-        raise HTTPException(status_code=502, detail=str(e))
-
-    if isinstance(data, list) or data.get("type") != "file":
-        raise HTTPException(status_code=400, detail="Not a file")
-
-    raw_b64 = data.get("content", "")
-    try:
-        content = base64.b64decode(raw_b64).decode("utf-8", errors="replace")
-    except Exception:
-        raise HTTPException(status_code=422, detail="Could not decode file content")
-
-    return {"ok": True, "name": data.get("name"), "path": data.get("path"), "content": content}
-
-
 CODE_HTML = r"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -137,6 +59,7 @@ CODE_HTML = r"""<!DOCTYPE html>
     --text: #d4d4d4;
     --muted: #858585;
     --green: #4ec9b0;
+    --amber: #dcdcaa;
     --red: #f48771;
   }
   * { box-sizing: border-box; }
@@ -147,19 +70,21 @@ CODE_HTML = r"""<!DOCTYPE html>
   }
   .workbench { display: flex; width: 100%; height: calc(100% - 24px); }
 
+  /* Activity bar */
   .activity {
     width: 46px; background: var(--activity); border-right: 1px solid #181818;
-    display: flex; flex-direction: column; align-items: center; padding: 8px 0; gap: 8px;
+    display: flex; flex-direction: column; align-items: center; padding: 8px 0; gap: 10px;
   }
   .act-btn {
     width: 34px; height: 34px; border-radius: 6px; border: none;
     background: transparent; color: #bbb; font-size: 16px; cursor: pointer;
     display: flex; align-items: center; justify-content: center; text-decoration: none;
   }
-  .act-btn:hover, .act-btn.active { color: #fff; background: rgba(255,255,255,0.12); }
+  .act-btn:hover, .act-btn.active { color: #fff; background: rgba(255,255,255,0.1); }
 
+  /* Explorer sidebar */
   .sidebar {
-    width: 245px; min-width: 180px; background: var(--sidebar);
+    width: 230px; min-width: 170px; background: var(--sidebar);
     border-right: 1px solid var(--border); display: flex; flex-direction: column;
   }
   .sb-hdr {
@@ -168,7 +93,7 @@ CODE_HTML = r"""<!DOCTYPE html>
     border-bottom: 1px solid var(--border);
   }
   .sb-hdr button {
-    background: none; border: none; color: #ccc; cursor: pointer; font-size: 13px; padding: 2px 5px;
+    background: none; border: none; color: #ccc; cursor: pointer; font-size: 14px; padding: 2px 5px;
     border-radius: 4px;
   }
   .sb-hdr button:hover { background: rgba(255,255,255,0.12); color: #fff; }
@@ -184,18 +109,7 @@ CODE_HTML = r"""<!DOCTYPE html>
   .file-item:hover .del { opacity: 1; }
   .file-item .del:hover { color: var(--red); }
 
-  .gh-box {
-    padding: 10px; display: flex; flex-direction: column; gap: 6px;
-    border-bottom: 1px solid var(--border);
-  }
-  .gh-box input {
-    width: 100%; background: #1e1e1e; color: #fff; border: 1px solid var(--border);
-    border-radius: 5px; padding: 5px 8px; font-size: 12px; outline: none;
-  }
-  .gh-box input:focus { border-color: var(--accent); }
-  .gh-row { display: flex; gap: 6px; }
-  .gh-err { color: var(--red); font-size: 11px; padding: 4px 10px; }
-
+  /* Editor area */
   .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
   .tabs {
     height: 36px; background: var(--tabbar); border-bottom: 1px solid var(--border);
@@ -249,6 +163,7 @@ CODE_HTML = r"""<!DOCTYPE html>
   }
   .console-out .err { color: var(--red); }
 
+  /* Status bar */
   .statusbar {
     height: 24px; background: var(--accent); color: #fff; font-size: 11px;
     display: flex; align-items: center; justify-content: space-between; padding: 0 12px;
@@ -256,55 +171,29 @@ CODE_HTML = r"""<!DOCTYPE html>
 </style>
 </head>
 <body>
-<input type="file" id="file-importer" multiple style="display:none" />
-
 <div class="workbench">
   <div class="activity">
     <a class="act-btn" href="/launcher" title="Back to Apps">←</a>
-    <button class="act-btn active" id="act-exp" onclick="setSideView('explorer')" title="Explorer">📁</button>
-    <button class="act-btn" id="act-gh" onclick="setSideView('github')" title="GitHub Browser">🐙</button>
-    <button class="act-btn" onclick="triggerImport()" title="Import Local Files">⬆</button>
+    <button class="act-btn active" onclick="toggleSidebar()" title="Explorer">📁</button>
     <button class="act-btn" onclick="runPreview()" title="Run / Preview">▶</button>
     <button class="act-btn" onclick="downloadCurrent()" title="Download File">⬇</button>
   </div>
 
   <aside class="sidebar" id="sidebar">
-    <!-- Explorer View -->
-    <div id="view-explorer" style="display:flex;flex-direction:column;height:100%;">
-      <div class="sb-hdr">
-        <span>Explorer</span>
-        <div>
-          <button onclick="triggerImport()" title="Import Local File(s)">⬆</button>
-          <button onclick="newFile()" title="New File">+</button>
-          <button onclick="renameCurrent()" title="Rename File">✎</button>
-        </div>
+    <div class="sb-hdr">
+      <span>Explorer</span>
+      <div>
+        <button onclick="newFile()" title="New File">+</button>
+        <button onclick="renameCurrent()" title="Rename File">✎</button>
       </div>
-      <div class="file-list" id="file-list"></div>
     </div>
-
-    <!-- GitHub View -->
-    <div id="view-github" style="display:none;flex-direction:column;height:100%;">
-      <div class="sb-hdr">
-        <span>GitHub</span>
-        <button onclick="ghUp()" title="Parent Folder">↑</button>
-      </div>
-      <div class="gh-box">
-        <input id="gh-repo" value="James-Cosley/jarvis" placeholder="owner/repo" />
-        <div class="gh-row">
-          <input id="gh-branch" value="main" placeholder="branch" />
-          <button class="btn primary" onclick="ghLoad('')">Load</button>
-        </div>
-      </div>
-      <div id="gh-err" class="gh-err" style="display:none;"></div>
-      <div class="file-list" id="gh-list"></div>
-    </div>
+    <div class="file-list" id="file-list"></div>
   </aside>
 
   <section class="main">
     <div class="tabs">
       <div class="tab-scroll" id="tab-bar"></div>
       <div class="tab-actions">
-        <button class="btn" onclick="triggerImport()">⬆ Import</button>
         <button class="btn primary" onclick="runPreview()">▶ Run</button>
         <button class="btn" id="btn-pv" onclick="togglePreview()">Hide Preview</button>
       </div>
@@ -330,7 +219,7 @@ CODE_HTML = r"""<!DOCTYPE html>
 
 <div class="statusbar">
   <span id="sb-left">Code Studio • Ready</span>
-  <span id="sb-right">Ln 1, Col 1 • UTF-8</span>
+  <span id="sb-right">Ln 1, Col 1 • UTF-8 • Saved</span>
 </div>
 
 <script>
@@ -345,22 +234,24 @@ CODE_HTML = r"""<!DOCTYPE html>
     {
       id: "f2",
       name: "script.js",
-      content: `// Hit Run to execute in the JS Console\nconst apps = ["Mini-City", "Flight Deck", "Markdown Vault", "Focus HQ", "Code Studio"];\napps.forEach((a, i) => console.log(\`\${i + 1}. \${a}\`));\n`
+      content: `// Hit Run (in Console mode) to execute\nconst items = ["Mini-City", "Flight Deck", "Code Studio"];\nitems.forEach((name, i) => console.log(\`\${i + 1}. \${name}\`));\n`
+    },
+    {
+      id: "f3",
+      name: "notes.md",
+      content: `# Scratchpad\n\n- Edit index.html and press Run for live preview\n- Switch Preview mode for JS console output\n- Auto-saves locally and to data/code_studio.json\n`
     }
   ];
 
   let files = [];
   let activeId = null;
-  let rightMode = "preview";
-  let sideView = "explorer";
-  let ghPath = "";
+  let rightMode = "preview"; // preview | console
   let saveTimer = null;
 
   const editor = document.getElementById("editor");
   const gutter = document.getElementById("gutter");
 
   function cur() { return files.find(f => f.id === activeId) || null; }
-  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
 
   function updateGutter() {
     const lines = editor.value.split("\n").length;
@@ -395,6 +286,10 @@ CODE_HTML = r"""<!DOCTYPE html>
       } catch (e) {}
       document.getElementById("sb-left").textContent = "Code Studio • Saved";
     }, 350);
+  }
+
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   }
 
   function renderNav() {
@@ -446,97 +341,6 @@ CODE_HTML = r"""<!DOCTYPE html>
     }
   });
 
-  // Sidebar view switch
-  window.setSideView = (view) => {
-    const sb = document.getElementById("sidebar");
-    if (sideView === view && sb.style.display !== "none") {
-      sb.style.display = "none";
-      return;
-    }
-    sideView = view;
-    sb.style.display = "flex";
-    document.getElementById("view-explorer").style.display = view === "explorer" ? "flex" : "none";
-    document.getElementById("view-github").style.display = view === "github" ? "flex" : "none";
-    document.getElementById("act-exp").classList.toggle("active", view === "explorer");
-    document.getElementById("act-gh").classList.toggle("active", view === "github");
-    if (view === "github" && !document.getElementById("gh-list").innerHTML.trim()) {
-      ghLoad("");
-    }
-  };
-
-  // Local file import
-  window.triggerImport = () => {
-    document.getElementById("file-importer").click();
-  };
-  document.getElementById("file-importer").addEventListener("change", async (e) => {
-    const list = Array.from(e.target.files || []);
-    if (!list.length) return;
-    let lastId = null;
-    for (const file of list) {
-      const content = await file.text();
-      const id = "f_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
-      files.push({ id, name: file.name, content });
-      lastId = id;
-    }
-    e.target.value = "";
-    persist();
-    if (lastId) selectFile(lastId);
-  });
-
-  // GitHub browser
-  window.ghLoad = async (path) => {
-    const repo = document.getElementById("gh-repo").value.trim();
-    const ref = document.getElementById("gh-branch").value.trim() || "main";
-    const errEl = document.getElementById("gh-err");
-    const listEl = document.getElementById("gh-list");
-    errEl.style.display = "none";
-    listEl.innerHTML = `<div style="padding:10px;color:#858585;font-size:12px;">Loading...</div>`;
-    try {
-      const url = `/api/code/github/list?repo=${encodeURIComponent(repo)}&path=${encodeURIComponent(path)}&ref=${encodeURIComponent(ref)}`;
-      const r = await fetch(url);
-      const d = await r.json();
-      if (!r.ok) throw new Error(d.detail || "Failed to load repo");
-      ghPath = d.path || "";
-      listEl.innerHTML = (d.items || []).map(it => {
-        const icon = it.type === "dir" ? "📁" : "📄";
-        const safePath = esc(it.path).replace(/'/g, "\\'");
-        return `<div class="file-item" onclick="${it.type === "dir" ? `ghLoad('${safePath}')` : `ghOpenFile('${safePath}')`}">
-          <span class="nm">${icon} ${esc(it.name)}</span>
-        </div>`;
-      }).join("") || `<div style="padding:10px;color:#858585;font-size:12px;">Empty folder.</div>`;
-    } catch (err) {
-      listEl.innerHTML = "";
-      errEl.textContent = err.message;
-      errEl.style.display = "block";
-    }
-  };
-  window.ghUp = () => {
-    if (!ghPath) return;
-    const parts = ghPath.split("/");
-    parts.pop();
-    ghLoad(parts.join("/"));
-  };
-  window.ghOpenFile = async (path) => {
-    const repo = document.getElementById("gh-repo").value.trim();
-    const ref = document.getElementById("gh-branch").value.trim() || "main";
-    const errEl = document.getElementById("gh-err");
-    errEl.style.display = "none";
-    try {
-      const url = `/api/code/github/file?repo=${encodeURIComponent(repo)}&path=${encodeURIComponent(path)}&ref=${encodeURIComponent(ref)}`;
-      const r = await fetch(url);
-      const d = await r.json();
-      if (!r.ok) throw new Error(d.detail || "Could not load file");
-      const id = "gh_" + Date.now();
-      files.push({ id, name: d.name, content: d.content });
-      persist();
-      selectFile(id);
-      document.getElementById("sb-left").textContent = `Imported ${d.path}`;
-    } catch (err) {
-      errEl.textContent = err.message;
-      errEl.style.display = "block";
-    }
-  };
-
   window.newFile = () => {
     const name = prompt("New file name:", "untitled.js");
     if (!name || !name.trim()) return;
@@ -576,6 +380,11 @@ CODE_HTML = r"""<!DOCTYPE html>
     a.download = f.name;
     a.click();
     URL.revokeObjectURL(a.href);
+  };
+
+  window.toggleSidebar = () => {
+    const sb = document.getElementById("sidebar");
+    sb.style.display = sb.style.display === "none" ? "flex" : "none";
   };
 
   window.togglePreview = () => {
